@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 /// The question formats AFRIQ generates.
 ///
@@ -10,7 +10,7 @@ enum QuestionType {
   trueFalse('true_false', 'True or false'),
 
   /// Auto-grading free text punishes correct answers that are worded
-  /// differently, so these are self-marked â€” the same honest bargain
+  /// differently, so these are self-marked — the same honest bargain
   /// flashcards make.
   shortAnswer('short', 'Short answer');
 
@@ -95,7 +95,7 @@ class QuizQuestion {
   /// history to mean anything.
   bool get isWeakSpot => timesAsked >= 2 && timesCorrect * 2 < timesAsked;
 
-  /// Guards against a generator returning a broken question â€” a missing
+  /// Guards against a generator returning a broken question — a missing
   /// option or an out-of-range answer index would be unanswerable.
   bool get isWellFormed {
     if (prompt.trim().length < 8) return false;

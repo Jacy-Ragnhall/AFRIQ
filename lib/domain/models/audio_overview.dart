@@ -1,10 +1,10 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 /// One spoken chunk of an audio overview.
 ///
 /// The script is stored as segments rather than one block of text so playback
 /// can highlight the current line, skip forward and back, and resume where it
-/// stopped â€” none of which is possible with a single `speak()` call.
+/// stopped — none of which is possible with a single `speak()` call.
 @immutable
 class AudioSegment {
   const AudioSegment({
@@ -41,7 +41,7 @@ class AudioSegment {
 ///
 /// AFRIQ stores the script, not an audio file: the phone's own text-to-speech
 /// reads it on demand. That keeps overviews free, instant to replay, and
-/// usable with no connection â€” which matters more to the students this is for
+/// usable with no connection — which matters more to the students this is for
 /// than a natural-sounding voice does.
 @immutable
 class AudioOverview {

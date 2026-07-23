@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive.dart';
@@ -20,7 +20,7 @@ class ExtractionResult {
 
   final String text;
 
-  /// Title discovered during extraction â€” the `<title>` of a page, say.
+  /// Title discovered during extraction — the `<title>` of a page, say.
   /// Used only when the student has not named the source themselves.
   final String? title;
 
@@ -61,7 +61,7 @@ class TextExtractionService {
     'csv',
   ];
 
-  /// Text shorter than this is treated as a failed extraction â€” almost
+  /// Text shorter than this is treated as a failed extraction — almost
   /// always a scanned PDF with no text layer, which is common for
   /// photocopied Cameroonian past papers.
   static const int _minUsefulChars = 40;
@@ -193,7 +193,7 @@ class TextExtractionService {
 
   /// Strips a page down to its readable prose.
   ///
-  /// `Document.text` is always null in package:html â€” text has to be read
+  /// `Document.text` is always null in package:html — text has to be read
   /// from an [dom.Element]. Script and style bodies are ordinary text nodes
   /// there, so removing them first is mandatory, not cosmetic.
   ({String text, String? title}) _readableTextFromHtml(String html) {
@@ -204,7 +204,7 @@ class TextExtractionService {
     const junkSelector = 'script, style, noscript, nav, footer, header, '
         'aside, form, iframe, svg, template, button, select';
     // querySelectorAll returns a fresh list, so removing while iterating is
-    // safe here â€” unlike Node.children, which is live.
+    // safe here — unlike Node.children, which is live.
     for (final dom.Element element in document.querySelectorAll(junkSelector)) {
       element.remove();
     }
@@ -213,7 +213,7 @@ class TextExtractionService {
     if (root == null) return (text: '', title: title);
 
     // Element.text concatenates descendants with no separators, so pull
-    // block elements individually â€” otherwise headings run into paragraphs.
+    // block elements individually — otherwise headings run into paragraphs.
     const blockSelector =
         'p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, td, th, dd, dt';
     final blocks = root
@@ -247,11 +247,11 @@ class TextExtractionService {
   /// filtered later; it is never shown to the student as a claim.
   String? _guessLanguage(String text) {
     final sample = text.length > 4000 ? text.substring(0, 4000) : text;
-    final words = sample.toLowerCase().split(RegExp(r'[^a-zÃ Ã¢Ã§Ã©Ã¨ÃªÃ«Ã®Ã¯Ã´Ã»Ã¹Ã¼Ã¿Å“]+'));
+    final words = sample.toLowerCase().split(RegExp(r'[^a-zàâçéèêëîïôûùüÿœ]+'));
 
     const french = {
       'les', 'des', 'une', 'est', 'que', 'qui', 'pour', 'dans', 'pas',
-      'avec', 'sur', 'plus', 'cette', 'sont', 'aux', 'par', 'ne', 'oÃ¹',
+      'avec', 'sur', 'plus', 'cette', 'sont', 'aux', 'par', 'ne', 'où',
     };
     const english = {
       'the', 'and', 'that', 'this', 'with', 'for', 'are', 'was', 'from',
@@ -275,7 +275,7 @@ class TextExtractionService {
 
 /// Extracts every page of a PDF. Runs on a background isolate.
 String _extractPdfIsolate(String path) {
-  // Imported lazily inside the isolate body would not help â€” the import has
+  // Imported lazily inside the isolate body would not help — the import has
   // to be top-level. Kept here so the isolate does the reading too, which
   // keeps large file bytes off the UI isolate's heap entirely.
   return _PdfSupport.extractAll(path);
@@ -333,7 +333,7 @@ abstract final class _PdfSupport {
     try {
       return PdfTextExtractor(document).extractText();
     } finally {
-      document.dispose(); // sync, returns void â€” never await it
+      document.dispose(); // sync, returns void — never await it
     }
   }
 }

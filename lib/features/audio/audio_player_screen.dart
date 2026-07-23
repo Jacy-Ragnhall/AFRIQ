@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -52,8 +52,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Speech does not survive the app being backgrounded in any useful way â€”
-    // it keeps talking with no way to stop it from the notification shade â€” so
+    // Speech does not survive the app being backgrounded in any useful way —
+    // it keeps talking with no way to stop it from the notification shade — so
     // it is paused instead of left running.
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.detached) {
@@ -413,7 +413,7 @@ class _SpeedButton extends StatelessWidget {
   }
 }
 
-/// Shown when the device has no speech engine â€” the script is still readable.
+/// Shown when the device has no speech engine — the script is still readable.
 class _EngineWarning extends StatelessWidget {
   const _EngineWarning({required this.message});
 

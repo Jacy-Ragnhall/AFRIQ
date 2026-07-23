@@ -1,9 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
 import 'quiz_session.dart';
 
-/// The score, and â€” more usefully â€” every question that was missed.
+/// The score, and — more usefully — every question that was missed.
 class QuizResultView extends StatelessWidget {
   const QuizResultView({
     super.key,
@@ -55,7 +55,7 @@ class QuizResultView extends StatelessWidget {
               Text(
                 mistakes.isEmpty
                     ? 'Every question right. Move on to harder material.'
-                    : 'Go through what you missed â€” that is where the marks '
+                    : 'Go through what you missed — that is where the marks '
                         'are.',
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(

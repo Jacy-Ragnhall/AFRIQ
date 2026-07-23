@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 
 /// A selectable narration voice.
@@ -34,7 +34,7 @@ class TtsVoice {
 /// Speech engine seam.
 ///
 /// An interface rather than using [FlutterTts] directly so the player's logic
-/// â€” advancing segments, pausing, skipping â€” can be tested without a device
+/// — advancing segments, pausing, skipping — can be tested without a device
 /// and without a real speech engine.
 abstract interface class TtsService {
   /// Prepares the engine. Returns false when no usable voice exists, which is
@@ -42,7 +42,7 @@ abstract interface class TtsService {
   Future<bool> initialize({String languageCode = 'en'});
 
   /// Speaks [text]. Completes when the utterance finishes, is stopped, or
-  /// fails â€” never hangs.
+  /// fails — never hangs.
   Future<void> speak(String text);
 
   Future<void> stop();

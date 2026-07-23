@@ -1,7 +1,7 @@
-﻿/// The four AFRIQ account types.
+/// The four AFRIQ account types.
 ///
 /// Authentication is deliberately the last slice to be built, so nothing
-/// enforces these yet â€” [UserRole] exists now so that every feature written
+/// enforces these yet — [UserRole] exists now so that every feature written
 /// before auth already reasons in terms of roles instead of being retrofitted
 /// later. Until auth lands the app runs as [UserRole.student].
 enum UserRole {
@@ -20,7 +20,7 @@ enum UserRole {
   const UserRole(this.wireName, this.label);
 
   /// Stable identifier persisted locally and, later, in Supabase.
-  /// Never persist [Enum.name] directly â€” renaming a Dart enum value would
+  /// Never persist [Enum.name] directly — renaming a Dart enum value would
   /// silently invalidate stored rows.
   final String wireName;
 
@@ -38,7 +38,7 @@ enum UserRole {
   /// Can this role manage other accounts?
   bool get canManageUsers => this == superAdmin;
 
-  /// Does this role study â€” i.e. own notebooks and generated material?
+  /// Does this role study — i.e. own notebooks and generated material?
   bool get studies => this == student;
 
   /// Does this role only observe someone else's progress?

@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -10,7 +10,7 @@ part 'database.g.dart';
 /// Study containers. See `domain/models/notebook.dart`.
 ///
 /// Row classes are named `*Row` so they never collide with the domain models
-/// of the same concept â€” the domain model is the name the app codes against,
+/// of the same concept — the domain model is the name the app codes against,
 /// and the Drift row is an implementation detail of the local cache.
 @DataClassName('NotebookRow')
 class Notebooks extends Table {
@@ -28,7 +28,7 @@ class Notebooks extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// Source metadata only â€” the extracted body lives in [SourceTexts] so that
+/// Source metadata only — the extracted body lives in [SourceTexts] so that
 /// listing a notebook never pulls megabytes of text into memory.
 @DataClassName('SourceRow')
 class Sources extends Table {
@@ -167,7 +167,7 @@ class QuizAttempts extends Table {
 
 /// A generated spoken explainer. See `domain/models/audio_overview.dart`.
 ///
-/// Only the script is stored â€” no audio file. The phone's speech engine reads
+/// Only the script is stored — no audio file. The phone's speech engine reads
 /// it on demand, which keeps overviews free to replay and usable offline.
 @DataClassName('AudioOverviewRow')
 class AudioOverviews extends Table {
@@ -219,7 +219,7 @@ class AudioSegments extends Table {
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
-  /// Visible for testing â€” lets tests pass an in-memory executor.
+  /// Visible for testing — lets tests pass an in-memory executor.
   AppDatabase.forTesting(super.executor);
 
   @override

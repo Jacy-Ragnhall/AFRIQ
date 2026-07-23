@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -94,7 +94,7 @@ class AudioPlayerState {
 ///
 /// Speaking is sequential: each segment is awaited, then the next begins. A
 /// generation counter guards against a stale utterance from a previous
-/// play/skip advancing the wrong segment â€” without it, tapping skip twice
+/// play/skip advancing the wrong segment — without it, tapping skip twice
 /// quickly leaves two loops running and the script jumps around.
 class AudioPlayerController extends Notifier<AudioPlayerState> {
   AudioPlayerController(this.overviewId);
@@ -105,7 +105,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   int _generation = 0;
 
   /// Set once the controller is disposed. The speak loop checks it after every
-  /// await, because `ref.mounted` alone has proved insufficient â€” an utterance
+  /// await, because `ref.mounted` alone has proved insufficient — an utterance
   /// already handed to the engine keeps talking otherwise.
   bool _disposed = false;
 
@@ -249,7 +249,7 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
       state = state.copyWith(index: state.index + 1);
     }
 
-    // Loop exited because the run was superseded â€” make sure nothing is still
+    // Loop exited because the run was superseded — make sure nothing is still
     // being spoken.
     if (_isStale(generation)) await tts.stop();
   }

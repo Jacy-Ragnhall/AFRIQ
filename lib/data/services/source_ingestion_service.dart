@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:uuid/uuid.dart';
@@ -15,8 +15,8 @@ import 'text_extraction_service.dart';
 /// source appear with a spinner rather than staring at a frozen screen while
 /// a 200-page PDF is parsed.
 class SourceIngestionService {
-  /// Callers pass these by their public names â€” `sources:`, `paths:`,
-  /// `extractor:`, `uuid:` â€” the underscore is only the field's privacy.
+  /// Callers pass these by their public names — `sources:`, `paths:`,
+  /// `extractor:`, `uuid:` — the underscore is only the field's privacy.
   const SourceIngestionService({
     required this._sources,
     required this._paths,
@@ -31,7 +31,7 @@ class SourceIngestionService {
 
   /// Opens the system picker and returns the chosen files.
   ///
-  /// Returns an empty list when the student cancels â€” cancellation is a
+  /// Returns an empty list when the student cancels — cancellation is a
   /// normal outcome, not an error.
   Future<List<PlatformFile>> pickFiles() async {
     final result = await FilePicker.pickFiles(
@@ -48,7 +48,7 @@ class SourceIngestionService {
 
   /// Imports one picked file into a notebook and extracts its text.
   ///
-  /// Never throws for content problems â€” a failure is recorded on the source
+  /// Never throws for content problems — a failure is recorded on the source
   /// itself so the student sees *which* file failed and why, and the rest of
   /// a multi-file import still completes.
   Future<Source> addFile({
@@ -205,7 +205,7 @@ class SourceIngestionService {
       status: trimmed.length >= 40 ? SourceStatus.ready : SourceStatus.failed,
       errorMessage: trimmed.length >= 40
           ? null
-          : 'That is too short to study from â€” paste a bit more.',
+          : 'That is too short to study from — paste a bit more.',
       charCount: trimmed.length,
       createdAt: now,
       updatedAt: now,

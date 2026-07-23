@@ -1,4 +1,4 @@
-﻿import 'package:afriq/data/local/database.dart';
+import 'package:afriq/data/local/database.dart';
 import 'package:afriq/data/local/mappers.dart';
 import 'package:afriq/domain/models/notebook.dart';
 import 'package:afriq/domain/models/source.dart';
@@ -71,7 +71,7 @@ void main() {
 
     await (db.delete(db.notebooks)..where((t) => t.id.equals('n1'))).go();
 
-    // Relies on PRAGMA foreign_keys = ON being set in beforeOpen â€” without
+    // Relies on PRAGMA foreign_keys = ON being set in beforeOpen — without
     // it SQLite silently ignores the cascade and orphans these rows.
     expect(await db.select(db.sources).get(), isEmpty);
     expect(await db.select(db.sourceTexts).get(), isEmpty);

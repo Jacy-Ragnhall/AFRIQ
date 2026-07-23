@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 /// One card as produced by a generator, before it becomes a [Flashcard] with
 /// scheduling state.
@@ -86,7 +86,7 @@ class AiException implements Exception {
   final String message;
 
   /// True when the cause is a missing or rejected API key rather than a
-  /// transient failure â€” the UI offers different remedies for each.
+  /// transient failure — the UI offers different remedies for each.
   final bool isConfigError;
 
   /// Raw technical detail for logs. Never shown to a student.
@@ -101,7 +101,7 @@ class AiException implements Exception {
 /// The single seam between AFRIQ and whatever produces its content. Two
 /// implementations exist: a fake one that runs offline with no key, and a
 /// Gemini-backed one. Nothing above this interface knows which is in use, so
-/// swapping providers â€” or routing through a server later â€” changes one line
+/// swapping providers — or routing through a server later — changes one line
 /// of wiring.
 abstract interface class AiService {
   /// Whether this implementation can actually produce real output right now.

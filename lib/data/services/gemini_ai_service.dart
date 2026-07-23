@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:http/http.dart' as http;
@@ -14,7 +14,7 @@ import '../../domain/services/ai_service.dart';
 ///
 /// The API key is read from build-time configuration and never persisted.
 /// When AFRIQ eventually has a server this class is replaced by one that calls
-/// it, so the key stops living on devices at all â€” see the note in the README.
+/// it, so the key stops living on devices at all — see the note in the README.
 class GeminiAiService implements AiService {
   GeminiAiService({
     http.Client? client,
@@ -403,7 +403,7 @@ Rules:
 - Wrong options must be plausible to someone who half-learned the topic. Do not
   pad with obviously silly answers.
 - All options should be about the same length. Do not make the correct one
-  longest â€” that gives the answer away.
+  longest — that gives the answer away.
 - Vary which position holds the correct answer.
 - Write a one-sentence explanation of why the correct answer is right.
 - Do not number the questions or refer to "the text" or "the passage".
@@ -534,7 +534,7 @@ $sourceText
   };
 
   static String _truncate(String value) =>
-      value.length <= 400 ? value : '${value.substring(0, 400)}â€¦';
+      value.length <= 400 ? value : '${value.substring(0, 400)}…';
 
   void dispose() => _client.close();
 }

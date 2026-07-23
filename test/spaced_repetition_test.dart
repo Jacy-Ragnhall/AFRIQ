@@ -1,4 +1,4 @@
-﻿import 'package:afriq/domain/models/flashcard.dart';
+import 'package:afriq/domain/models/flashcard.dart';
 import 'package:afriq/domain/services/spaced_repetition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,7 +19,7 @@ void main() {
       deckId: 'd1',
       notebookId: 'n1',
       question: 'What is the capital of Cameroon?',
-      answer: 'YaoundÃ©',
+      answer: 'Yaoundé',
       repetitions: repetitions,
       intervalDays: intervalDays,
       easeFactor: easeFactor,

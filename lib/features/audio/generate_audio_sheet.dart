@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -154,7 +154,7 @@ class _GenerateAudioSheetState extends ConsumerState<_GenerateAudioSheet> {
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
                           SizedBox(width: 12),
-                          Text('Writing your scriptâ€¦'),
+                          Text('Writing your script…'),
                         ],
                       )
                     : const Text('Generate overview'),

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/source.dart';
@@ -195,8 +195,8 @@ class _Subtitle extends StatelessWidget {
     );
 
     final text = switch (source.status) {
-      SourceStatus.pending => 'Waitingâ€¦',
-      SourceStatus.extracting => 'Reading the textâ€¦',
+      SourceStatus.pending => 'Waiting…',
+      SourceStatus.extracting => 'Reading the text…',
       SourceStatus.failed => 'Could not be read',
       SourceStatus.ready => _readySubtitle(),
     };
@@ -222,7 +222,7 @@ class _Subtitle extends StatelessWidget {
       parts.add(_formatBytes(source.sizeBytes!));
     }
 
-    return parts.join(' Â· ');
+    return parts.join(' · ');
   }
 
   String _formatBytes(int bytes) {

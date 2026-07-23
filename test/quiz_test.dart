@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:afriq/data/services/fake_ai_service.dart';
 import 'package:afriq/data/services/gemini_ai_service.dart';
@@ -11,7 +11,7 @@ import 'package:http/testing.dart';
 
 QuizQuestion question({
   String id = 'q1',
-  List<String> options = const ['YaoundÃ©', 'Douala', 'Bamenda', 'Garoua'],
+  List<String> options = const ['Yaoundé', 'Douala', 'Bamenda', 'Garoua'],
   int correctIndex = 0,
   QuestionType type = QuestionType.multipleChoice,
   String? correctText,
@@ -46,7 +46,7 @@ void main() {
 
     test('rejects a blank option', () {
       expect(
-        question(options: ['YaoundÃ©', '   ', 'Douala']).isWellFormed,
+        question(options: ['Yaoundé', '   ', 'Douala']).isWellFormed,
         isFalse,
       );
     });
@@ -60,7 +60,7 @@ void main() {
 
     test('rejects duplicate options, which make two answers defensible', () {
       expect(
-        question(options: ['YaoundÃ©', 'Douala', 'yaoundÃ© ', 'Garoua'])
+        question(options: ['Yaoundé', 'Douala', 'yaoundé ', 'Garoua'])
             .isWellFormed,
         isFalse,
       );
@@ -72,7 +72,7 @@ void main() {
           type: QuestionType.shortAnswer,
           options: const [],
           correctIndex: -1,
-          correctText: 'YaoundÃ©',
+          correctText: 'Yaoundé',
         ).isWellFormed,
         isTrue,
       );
@@ -100,11 +100,11 @@ void main() {
         type: QuestionType.shortAnswer,
         options: const [],
         correctIndex: -1,
-        correctText: 'YaoundÃ©',
+        correctText: 'Yaoundé',
       );
       expect(q.type.isAutoGraded, isFalse);
       expect(q.isCorrectChoice(0), isFalse);
-      expect(q.correctAnswer, 'YaoundÃ©');
+      expect(q.correctAnswer, 'Yaoundé');
     });
   });
 
@@ -155,7 +155,7 @@ void main() {
 
     Future<List<GeneratedQuestion>> generate(GeminiAiService s) {
       return s.generateQuiz(
-        sourceText: 'YaoundÃ© is the capital of Cameroon.',
+        sourceText: 'Yaoundé is the capital of Cameroon.',
         count: 2,
       );
     }
@@ -168,9 +168,9 @@ void main() {
         'questions': [
           {
             'prompt': 'What is the capital of Cameroon?',
-            'options': ['YaoundÃ©', 'Douala', 'Bamenda', 'Garoua'],
+            'options': ['Yaoundé', 'Douala', 'Bamenda', 'Garoua'],
             'correctIndex': 0,
-            'explanation': 'YaoundÃ© is the political capital.',
+            'explanation': 'Yaoundé is the political capital.',
           },
         ],
       });
@@ -178,7 +178,7 @@ void main() {
       final questions = await generate(serviceReturning(body));
       expect(questions, hasLength(1));
       expect(questions.single.correctIndex, 0);
-      expect(questions.single.explanation, 'YaoundÃ© is the political capital.');
+      expect(questions.single.explanation, 'Yaoundé is the political capital.');
     });
 
     // Models sometimes emit the index as a string despite the schema.
@@ -187,7 +187,7 @@ void main() {
         'questions': [
           {
             'prompt': 'What is the capital of Cameroon?',
-            'options': ['YaoundÃ©', 'Douala'],
+            'options': ['Yaoundé', 'Douala'],
             'correctIndex': '1',
           },
         ],
@@ -202,7 +202,7 @@ void main() {
         'questions': [
           {
             'prompt': 'What is the capital of Cameroon?',
-            'options': ['YaoundÃ©', 'Douala', 'Bamenda', 'Garoua'],
+            'options': ['Yaoundé', 'Douala', 'Bamenda', 'Garoua'],
             'correctIndex': 0,
           },
           {
@@ -290,7 +290,7 @@ stored in glucose for use by the organism.
     test('rejects the shapes that would break the quiz screen', () {
       const good = GeneratedQuestion(
         prompt: 'What is the capital?',
-        options: ['YaoundÃ©', 'Douala'],
+        options: ['Yaoundé', 'Douala'],
         correctIndex: 0,
       );
       expect(good.isUsable, isTrue);

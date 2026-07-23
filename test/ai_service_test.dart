@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 
 import 'package:afriq/data/services/fake_ai_service.dart';
 import 'package:afriq/data/services/gemini_ai_service.dart';
@@ -82,7 +82,7 @@ void main() {
     test('accepts a bare array payload as well as a cards object', () async {
       final body = jsonEncode({
         'output_text': jsonEncode([
-          {'question': 'What is the capital of Cameroon?', 'answer': 'YaoundÃ©'},
+          {'question': 'What is the capital of Cameroon?', 'answer': 'Yaoundé'},
         ]),
       });
 
@@ -94,7 +94,7 @@ void main() {
       final body = jsonEncode({
         'output_text': jsonEncode({
           'cards': [
-            {'question': 'What is the capital of Cameroon?', 'answer': 'YaoundÃ©', 'hint': 'Starts with Y'},
+            {'question': 'What is the capital of Cameroon?', 'answer': 'Yaoundé', 'hint': 'Starts with Y'},
             {'question': 'What is the largest city?', 'answer': 'Douala', 'hint': '   '},
           ],
         }),
@@ -109,7 +109,7 @@ void main() {
       final body = jsonEncode({
         'output_text': jsonEncode({
           'cards': [
-            {'question': 'What is the capital of Cameroon?', 'answer': 'YaoundÃ©'},
+            {'question': 'What is the capital of Cameroon?', 'answer': 'Yaoundé'},
             {'question': 'Too short', 'answer': ''}, // empty answer
             {'question': 'Same', 'answer': 'Same'}, // question == answer
             {'answer': 'no question at all'},
@@ -248,8 +248,8 @@ the blue and red regions of the visible spectrum.
 
   group('GeneratedCard.isUsable', () {
     test('rejects blank, stub and tautological cards', () {
-      expect(const GeneratedCard(question: 'What is the capital?', answer: 'YaoundÃ©').isUsable, isTrue);
-      expect(const GeneratedCard(question: 'Hi?', answer: 'YaoundÃ©').isUsable, isFalse);
+      expect(const GeneratedCard(question: 'What is the capital?', answer: 'Yaoundé').isUsable, isTrue);
+      expect(const GeneratedCard(question: 'Hi?', answer: 'Yaoundé').isUsable, isFalse);
       expect(const GeneratedCard(question: 'What is the capital?', answer: '  ').isUsable, isFalse);
       expect(const GeneratedCard(question: 'Same thing here', answer: 'Same thing here').isUsable, isFalse);
     });

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 
 /// AFRIQ brand palette.
 ///
@@ -6,25 +6,27 @@
 /// structure and navigation, gold reserved for progress, streaks and the
 /// single most important action on a screen.
 ///
-/// Change the values here and the whole app follows â€” nothing else in the
+/// Change the values here and the whole app follows — nothing else in the
 /// codebase hardcodes a brand colour.
 abstract final class AfriqColors {
   // --- Purple ramp -----------------------------------------------------
-  /// Primary brand colour. Passes AA for white text at normal sizes.
-  static const Color purple = Color(0xFF4A1D6A);
-  static const Color purpleDark = Color(0xFF2E0F45);
-  static const Color purpleMid = Color(0xFF6B3D91);
-  static const Color purpleSoft = Color(0xFFEDE5F4);
+  /// Primary brand colour, sampled from the shield in the AFRIQ logo.
+  /// Contrast on white is 10.6:1, clearing AA and AAA for text.
+  static const Color purple = Color(0xFF402572);
+  static const Color purpleDark = Color(0xFF2A1750);
+  static const Color purpleMid = Color(0xFF5F3E96);
+  static const Color purpleSoft = Color(0xFFEDE7F6);
 
   // --- Gold ramp -------------------------------------------------------
-  /// Accent fills, progress bars, streak badges. Not safe for small text
-  /// on white â€” use [goldInk] when gold has to be legible as text.
-  static const Color gold = Color(0xFFD4A017);
-  static const Color goldLight = Color(0xFFF0C75E);
-  static const Color goldSoft = Color(0xFFFDF4DF);
+  /// Accent fills, progress bars and badges, sampled from the shield rays.
+  /// Not safe for small text on white — use [goldInk] when gold has to be
+  /// legible as type.
+  static const Color gold = Color(0xFFCEA549);
+  static const Color goldLight = Color(0xFFE3C378);
+  static const Color goldSoft = Color(0xFFFBF3E1);
 
   /// Darkened gold that clears AA on white for text and icons.
-  static const Color goldInk = Color(0xFF8A6800);
+  static const Color goldInk = Color(0xFF7A5A12);
 
   // --- Neutrals --------------------------------------------------------
   static const Color white = Color(0xFFFFFFFF);
@@ -53,7 +55,7 @@ abstract final class AfriqColors {
   static const LinearGradient purpleField = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF5A2480), purple, purpleDark],
+    colors: [Color(0xFF503087), purple, purpleDark],
     stops: [0, 0.55, 1],
   );
 
@@ -61,7 +63,7 @@ abstract final class AfriqColors {
   static const LinearGradient goldSweep = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFFE8B93A), gold, Color(0xFFB8860B)],
+    colors: [Color(0xFFDDB964), gold, Color(0xFFA8842F)],
   );
 
   /// The answer face of a flashcard: warm, clearly distinct from the
@@ -69,7 +71,7 @@ abstract final class AfriqColors {
   static const LinearGradient goldField = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFFFFFDF6), goldSoft, Color(0xFFF7E7BC)],
+    colors: [Color(0xFFFFFDF7), goldSoft, Color(0xFFF3E3BE)],
     stops: [0, 0.5, 1],
   );
 
@@ -77,7 +79,7 @@ abstract final class AfriqColors {
   static const LinearGradient canvasWash = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    colors: [Color(0xFFF7F4FB), canvas],
+    colors: [Color(0xFFF6F3FB), canvas],
   );
 
   // --- Elevation -------------------------------------------------------

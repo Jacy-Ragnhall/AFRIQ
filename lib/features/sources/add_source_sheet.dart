@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,7 +13,7 @@ enum _AddSourceChoice { files, link, text }
 ///
 /// The sheet only *reports* the choice; the work happens here, against the
 /// caller's context. Acting on the sheet's own context after popping it
-/// would use a deactivated element â€” dialogs would throw and snack bars
+/// would use a deactivated element — dialogs would throw and snack bars
 /// would silently never appear.
 Future<void> showAddSourceSheet(
   BuildContext context,
@@ -122,7 +122,7 @@ Future<void> _promptForText(
               minLines: 5,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
-                hintText: 'Paste or type your notes hereâ€¦',
+                hintText: 'Paste or type your notes here…',
                 alignLabelWithHint: true,
               ),
             ),

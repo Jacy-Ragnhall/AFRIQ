@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/config/afriq_config.dart';
 import '../data/local/database.dart';
@@ -89,7 +89,7 @@ final sourcesProvider =
 /// The active generator.
 ///
 /// Gemini when a key was supplied at build time, the offline generator
-/// otherwise. This single line is where the AI provider is chosen â€” swapping
+/// otherwise. This single line is where the AI provider is chosen — swapping
 /// to a server-side proxy later replaces it and nothing else.
 final aiServiceProvider = Provider<AiService>((ref) {
   if (AfriqConfig.hasGeminiKey) {

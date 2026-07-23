@@ -104,25 +104,68 @@ abstract final class AfriqTheme {
               : BorderSide(color: scheme.outlineVariant),
         ),
       ),
+      // Primary buttons are solid brand purple with white text, carrying a
+      // soft purple shadow so they lift off the white page rather than sitting
+      // flat on it.
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 52),
+          minimumSize: const Size(0, 54),
+          backgroundColor: isLight ? AfriqColors.purple : scheme.primary,
+          foregroundColor: isLight ? Colors.white : scheme.onPrimary,
+          disabledBackgroundColor: isLight
+              ? AfriqColors.purple.withValues(alpha: 0.32)
+              : null,
+          disabledForegroundColor:
+              isLight ? Colors.white.withValues(alpha: 0.9) : null,
+          elevation: isLight ? 2 : 0,
+          shadowColor: const Color(0x59402572),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: const TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+            letterSpacing: 0.1,
+          ),
         ),
       ),
+      // Secondary buttons are purple-outlined rather than grey, so the pair
+      // reads as one family.
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 52),
-          side: BorderSide(color: scheme.outline),
+          minimumSize: const Size(0, 54),
+          foregroundColor: isLight ? AfriqColors.purple : scheme.primary,
+          side: BorderSide(
+            color: isLight
+                ? AfriqColors.purple.withValues(alpha: 0.35)
+                : scheme.outline,
+            width: 1.5,
+          ),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+          textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
-          textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          foregroundColor: isLight ? AfriqColors.purple : scheme.primary,
+          textStyle: const TextStyle(fontWeight: FontWeight.w700),
         ),
+      ),
+      // The one place gold leads: the floating action button. It is the single
+      // most important action on a screen, and gold on white is the brand's
+      // strongest signal — with dark ink on it, since gold cannot carry white
+      // text legibly.
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        backgroundColor: isLight ? AfriqColors.gold : AfriqColors.goldLight,
+        foregroundColor: const Color(0xFF3A2A05),
+        elevation: 4,
+        focusElevation: 6,
+        hoverElevation: 6,
+        highlightElevation: 8,
+        extendedTextStyle: const TextStyle(
+          fontWeight: FontWeight.w800,
+          fontSize: 14.5,
+          letterSpacing: 0.1,
+        ),
+        shape: const StadiumBorder(),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

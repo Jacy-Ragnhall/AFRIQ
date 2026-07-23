@@ -1,4 +1,4 @@
-﻿import 'package:flutter/foundation.dart';
+import 'package:flutter/foundation.dart';
 
 /// Where a source came from.
 enum SourceKind {
@@ -32,7 +32,7 @@ enum SourceStatus {
   /// Text extracted and ready to generate from.
   ready('ready'),
 
-  /// Extraction failed â€” see [Source.errorMessage].
+  /// Extraction failed — see [Source.errorMessage].
   failed('failed');
 
   const SourceStatus(this.wireName);
@@ -79,7 +79,7 @@ class Source {
   /// Path *relative* to AFRIQ's source directory, for [SourceKind.file].
   ///
   /// Stored relative because iOS changes the app container's absolute path
-  /// on every reinstall and OS upgrade â€” an absolute path would dangle.
+  /// on every reinstall and OS upgrade — an absolute path would dangle.
   final String? storagePath;
 
   /// Origin URL, for [SourceKind.link].

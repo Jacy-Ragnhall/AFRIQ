@@ -1,4 +1,4 @@
-﻿name: afriq
+name: afriq
 description: "AFRIQ - study app for Cameroon GCE and entrance examinations"
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
@@ -62,6 +62,44 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   drift_dev: ^2.34.0
   build_runner: ^2.15.1
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.8
+
+# Launcher icons, generated from the AFRIQ shield.
+#
+# The wordmark is deliberately excluded: at 48dp the tagline is an unreadable
+# smudge, and the shield alone is what makes the app findable on a home screen.
+# Regenerate with: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  # Legacy Android and iOS need an opaque image — neither supports alpha in a
+  # launcher icon, and iOS renders transparency as black.
+  image_path: "assets/brand/afriq_icon.png"
+  remove_alpha_ios: true
+  # Adaptive icons: a purple field behind the shield, since the shield's own
+  # purple would vanish against a white background on some launchers.
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/brand/afriq_icon_fg.png"
+  min_sdk_android: 24
+
+# Native splash shown while Flutter boots.
+#
+# White background with the shield, matching the app's first frame so there is
+# no flash of a different colour on launch.
+# Regenerate with: dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#FFFFFF"
+  image: assets/brand/afriq_mark.png
+  color_dark: "#141019"
+  image_dark: assets/brand/afriq_mark.png
+  android_12:
+    color: "#FFFFFF"
+    image: assets/brand/afriq_icon_fg.png
+    color_dark: "#141019"
+    image_dark: assets/brand/afriq_icon_fg.png
+  android: true
+  ios: true
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -73,6 +111,9 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  assets:
+    - assets/brand/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

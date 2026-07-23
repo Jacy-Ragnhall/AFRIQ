@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -40,7 +40,7 @@ class StoragePaths {
 
   /// The already-initialised instance.
   ///
-  /// Throws if [initialize] has not completed â€” that is a programming error,
+  /// Throws if [initialize] has not completed — that is a programming error,
   /// not a runtime condition to handle.
   static StoragePaths get instance {
     final i = _instance;
@@ -88,7 +88,7 @@ class StoragePaths {
   }
 
   /// Deletes a file referenced by a stored relative path, tolerating a file
-  /// that is already gone â€” deletion must be idempotent because the database
+  /// that is already gone — deletion must be idempotent because the database
   /// row and the file are not written in one transaction.
   Future<void> deleteRelative(String? relativePath) async {
     if (relativePath == null || relativePath.isEmpty) return;
