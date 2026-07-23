@@ -1,0 +1,180 @@
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../core/config/afriq_config.dart';
+import '../data/local/database.dart';
+import '../data/local/storage_paths.dart';
+import '../data/repositories/drift_audio_repository.dart';
+import '../data/repositories/drift_deck_repository.dart';
+import '../data/repositories/drift_notebook_repository.dart';
+import '../data/repositories/drift_quiz_repository.dart';
+import '../data/repositories/drift_source_repository.dart';
+import '../data/services/audio_generation_service.dart';
+import '../data/services/deck_generation_service.dart';
+import '../data/services/fake_ai_service.dart';
+import '../data/services/gemini_ai_service.dart';
+import '../data/services/quiz_generation_service.dart';
+import '../data/services/source_ingestion_service.dart';
+import '../data/services/text_extraction_service.dart';
+import '../data/services/tts_service.dart';
+import '../domain/models/audio_overview.dart';
+import '../domain/models/deck.dart';
+import '../domain/models/flashcard.dart';
+import '../domain/models/notebook.dart';
+import '../domain/models/quiz.dart';
+import '../domain/models/source.dart';
+import '../domain/repositories/audio_repository.dart';
+import '../domain/repositories/deck_repository.dart';
+import '../domain/repositories/notebook_repository.dart';
+import '../domain/repositories/quiz_repository.dart';
+import '../domain/repositories/source_repository.dart';
+import '../domain/services/ai_service.dart';
+
+/// Overridden in `main()` once the async startup work has completed, so that
+/// the rest of the app can depend on them synchronously.
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('databaseProvider must be overridden'),
+);
+
+final storagePathsProvider = Provider<StoragePaths>(
+  (ref) => throw UnimplementedError('storagePathsProvider must be overridden'),
+);
+
+final textExtractionServiceProvider = Provider<TextExtractionService>(
+  (ref) => const TextExtractionService(),
+);
+
+/// Repositories are exposed as the *interfaces*, never the Drift classes, so
+/// swapping in a Supabase implementation later touches only this file.
+final notebookRepositoryProvider = Provider<NotebookRepository>((ref) {
+  return DriftNotebookRepository(
+    ref.watch(databaseProvider),
+    ref.watch(storagePathsProvider),
+  );
+});
+
+final sourceRepositoryProvider = Provider<SourceRepository>((ref) {
+  return DriftSourceRepository(
+    ref.watch(databaseProvider),
+    ref.watch(storagePathsProvider),
+  );
+});
+
+final sourceIngestionServiceProvider = Provider<SourceIngestionService>((ref) {
+  return SourceIngestionService(
+    sources: ref.watch(sourceRepositoryProvider),
+    paths: ref.watch(storagePathsProvider),
+    extractor: ref.watch(textExtractionServiceProvider),
+  );
+});
+
+/// Live list of notebooks for the library screen.
+final notebooksProvider = StreamProvider<List<Notebook>>((ref) {
+  return ref.watch(notebookRepositoryProvider).watchNotebooks();
+});
+
+/// Live single notebook. The family argument is the notebook id.
+final notebookProvider =
+    StreamProvider.family<Notebook?, String>((ref, notebookId) {
+  return ref.watch(notebookRepositoryProvider).watchNotebook(notebookId);
+});
+
+/// Live source list for one notebook.
+final sourcesProvider =
+    StreamProvider.family<List<Source>, String>((ref, notebookId) {
+  return ref.watch(sourceRepositoryProvider).watchSources(notebookId);
+});
+
+// --- Flashcards ------------------------------------------------------------
+
+/// The active generator.
+///
+/// Gemini when a key was supplied at build time, the offline generator
+/// otherwise. This single line is where the AI provider is chosen â€” swapping
+/// to a server-side proxy later replaces it and nothing else.
+final aiServiceProvider = Provider<AiService>((ref) {
+  if (AfriqConfig.hasGeminiKey) {
+    final service = GeminiAiService();
+    ref.onDispose(service.dispose);
+    return service;
+  }
+  return const FakeAiService();
+});
+
+final deckRepositoryProvider = Provider<DeckRepository>((ref) {
+  return DriftDeckRepository(ref.watch(databaseProvider));
+});
+
+final deckGenerationServiceProvider = Provider<DeckGenerationService>((ref) {
+  return DeckGenerationService(
+    sources: ref.watch(sourceRepositoryProvider),
+    decks: ref.watch(deckRepositoryProvider),
+    ai: ref.watch(aiServiceProvider),
+  );
+});
+
+/// Live deck list for one notebook.
+final decksProvider =
+    StreamProvider.family<List<Deck>, String>((ref, notebookId) {
+  return ref.watch(deckRepositoryProvider).watchDecks(notebookId);
+});
+
+final deckProvider = StreamProvider.family<Deck?, String>((ref, deckId) {
+  return ref.watch(deckRepositoryProvider).watchDeck(deckId);
+});
+
+/// Live card list for one deck.
+final cardsProvider =
+    StreamProvider.family<List<Flashcard>, String>((ref, deckId) {
+  return ref.watch(deckRepositoryProvider).watchCards(deckId);
+});
+
+// --- Quizzes ---------------------------------------------------------------
+
+final quizRepositoryProvider = Provider<QuizRepository>((ref) {
+  return DriftQuizRepository(ref.watch(databaseProvider));
+});
+
+final quizGenerationServiceProvider = Provider<QuizGenerationService>((ref) {
+  return QuizGenerationService(
+    sources: ref.watch(sourceRepositoryProvider),
+    quizzes: ref.watch(quizRepositoryProvider),
+    ai: ref.watch(aiServiceProvider),
+  );
+});
+
+/// Live quiz list for one notebook.
+final quizzesProvider =
+    StreamProvider.family<List<Quiz>, String>((ref, notebookId) {
+  return ref.watch(quizRepositoryProvider).watchQuizzes(notebookId);
+});
+
+// --- Audio overviews -------------------------------------------------------
+
+final audioRepositoryProvider = Provider<AudioRepository>((ref) {
+  return DriftAudioRepository(ref.watch(databaseProvider));
+});
+
+/// The platform speech engine.
+///
+/// Created once and disposed with the provider, because holding several TTS
+/// instances on Android causes utterances to talk over each other.
+final ttsServiceProvider = Provider<TtsService>((ref) {
+  final service = PlatformTtsService();
+  ref.onDispose(service.dispose);
+  return service;
+});
+
+final audioGenerationServiceProvider =
+    Provider<AudioGenerationService>((ref) {
+  return AudioGenerationService(
+    sources: ref.watch(sourceRepositoryProvider),
+    audio: ref.watch(audioRepositoryProvider),
+    ai: ref.watch(aiServiceProvider),
+  );
+});
+
+/// Live audio overview list for one notebook.
+final audioOverviewsProvider =
+    StreamProvider.family<List<AudioOverview>, String>((ref, notebookId) {
+  return ref.watch(audioRepositoryProvider).watchOverviews(notebookId);
+});
