@@ -86,14 +86,22 @@ abstract final class AfriqTheme {
           letterSpacing: -0.2,
         ),
       ),
+      // Cards float on a soft purple-tinted shadow rather than sitting inside
+      // a hairline box. A neutral black shadow over the app's purple-washed
+      // backgrounds reads as dirty grey, so the shadow is tinted to match.
       cardTheme: CardThemeData(
-        elevation: 0,
+        elevation: isLight ? 3 : 0,
         color: scheme.surface,
+        shadowColor: const Color(0x33432063),
         surfaceTintColor: Colors.transparent,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-          side: BorderSide(color: scheme.outlineVariant),
+          borderRadius: BorderRadius.circular(18),
+          // Dark mode has no usable shadow, so the border returns there to
+          // keep cards separated from the background.
+          side: isLight
+              ? BorderSide.none
+              : BorderSide(color: scheme.outlineVariant),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

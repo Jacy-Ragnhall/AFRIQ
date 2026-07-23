@@ -2,6 +2,7 @@
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/notebook.dart';
+import '../common/afriq_surfaces.dart';
 
 /// One notebook in the library list.
 class NotebookCard extends StatelessWidget {
@@ -33,19 +34,7 @@ class NotebookCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    height: 42,
-                    width: 42,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.auto_stories_rounded,
-                      size: 22,
-                      color: theme.colorScheme.onPrimaryContainer,
-                    ),
-                  ),
+                  const AfriqIconTile(icon: Icons.auto_stories_rounded),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(

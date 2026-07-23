@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../domain/models/user_role.dart';
-import '../common/ariq_logo.dart';
+import '../common/afriq_logo.dart';
 
 /// Placeholder profile screen.
 ///

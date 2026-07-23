@@ -2,6 +2,7 @@
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/quiz.dart';
+import '../common/afriq_surfaces.dart';
 
 /// One quiz in a notebook's quiz list.
 class QuizCard extends StatelessWidget {
@@ -28,19 +29,7 @@ class QuizCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                height: 42,
-                width: 42,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.primaryContainer,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.quiz_rounded,
-                  size: 21,
-                  color: theme.colorScheme.onPrimaryContainer,
-                ),
-              ),
+              const AfriqIconTile(icon: Icons.quiz_rounded),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(

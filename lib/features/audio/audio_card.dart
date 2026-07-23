@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
-import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/audio_overview.dart';
+import '../common/afriq_surfaces.dart';
 
 /// One audio overview in a notebook's list.
 class AudioCard extends StatelessWidget {
@@ -28,18 +28,9 @@ class AudioCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                height: 42,
-                width: 42,
-                decoration: const BoxDecoration(
-                  color: AfriqColors.goldSoft,
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
-                ),
-                child: const Icon(
-                  Icons.headphones_rounded,
-                  size: 21,
-                  color: AfriqColors.goldInk,
-                ),
+              const AfriqIconTile(
+                icon: Icons.headphones_rounded,
+                tone: TileTone.gold,
               ),
               const SizedBox(width: 12),
               Expanded(

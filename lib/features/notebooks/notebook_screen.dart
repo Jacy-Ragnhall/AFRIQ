@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../domain/models/notebook.dart';
 import '../common/empty_state.dart';
+import '../common/afriq_surfaces.dart';
 import '../flashcards/deck_card.dart';
 import '../flashcards/generate_deck_sheet.dart';
 import '../flashcards/deck_actions.dart';
@@ -55,7 +56,8 @@ class NotebookScreen extends ConsumerWidget {
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add source'),
       ),
-      body: sourcesAsync.when(
+      body: AfriqCanvas(
+        child: sourcesAsync.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text('$error')),
         data: (sources) {
@@ -79,21 +81,7 @@ class NotebookScreen extends ConsumerWidget {
               if (notebook != null) _QuizSection(notebook: notebook),
               if (notebook != null) _AudioSection(notebook: notebook),
               const SizedBox(height: 20),
-              Row(
-                children: [
-                  Text(
-                    'Sources',
-                    style: Theme.of(context).textTheme.titleSmall,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    '${sources.length}',
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                        ),
-                  ),
-                ],
-              ),
+              AfriqSectionHeader(title: 'Sources', count: sources.length),
               const SizedBox(height: 10),
               for (final source in sources) ...[
                 SourceTile(
@@ -113,6 +101,7 @@ class NotebookScreen extends ConsumerWidget {
             ],
           );
         },
+        ),
       ),
     );
   }
@@ -383,8 +372,8 @@ class _ActionCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             child: Column(
               children: [
-                Icon(icon, size: 24, color: theme.colorScheme.primary),
-                const SizedBox(height: 8),
+                AfriqIconTile(icon: icon, size: 40),
+                const SizedBox(height: 10),
                 Text(
                   label,
                   textAlign: TextAlign.center,

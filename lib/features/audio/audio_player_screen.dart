@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../data/services/tts_service.dart';
 import '../../domain/models/audio_overview.dart';
+import '../common/afriq_surfaces.dart';
 import 'audio_player_controller.dart';
 
 /// Plays an audio overview, with the script visible and tappable.
@@ -78,7 +79,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
             ),
         ],
       ),
-      body: switch (state) {
+      body: AfriqCanvas(
+        child: switch (state) {
         AudioPlayerState(loading: true) =>
           const Center(child: CircularProgressIndicator()),
         AudioPlayerState(isEmpty: true) => const _EmptyScript(),
@@ -97,7 +99,8 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
               ),
             ],
           ),
-      },
+        },
+      ),
     );
   }
 

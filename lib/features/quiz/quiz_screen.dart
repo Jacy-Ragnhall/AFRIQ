@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/quiz_question.dart';
+import '../common/afriq_surfaces.dart';
 import 'quiz_result_screen.dart';
 import 'quiz_session.dart';
 
@@ -46,7 +47,8 @@ class QuizScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: switch (state) {
+      body: AfriqCanvas(
+        child: switch (state) {
         QuizSessionState(loading: true) =>
           const Center(child: CircularProgressIndicator()),
         QuizSessionState(total: 0) => const _NoQuestions(),
@@ -63,7 +65,8 @@ class QuizScreen extends ConsumerWidget {
             onNext: notifier.next,
             isLast: state.index == state.total - 1,
           ),
-      },
+        },
+      ),
     );
   }
 }

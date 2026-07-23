@@ -1,7 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
-import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/deck.dart';
+import '../common/afriq_surfaces.dart';
 
 /// One deck in a notebook's deck list.
 class DeckCard extends StatelessWidget {
@@ -28,22 +28,11 @@ class DeckCard extends StatelessWidget {
           padding: const EdgeInsets.all(14),
           child: Row(
             children: [
-              Container(
-                height: 42,
-                width: 42,
-                decoration: BoxDecoration(
-                  color: deck.hasWork
-                      ? AfriqColors.goldSoft
-                      : theme.colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  Icons.style_rounded,
-                  size: 21,
-                  color: deck.hasWork
-                      ? AfriqColors.goldInk
-                      : theme.colorScheme.onSurfaceVariant,
-                ),
+              // Gold when there is work waiting, so a deck with due cards
+              // stands out from one that is caught up.
+              AfriqIconTile(
+                icon: Icons.style_rounded,
+                tone: deck.hasWork ? TileTone.gold : TileTone.purple,
               ),
               const SizedBox(width: 12),
               Expanded(
