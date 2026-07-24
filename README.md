@@ -25,7 +25,7 @@ Slice 1 â€” **Foundation + Sources** â€” is built.
 | AI seam (Gemini + offline fallback) | Done |
 | Quizzes (MCQ) with scoring and review | Done |
 | Audio overviews (AI script + device voice) | Done |
-| Past questions bank | Placeholder screen |
+| Past questions bank (Supabase, cached offline) | Done |
 | Authentication and roles | Deliberately last |
 
 `flutter analyze` is clean and all tests pass.
@@ -106,6 +106,26 @@ follow along, jump to any part, or just read it if their phone has no speech voi
 The trade-off is honest: the voice is the phone's, so it sounds robotic rather than like a
 podcast. Swapping in cloud voices later means implementing `TtsService` again and changing one
 provider â€” the player, storage and UI do not move.
+
+## The past-questions bank
+
+Papers are published centrally in **Supabase** and are read-only to students. Row-level security
+is the boundary, not the client: published papers are readable by signed-out users on purpose, so
+the bank works before authentication exists, while drafts stay invisible until an admin publishes
+them.
+
+Every fetch writes through to a local cache. A student who loses connection keeps the papers they
+have already opened, with a banner saying the list may be out of date; a student who has never
+been online gets an explanation rather than an empty list pretending the bank is empty.
+
+Two things worth knowing if you touch this:
+
+- **The RLS helper functions live in a `private` schema.** Anything in `public` is exposed by
+  PostgREST as a callable `/rest/v1/rpc/` endpoint, which would turn a role check into a
+  role-lookup oracle for anyone on the internet.
+- **The publishable key is committed on purpose**, unlike the Gemini key. It grants nothing by
+  itself and RLS decides every row it can reach. The key that must never appear in this repo is
+  the service-role key, which bypasses RLS entirely.
 
 ## AI generation
 

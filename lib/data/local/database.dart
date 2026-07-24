@@ -202,6 +202,48 @@ class AudioSegments extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Local cache of admin-published past papers.
+///
+/// The papers live in Supabase, but they are cached here on first fetch so a
+/// student who loses connection — which is the normal condition, not the
+/// exception — keeps the papers they have already opened.
+@DataClassName('CachedPastPaperRow')
+class CachedPastPapers extends Table {
+  TextColumn get id => text()();
+  TextColumn get examTrack => text()();
+  TextColumn get subject => text()();
+  IntColumn get year => integer()();
+  IntColumn get paperNumber => integer()();
+  TextColumn get languageCode => text().withDefault(const Constant('en'))();
+  IntColumn get questionCount => integer().withDefault(const Constant(0))();
+
+  /// When this row was last refreshed from the server, so the UI can say how
+  /// stale the offline copy is.
+  DateTimeColumn get cachedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
+@DataClassName('CachedPastPaperQuestionRow')
+class CachedPastPaperQuestions extends Table {
+  TextColumn get id => text()();
+  TextColumn get paperId =>
+      text().references(CachedPastPapers, #id, onDelete: KeyAction.cascade)();
+  IntColumn get number => integer()();
+  IntColumn get position => integer().withDefault(const Constant(0))();
+  TextColumn get prompt => text()();
+  TextColumn get questionType => text().withDefault(const Constant('mcq'))();
+  TextColumn get optionsJson => text().withDefault(const Constant('[]'))();
+  IntColumn get correctIndex => integer().withDefault(const Constant(-1))();
+  TextColumn get correctText => text().nullable()();
+  TextColumn get explanation => text().nullable()();
+  IntColumn get marks => integer().withDefault(const Constant(1))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
   tables: [
     Notebooks,
@@ -214,6 +256,8 @@ class AudioSegments extends Table {
     QuizAttempts,
     AudioOverviews,
     AudioSegments,
+    CachedPastPapers,
+    CachedPastPaperQuestions,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -223,7 +267,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -248,6 +292,11 @@ class AppDatabase extends _$AppDatabase {
           if (from < 4) {
             await m.createTable(audioOverviews);
             await m.createTable(audioSegments);
+          }
+          // v5 added the offline cache for admin-published past papers.
+          if (from < 5) {
+            await m.createTable(cachedPastPapers);
+            await m.createTable(cachedPastPaperQuestions);
           }
           await _createIndexes();
         },

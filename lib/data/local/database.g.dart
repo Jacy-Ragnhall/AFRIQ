@@ -5560,6 +5560,1208 @@ class AudioSegmentsCompanion extends UpdateCompanion<AudioSegmentRow> {
   }
 }
 
+class $CachedPastPapersTable extends CachedPastPapers
+    with TableInfo<$CachedPastPapersTable, CachedPastPaperRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedPastPapersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _examTrackMeta = const VerificationMeta(
+    'examTrack',
+  );
+  @override
+  late final GeneratedColumn<String> examTrack = GeneratedColumn<String>(
+    'exam_track',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _subjectMeta = const VerificationMeta(
+    'subject',
+  );
+  @override
+  late final GeneratedColumn<String> subject = GeneratedColumn<String>(
+    'subject',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _yearMeta = const VerificationMeta('year');
+  @override
+  late final GeneratedColumn<int> year = GeneratedColumn<int>(
+    'year',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paperNumberMeta = const VerificationMeta(
+    'paperNumber',
+  );
+  @override
+  late final GeneratedColumn<int> paperNumber = GeneratedColumn<int>(
+    'paper_number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _languageCodeMeta = const VerificationMeta(
+    'languageCode',
+  );
+  @override
+  late final GeneratedColumn<String> languageCode = GeneratedColumn<String>(
+    'language_code',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('en'),
+  );
+  static const VerificationMeta _questionCountMeta = const VerificationMeta(
+    'questionCount',
+  );
+  @override
+  late final GeneratedColumn<int> questionCount = GeneratedColumn<int>(
+    'question_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _cachedAtMeta = const VerificationMeta(
+    'cachedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> cachedAt = GeneratedColumn<DateTime>(
+    'cached_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    examTrack,
+    subject,
+    year,
+    paperNumber,
+    languageCode,
+    questionCount,
+    cachedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_past_papers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedPastPaperRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('exam_track')) {
+      context.handle(
+        _examTrackMeta,
+        examTrack.isAcceptableOrUnknown(data['exam_track']!, _examTrackMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_examTrackMeta);
+    }
+    if (data.containsKey('subject')) {
+      context.handle(
+        _subjectMeta,
+        subject.isAcceptableOrUnknown(data['subject']!, _subjectMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_subjectMeta);
+    }
+    if (data.containsKey('year')) {
+      context.handle(
+        _yearMeta,
+        year.isAcceptableOrUnknown(data['year']!, _yearMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_yearMeta);
+    }
+    if (data.containsKey('paper_number')) {
+      context.handle(
+        _paperNumberMeta,
+        paperNumber.isAcceptableOrUnknown(
+          data['paper_number']!,
+          _paperNumberMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_paperNumberMeta);
+    }
+    if (data.containsKey('language_code')) {
+      context.handle(
+        _languageCodeMeta,
+        languageCode.isAcceptableOrUnknown(
+          data['language_code']!,
+          _languageCodeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('question_count')) {
+      context.handle(
+        _questionCountMeta,
+        questionCount.isAcceptableOrUnknown(
+          data['question_count']!,
+          _questionCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('cached_at')) {
+      context.handle(
+        _cachedAtMeta,
+        cachedAt.isAcceptableOrUnknown(data['cached_at']!, _cachedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_cachedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedPastPaperRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedPastPaperRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      examTrack: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}exam_track'],
+      )!,
+      subject: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}subject'],
+      )!,
+      year: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}year'],
+      )!,
+      paperNumber: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}paper_number'],
+      )!,
+      languageCode: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language_code'],
+      )!,
+      questionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}question_count'],
+      )!,
+      cachedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}cached_at'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedPastPapersTable createAlias(String alias) {
+    return $CachedPastPapersTable(attachedDatabase, alias);
+  }
+}
+
+class CachedPastPaperRow extends DataClass
+    implements Insertable<CachedPastPaperRow> {
+  final String id;
+  final String examTrack;
+  final String subject;
+  final int year;
+  final int paperNumber;
+  final String languageCode;
+  final int questionCount;
+
+  /// When this row was last refreshed from the server, so the UI can say how
+  /// stale the offline copy is.
+  final DateTime cachedAt;
+  const CachedPastPaperRow({
+    required this.id,
+    required this.examTrack,
+    required this.subject,
+    required this.year,
+    required this.paperNumber,
+    required this.languageCode,
+    required this.questionCount,
+    required this.cachedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['exam_track'] = Variable<String>(examTrack);
+    map['subject'] = Variable<String>(subject);
+    map['year'] = Variable<int>(year);
+    map['paper_number'] = Variable<int>(paperNumber);
+    map['language_code'] = Variable<String>(languageCode);
+    map['question_count'] = Variable<int>(questionCount);
+    map['cached_at'] = Variable<DateTime>(cachedAt);
+    return map;
+  }
+
+  CachedPastPapersCompanion toCompanion(bool nullToAbsent) {
+    return CachedPastPapersCompanion(
+      id: Value(id),
+      examTrack: Value(examTrack),
+      subject: Value(subject),
+      year: Value(year),
+      paperNumber: Value(paperNumber),
+      languageCode: Value(languageCode),
+      questionCount: Value(questionCount),
+      cachedAt: Value(cachedAt),
+    );
+  }
+
+  factory CachedPastPaperRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedPastPaperRow(
+      id: serializer.fromJson<String>(json['id']),
+      examTrack: serializer.fromJson<String>(json['examTrack']),
+      subject: serializer.fromJson<String>(json['subject']),
+      year: serializer.fromJson<int>(json['year']),
+      paperNumber: serializer.fromJson<int>(json['paperNumber']),
+      languageCode: serializer.fromJson<String>(json['languageCode']),
+      questionCount: serializer.fromJson<int>(json['questionCount']),
+      cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'examTrack': serializer.toJson<String>(examTrack),
+      'subject': serializer.toJson<String>(subject),
+      'year': serializer.toJson<int>(year),
+      'paperNumber': serializer.toJson<int>(paperNumber),
+      'languageCode': serializer.toJson<String>(languageCode),
+      'questionCount': serializer.toJson<int>(questionCount),
+      'cachedAt': serializer.toJson<DateTime>(cachedAt),
+    };
+  }
+
+  CachedPastPaperRow copyWith({
+    String? id,
+    String? examTrack,
+    String? subject,
+    int? year,
+    int? paperNumber,
+    String? languageCode,
+    int? questionCount,
+    DateTime? cachedAt,
+  }) => CachedPastPaperRow(
+    id: id ?? this.id,
+    examTrack: examTrack ?? this.examTrack,
+    subject: subject ?? this.subject,
+    year: year ?? this.year,
+    paperNumber: paperNumber ?? this.paperNumber,
+    languageCode: languageCode ?? this.languageCode,
+    questionCount: questionCount ?? this.questionCount,
+    cachedAt: cachedAt ?? this.cachedAt,
+  );
+  CachedPastPaperRow copyWithCompanion(CachedPastPapersCompanion data) {
+    return CachedPastPaperRow(
+      id: data.id.present ? data.id.value : this.id,
+      examTrack: data.examTrack.present ? data.examTrack.value : this.examTrack,
+      subject: data.subject.present ? data.subject.value : this.subject,
+      year: data.year.present ? data.year.value : this.year,
+      paperNumber: data.paperNumber.present
+          ? data.paperNumber.value
+          : this.paperNumber,
+      languageCode: data.languageCode.present
+          ? data.languageCode.value
+          : this.languageCode,
+      questionCount: data.questionCount.present
+          ? data.questionCount.value
+          : this.questionCount,
+      cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPastPaperRow(')
+          ..write('id: $id, ')
+          ..write('examTrack: $examTrack, ')
+          ..write('subject: $subject, ')
+          ..write('year: $year, ')
+          ..write('paperNumber: $paperNumber, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('questionCount: $questionCount, ')
+          ..write('cachedAt: $cachedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    examTrack,
+    subject,
+    year,
+    paperNumber,
+    languageCode,
+    questionCount,
+    cachedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedPastPaperRow &&
+          other.id == this.id &&
+          other.examTrack == this.examTrack &&
+          other.subject == this.subject &&
+          other.year == this.year &&
+          other.paperNumber == this.paperNumber &&
+          other.languageCode == this.languageCode &&
+          other.questionCount == this.questionCount &&
+          other.cachedAt == this.cachedAt);
+}
+
+class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
+  final Value<String> id;
+  final Value<String> examTrack;
+  final Value<String> subject;
+  final Value<int> year;
+  final Value<int> paperNumber;
+  final Value<String> languageCode;
+  final Value<int> questionCount;
+  final Value<DateTime> cachedAt;
+  final Value<int> rowid;
+  const CachedPastPapersCompanion({
+    this.id = const Value.absent(),
+    this.examTrack = const Value.absent(),
+    this.subject = const Value.absent(),
+    this.year = const Value.absent(),
+    this.paperNumber = const Value.absent(),
+    this.languageCode = const Value.absent(),
+    this.questionCount = const Value.absent(),
+    this.cachedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedPastPapersCompanion.insert({
+    required String id,
+    required String examTrack,
+    required String subject,
+    required int year,
+    required int paperNumber,
+    this.languageCode = const Value.absent(),
+    this.questionCount = const Value.absent(),
+    required DateTime cachedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       examTrack = Value(examTrack),
+       subject = Value(subject),
+       year = Value(year),
+       paperNumber = Value(paperNumber),
+       cachedAt = Value(cachedAt);
+  static Insertable<CachedPastPaperRow> custom({
+    Expression<String>? id,
+    Expression<String>? examTrack,
+    Expression<String>? subject,
+    Expression<int>? year,
+    Expression<int>? paperNumber,
+    Expression<String>? languageCode,
+    Expression<int>? questionCount,
+    Expression<DateTime>? cachedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (examTrack != null) 'exam_track': examTrack,
+      if (subject != null) 'subject': subject,
+      if (year != null) 'year': year,
+      if (paperNumber != null) 'paper_number': paperNumber,
+      if (languageCode != null) 'language_code': languageCode,
+      if (questionCount != null) 'question_count': questionCount,
+      if (cachedAt != null) 'cached_at': cachedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedPastPapersCompanion copyWith({
+    Value<String>? id,
+    Value<String>? examTrack,
+    Value<String>? subject,
+    Value<int>? year,
+    Value<int>? paperNumber,
+    Value<String>? languageCode,
+    Value<int>? questionCount,
+    Value<DateTime>? cachedAt,
+    Value<int>? rowid,
+  }) {
+    return CachedPastPapersCompanion(
+      id: id ?? this.id,
+      examTrack: examTrack ?? this.examTrack,
+      subject: subject ?? this.subject,
+      year: year ?? this.year,
+      paperNumber: paperNumber ?? this.paperNumber,
+      languageCode: languageCode ?? this.languageCode,
+      questionCount: questionCount ?? this.questionCount,
+      cachedAt: cachedAt ?? this.cachedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (examTrack.present) {
+      map['exam_track'] = Variable<String>(examTrack.value);
+    }
+    if (subject.present) {
+      map['subject'] = Variable<String>(subject.value);
+    }
+    if (year.present) {
+      map['year'] = Variable<int>(year.value);
+    }
+    if (paperNumber.present) {
+      map['paper_number'] = Variable<int>(paperNumber.value);
+    }
+    if (languageCode.present) {
+      map['language_code'] = Variable<String>(languageCode.value);
+    }
+    if (questionCount.present) {
+      map['question_count'] = Variable<int>(questionCount.value);
+    }
+    if (cachedAt.present) {
+      map['cached_at'] = Variable<DateTime>(cachedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPastPapersCompanion(')
+          ..write('id: $id, ')
+          ..write('examTrack: $examTrack, ')
+          ..write('subject: $subject, ')
+          ..write('year: $year, ')
+          ..write('paperNumber: $paperNumber, ')
+          ..write('languageCode: $languageCode, ')
+          ..write('questionCount: $questionCount, ')
+          ..write('cachedAt: $cachedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CachedPastPaperQuestionsTable extends CachedPastPaperQuestions
+    with TableInfo<$CachedPastPaperQuestionsTable, CachedPastPaperQuestionRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CachedPastPaperQuestionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _paperIdMeta = const VerificationMeta(
+    'paperId',
+  );
+  @override
+  late final GeneratedColumn<String> paperId = GeneratedColumn<String>(
+    'paper_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES cached_past_papers (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _numberMeta = const VerificationMeta('number');
+  @override
+  late final GeneratedColumn<int> number = GeneratedColumn<int>(
+    'number',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  @override
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _promptMeta = const VerificationMeta('prompt');
+  @override
+  late final GeneratedColumn<String> prompt = GeneratedColumn<String>(
+    'prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _questionTypeMeta = const VerificationMeta(
+    'questionType',
+  );
+  @override
+  late final GeneratedColumn<String> questionType = GeneratedColumn<String>(
+    'question_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('mcq'),
+  );
+  static const VerificationMeta _optionsJsonMeta = const VerificationMeta(
+    'optionsJson',
+  );
+  @override
+  late final GeneratedColumn<String> optionsJson = GeneratedColumn<String>(
+    'options_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _correctIndexMeta = const VerificationMeta(
+    'correctIndex',
+  );
+  @override
+  late final GeneratedColumn<int> correctIndex = GeneratedColumn<int>(
+    'correct_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(-1),
+  );
+  static const VerificationMeta _correctTextMeta = const VerificationMeta(
+    'correctText',
+  );
+  @override
+  late final GeneratedColumn<String> correctText = GeneratedColumn<String>(
+    'correct_text',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _explanationMeta = const VerificationMeta(
+    'explanation',
+  );
+  @override
+  late final GeneratedColumn<String> explanation = GeneratedColumn<String>(
+    'explanation',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _marksMeta = const VerificationMeta('marks');
+  @override
+  late final GeneratedColumn<int> marks = GeneratedColumn<int>(
+    'marks',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    paperId,
+    number,
+    position,
+    prompt,
+    questionType,
+    optionsJson,
+    correctIndex,
+    correctText,
+    explanation,
+    marks,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'cached_past_paper_questions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CachedPastPaperQuestionRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('paper_id')) {
+      context.handle(
+        _paperIdMeta,
+        paperId.isAcceptableOrUnknown(data['paper_id']!, _paperIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_paperIdMeta);
+    }
+    if (data.containsKey('number')) {
+      context.handle(
+        _numberMeta,
+        number.isAcceptableOrUnknown(data['number']!, _numberMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_numberMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('prompt')) {
+      context.handle(
+        _promptMeta,
+        prompt.isAcceptableOrUnknown(data['prompt']!, _promptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_promptMeta);
+    }
+    if (data.containsKey('question_type')) {
+      context.handle(
+        _questionTypeMeta,
+        questionType.isAcceptableOrUnknown(
+          data['question_type']!,
+          _questionTypeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('options_json')) {
+      context.handle(
+        _optionsJsonMeta,
+        optionsJson.isAcceptableOrUnknown(
+          data['options_json']!,
+          _optionsJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correct_index')) {
+      context.handle(
+        _correctIndexMeta,
+        correctIndex.isAcceptableOrUnknown(
+          data['correct_index']!,
+          _correctIndexMeta,
+        ),
+      );
+    }
+    if (data.containsKey('correct_text')) {
+      context.handle(
+        _correctTextMeta,
+        correctText.isAcceptableOrUnknown(
+          data['correct_text']!,
+          _correctTextMeta,
+        ),
+      );
+    }
+    if (data.containsKey('explanation')) {
+      context.handle(
+        _explanationMeta,
+        explanation.isAcceptableOrUnknown(
+          data['explanation']!,
+          _explanationMeta,
+        ),
+      );
+    }
+    if (data.containsKey('marks')) {
+      context.handle(
+        _marksMeta,
+        marks.isAcceptableOrUnknown(data['marks']!, _marksMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CachedPastPaperQuestionRow map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CachedPastPaperQuestionRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      paperId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}paper_id'],
+      )!,
+      number: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}number'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      prompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}prompt'],
+      )!,
+      questionType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}question_type'],
+      )!,
+      optionsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}options_json'],
+      )!,
+      correctIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}correct_index'],
+      )!,
+      correctText: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}correct_text'],
+      ),
+      explanation: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}explanation'],
+      ),
+      marks: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}marks'],
+      )!,
+    );
+  }
+
+  @override
+  $CachedPastPaperQuestionsTable createAlias(String alias) {
+    return $CachedPastPaperQuestionsTable(attachedDatabase, alias);
+  }
+}
+
+class CachedPastPaperQuestionRow extends DataClass
+    implements Insertable<CachedPastPaperQuestionRow> {
+  final String id;
+  final String paperId;
+  final int number;
+  final int position;
+  final String prompt;
+  final String questionType;
+  final String optionsJson;
+  final int correctIndex;
+  final String? correctText;
+  final String? explanation;
+  final int marks;
+  const CachedPastPaperQuestionRow({
+    required this.id,
+    required this.paperId,
+    required this.number,
+    required this.position,
+    required this.prompt,
+    required this.questionType,
+    required this.optionsJson,
+    required this.correctIndex,
+    this.correctText,
+    this.explanation,
+    required this.marks,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['paper_id'] = Variable<String>(paperId);
+    map['number'] = Variable<int>(number);
+    map['position'] = Variable<int>(position);
+    map['prompt'] = Variable<String>(prompt);
+    map['question_type'] = Variable<String>(questionType);
+    map['options_json'] = Variable<String>(optionsJson);
+    map['correct_index'] = Variable<int>(correctIndex);
+    if (!nullToAbsent || correctText != null) {
+      map['correct_text'] = Variable<String>(correctText);
+    }
+    if (!nullToAbsent || explanation != null) {
+      map['explanation'] = Variable<String>(explanation);
+    }
+    map['marks'] = Variable<int>(marks);
+    return map;
+  }
+
+  CachedPastPaperQuestionsCompanion toCompanion(bool nullToAbsent) {
+    return CachedPastPaperQuestionsCompanion(
+      id: Value(id),
+      paperId: Value(paperId),
+      number: Value(number),
+      position: Value(position),
+      prompt: Value(prompt),
+      questionType: Value(questionType),
+      optionsJson: Value(optionsJson),
+      correctIndex: Value(correctIndex),
+      correctText: correctText == null && nullToAbsent
+          ? const Value.absent()
+          : Value(correctText),
+      explanation: explanation == null && nullToAbsent
+          ? const Value.absent()
+          : Value(explanation),
+      marks: Value(marks),
+    );
+  }
+
+  factory CachedPastPaperQuestionRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CachedPastPaperQuestionRow(
+      id: serializer.fromJson<String>(json['id']),
+      paperId: serializer.fromJson<String>(json['paperId']),
+      number: serializer.fromJson<int>(json['number']),
+      position: serializer.fromJson<int>(json['position']),
+      prompt: serializer.fromJson<String>(json['prompt']),
+      questionType: serializer.fromJson<String>(json['questionType']),
+      optionsJson: serializer.fromJson<String>(json['optionsJson']),
+      correctIndex: serializer.fromJson<int>(json['correctIndex']),
+      correctText: serializer.fromJson<String?>(json['correctText']),
+      explanation: serializer.fromJson<String?>(json['explanation']),
+      marks: serializer.fromJson<int>(json['marks']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'paperId': serializer.toJson<String>(paperId),
+      'number': serializer.toJson<int>(number),
+      'position': serializer.toJson<int>(position),
+      'prompt': serializer.toJson<String>(prompt),
+      'questionType': serializer.toJson<String>(questionType),
+      'optionsJson': serializer.toJson<String>(optionsJson),
+      'correctIndex': serializer.toJson<int>(correctIndex),
+      'correctText': serializer.toJson<String?>(correctText),
+      'explanation': serializer.toJson<String?>(explanation),
+      'marks': serializer.toJson<int>(marks),
+    };
+  }
+
+  CachedPastPaperQuestionRow copyWith({
+    String? id,
+    String? paperId,
+    int? number,
+    int? position,
+    String? prompt,
+    String? questionType,
+    String? optionsJson,
+    int? correctIndex,
+    Value<String?> correctText = const Value.absent(),
+    Value<String?> explanation = const Value.absent(),
+    int? marks,
+  }) => CachedPastPaperQuestionRow(
+    id: id ?? this.id,
+    paperId: paperId ?? this.paperId,
+    number: number ?? this.number,
+    position: position ?? this.position,
+    prompt: prompt ?? this.prompt,
+    questionType: questionType ?? this.questionType,
+    optionsJson: optionsJson ?? this.optionsJson,
+    correctIndex: correctIndex ?? this.correctIndex,
+    correctText: correctText.present ? correctText.value : this.correctText,
+    explanation: explanation.present ? explanation.value : this.explanation,
+    marks: marks ?? this.marks,
+  );
+  CachedPastPaperQuestionRow copyWithCompanion(
+    CachedPastPaperQuestionsCompanion data,
+  ) {
+    return CachedPastPaperQuestionRow(
+      id: data.id.present ? data.id.value : this.id,
+      paperId: data.paperId.present ? data.paperId.value : this.paperId,
+      number: data.number.present ? data.number.value : this.number,
+      position: data.position.present ? data.position.value : this.position,
+      prompt: data.prompt.present ? data.prompt.value : this.prompt,
+      questionType: data.questionType.present
+          ? data.questionType.value
+          : this.questionType,
+      optionsJson: data.optionsJson.present
+          ? data.optionsJson.value
+          : this.optionsJson,
+      correctIndex: data.correctIndex.present
+          ? data.correctIndex.value
+          : this.correctIndex,
+      correctText: data.correctText.present
+          ? data.correctText.value
+          : this.correctText,
+      explanation: data.explanation.present
+          ? data.explanation.value
+          : this.explanation,
+      marks: data.marks.present ? data.marks.value : this.marks,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPastPaperQuestionRow(')
+          ..write('id: $id, ')
+          ..write('paperId: $paperId, ')
+          ..write('number: $number, ')
+          ..write('position: $position, ')
+          ..write('prompt: $prompt, ')
+          ..write('questionType: $questionType, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctIndex: $correctIndex, ')
+          ..write('correctText: $correctText, ')
+          ..write('explanation: $explanation, ')
+          ..write('marks: $marks')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    paperId,
+    number,
+    position,
+    prompt,
+    questionType,
+    optionsJson,
+    correctIndex,
+    correctText,
+    explanation,
+    marks,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CachedPastPaperQuestionRow &&
+          other.id == this.id &&
+          other.paperId == this.paperId &&
+          other.number == this.number &&
+          other.position == this.position &&
+          other.prompt == this.prompt &&
+          other.questionType == this.questionType &&
+          other.optionsJson == this.optionsJson &&
+          other.correctIndex == this.correctIndex &&
+          other.correctText == this.correctText &&
+          other.explanation == this.explanation &&
+          other.marks == this.marks);
+}
+
+class CachedPastPaperQuestionsCompanion
+    extends UpdateCompanion<CachedPastPaperQuestionRow> {
+  final Value<String> id;
+  final Value<String> paperId;
+  final Value<int> number;
+  final Value<int> position;
+  final Value<String> prompt;
+  final Value<String> questionType;
+  final Value<String> optionsJson;
+  final Value<int> correctIndex;
+  final Value<String?> correctText;
+  final Value<String?> explanation;
+  final Value<int> marks;
+  final Value<int> rowid;
+  const CachedPastPaperQuestionsCompanion({
+    this.id = const Value.absent(),
+    this.paperId = const Value.absent(),
+    this.number = const Value.absent(),
+    this.position = const Value.absent(),
+    this.prompt = const Value.absent(),
+    this.questionType = const Value.absent(),
+    this.optionsJson = const Value.absent(),
+    this.correctIndex = const Value.absent(),
+    this.correctText = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CachedPastPaperQuestionsCompanion.insert({
+    required String id,
+    required String paperId,
+    required int number,
+    this.position = const Value.absent(),
+    required String prompt,
+    this.questionType = const Value.absent(),
+    this.optionsJson = const Value.absent(),
+    this.correctIndex = const Value.absent(),
+    this.correctText = const Value.absent(),
+    this.explanation = const Value.absent(),
+    this.marks = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       paperId = Value(paperId),
+       number = Value(number),
+       prompt = Value(prompt);
+  static Insertable<CachedPastPaperQuestionRow> custom({
+    Expression<String>? id,
+    Expression<String>? paperId,
+    Expression<int>? number,
+    Expression<int>? position,
+    Expression<String>? prompt,
+    Expression<String>? questionType,
+    Expression<String>? optionsJson,
+    Expression<int>? correctIndex,
+    Expression<String>? correctText,
+    Expression<String>? explanation,
+    Expression<int>? marks,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (paperId != null) 'paper_id': paperId,
+      if (number != null) 'number': number,
+      if (position != null) 'position': position,
+      if (prompt != null) 'prompt': prompt,
+      if (questionType != null) 'question_type': questionType,
+      if (optionsJson != null) 'options_json': optionsJson,
+      if (correctIndex != null) 'correct_index': correctIndex,
+      if (correctText != null) 'correct_text': correctText,
+      if (explanation != null) 'explanation': explanation,
+      if (marks != null) 'marks': marks,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CachedPastPaperQuestionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? paperId,
+    Value<int>? number,
+    Value<int>? position,
+    Value<String>? prompt,
+    Value<String>? questionType,
+    Value<String>? optionsJson,
+    Value<int>? correctIndex,
+    Value<String?>? correctText,
+    Value<String?>? explanation,
+    Value<int>? marks,
+    Value<int>? rowid,
+  }) {
+    return CachedPastPaperQuestionsCompanion(
+      id: id ?? this.id,
+      paperId: paperId ?? this.paperId,
+      number: number ?? this.number,
+      position: position ?? this.position,
+      prompt: prompt ?? this.prompt,
+      questionType: questionType ?? this.questionType,
+      optionsJson: optionsJson ?? this.optionsJson,
+      correctIndex: correctIndex ?? this.correctIndex,
+      correctText: correctText ?? this.correctText,
+      explanation: explanation ?? this.explanation,
+      marks: marks ?? this.marks,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (paperId.present) {
+      map['paper_id'] = Variable<String>(paperId.value);
+    }
+    if (number.present) {
+      map['number'] = Variable<int>(number.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (prompt.present) {
+      map['prompt'] = Variable<String>(prompt.value);
+    }
+    if (questionType.present) {
+      map['question_type'] = Variable<String>(questionType.value);
+    }
+    if (optionsJson.present) {
+      map['options_json'] = Variable<String>(optionsJson.value);
+    }
+    if (correctIndex.present) {
+      map['correct_index'] = Variable<int>(correctIndex.value);
+    }
+    if (correctText.present) {
+      map['correct_text'] = Variable<String>(correctText.value);
+    }
+    if (explanation.present) {
+      map['explanation'] = Variable<String>(explanation.value);
+    }
+    if (marks.present) {
+      map['marks'] = Variable<int>(marks.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CachedPastPaperQuestionsCompanion(')
+          ..write('id: $id, ')
+          ..write('paperId: $paperId, ')
+          ..write('number: $number, ')
+          ..write('position: $position, ')
+          ..write('prompt: $prompt, ')
+          ..write('questionType: $questionType, ')
+          ..write('optionsJson: $optionsJson, ')
+          ..write('correctIndex: $correctIndex, ')
+          ..write('correctText: $correctText, ')
+          ..write('explanation: $explanation, ')
+          ..write('marks: $marks, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -5573,6 +6775,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $QuizAttemptsTable quizAttempts = $QuizAttemptsTable(this);
   late final $AudioOverviewsTable audioOverviews = $AudioOverviewsTable(this);
   late final $AudioSegmentsTable audioSegments = $AudioSegmentsTable(this);
+  late final $CachedPastPapersTable cachedPastPapers = $CachedPastPapersTable(
+    this,
+  );
+  late final $CachedPastPaperQuestionsTable cachedPastPaperQuestions =
+      $CachedPastPaperQuestionsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -5588,6 +6795,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     quizAttempts,
     audioOverviews,
     audioSegments,
+    cachedPastPapers,
+    cachedPastPaperQuestions,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -5653,6 +6862,15 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('audio_segments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'cached_past_papers',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [
+        TableUpdate('cached_past_paper_questions', kind: UpdateKind.delete),
+      ],
     ),
   ]);
 }
@@ -10352,6 +11570,863 @@ typedef $$AudioSegmentsTableProcessedTableManager =
       AudioSegmentRow,
       PrefetchHooks Function({bool overviewId})
     >;
+typedef $$CachedPastPapersTableCreateCompanionBuilder =
+    CachedPastPapersCompanion Function({
+      required String id,
+      required String examTrack,
+      required String subject,
+      required int year,
+      required int paperNumber,
+      Value<String> languageCode,
+      Value<int> questionCount,
+      required DateTime cachedAt,
+      Value<int> rowid,
+    });
+typedef $$CachedPastPapersTableUpdateCompanionBuilder =
+    CachedPastPapersCompanion Function({
+      Value<String> id,
+      Value<String> examTrack,
+      Value<String> subject,
+      Value<int> year,
+      Value<int> paperNumber,
+      Value<String> languageCode,
+      Value<int> questionCount,
+      Value<DateTime> cachedAt,
+      Value<int> rowid,
+    });
+
+final class $$CachedPastPapersTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CachedPastPapersTable,
+          CachedPastPaperRow
+        > {
+  $$CachedPastPapersTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static MultiTypedResultKey<
+    $CachedPastPaperQuestionsTable,
+    List<CachedPastPaperQuestionRow>
+  >
+  _cachedPastPaperQuestionsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.cachedPastPaperQuestions,
+        aliasName:
+            'cached_past_papers__id__cached_past_paper_questions__paper_id',
+      );
+
+  $$CachedPastPaperQuestionsTableProcessedTableManager
+  get cachedPastPaperQuestionsRefs {
+    final manager = $$CachedPastPaperQuestionsTableTableManager(
+      $_db,
+      $_db.cachedPastPaperQuestions,
+    ).filter((f) => f.paperId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _cachedPastPaperQuestionsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CachedPastPapersTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedPastPapersTable> {
+  $$CachedPastPapersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get examTrack => $composableBuilder(
+    column: $table.examTrack,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get paperNumber => $composableBuilder(
+    column: $table.paperNumber,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> cachedPastPaperQuestionsRefs(
+    Expression<bool> Function($$CachedPastPaperQuestionsTableFilterComposer f)
+    f,
+  ) {
+    final $$CachedPastPaperQuestionsTableFilterComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cachedPastPaperQuestions,
+          getReferencedColumn: (t) => t.paperId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CachedPastPaperQuestionsTableFilterComposer(
+                $db: $db,
+                $table: $db.cachedPastPaperQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CachedPastPapersTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedPastPapersTable> {
+  $$CachedPastPapersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get examTrack => $composableBuilder(
+    column: $table.examTrack,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get subject => $composableBuilder(
+    column: $table.subject,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get year => $composableBuilder(
+    column: $table.year,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get paperNumber => $composableBuilder(
+    column: $table.paperNumber,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
+    column: $table.cachedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CachedPastPapersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedPastPapersTable> {
+  $$CachedPastPapersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get examTrack =>
+      $composableBuilder(column: $table.examTrack, builder: (column) => column);
+
+  GeneratedColumn<String> get subject =>
+      $composableBuilder(column: $table.subject, builder: (column) => column);
+
+  GeneratedColumn<int> get year =>
+      $composableBuilder(column: $table.year, builder: (column) => column);
+
+  GeneratedColumn<int> get paperNumber => $composableBuilder(
+    column: $table.paperNumber,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get languageCode => $composableBuilder(
+    column: $table.languageCode,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get questionCount => $composableBuilder(
+    column: $table.questionCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get cachedAt =>
+      $composableBuilder(column: $table.cachedAt, builder: (column) => column);
+
+  Expression<T> cachedPastPaperQuestionsRefs<T extends Object>(
+    Expression<T> Function($$CachedPastPaperQuestionsTableAnnotationComposer a)
+    f,
+  ) {
+    final $$CachedPastPaperQuestionsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.cachedPastPaperQuestions,
+          getReferencedColumn: (t) => t.paperId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$CachedPastPaperQuestionsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.cachedPastPaperQuestions,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CachedPastPapersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedPastPapersTable,
+          CachedPastPaperRow,
+          $$CachedPastPapersTableFilterComposer,
+          $$CachedPastPapersTableOrderingComposer,
+          $$CachedPastPapersTableAnnotationComposer,
+          $$CachedPastPapersTableCreateCompanionBuilder,
+          $$CachedPastPapersTableUpdateCompanionBuilder,
+          (CachedPastPaperRow, $$CachedPastPapersTableReferences),
+          CachedPastPaperRow,
+          PrefetchHooks Function({bool cachedPastPaperQuestionsRefs})
+        > {
+  $$CachedPastPapersTableTableManager(
+    _$AppDatabase db,
+    $CachedPastPapersTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedPastPapersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CachedPastPapersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CachedPastPapersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> examTrack = const Value.absent(),
+                Value<String> subject = const Value.absent(),
+                Value<int> year = const Value.absent(),
+                Value<int> paperNumber = const Value.absent(),
+                Value<String> languageCode = const Value.absent(),
+                Value<int> questionCount = const Value.absent(),
+                Value<DateTime> cachedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPastPapersCompanion(
+                id: id,
+                examTrack: examTrack,
+                subject: subject,
+                year: year,
+                paperNumber: paperNumber,
+                languageCode: languageCode,
+                questionCount: questionCount,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String examTrack,
+                required String subject,
+                required int year,
+                required int paperNumber,
+                Value<String> languageCode = const Value.absent(),
+                Value<int> questionCount = const Value.absent(),
+                required DateTime cachedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPastPapersCompanion.insert(
+                id: id,
+                examTrack: examTrack,
+                subject: subject,
+                year: year,
+                paperNumber: paperNumber,
+                languageCode: languageCode,
+                questionCount: questionCount,
+                cachedAt: cachedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedPastPapersTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({cachedPastPaperQuestionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (cachedPastPaperQuestionsRefs) db.cachedPastPaperQuestions,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (cachedPastPaperQuestionsRefs)
+                    await $_getPrefetchedData<
+                      CachedPastPaperRow,
+                      $CachedPastPapersTable,
+                      CachedPastPaperQuestionRow
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CachedPastPapersTableReferences
+                          ._cachedPastPaperQuestionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CachedPastPapersTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).cachedPastPaperQuestionsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.paperId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedPastPapersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedPastPapersTable,
+      CachedPastPaperRow,
+      $$CachedPastPapersTableFilterComposer,
+      $$CachedPastPapersTableOrderingComposer,
+      $$CachedPastPapersTableAnnotationComposer,
+      $$CachedPastPapersTableCreateCompanionBuilder,
+      $$CachedPastPapersTableUpdateCompanionBuilder,
+      (CachedPastPaperRow, $$CachedPastPapersTableReferences),
+      CachedPastPaperRow,
+      PrefetchHooks Function({bool cachedPastPaperQuestionsRefs})
+    >;
+typedef $$CachedPastPaperQuestionsTableCreateCompanionBuilder =
+    CachedPastPaperQuestionsCompanion Function({
+      required String id,
+      required String paperId,
+      required int number,
+      Value<int> position,
+      required String prompt,
+      Value<String> questionType,
+      Value<String> optionsJson,
+      Value<int> correctIndex,
+      Value<String?> correctText,
+      Value<String?> explanation,
+      Value<int> marks,
+      Value<int> rowid,
+    });
+typedef $$CachedPastPaperQuestionsTableUpdateCompanionBuilder =
+    CachedPastPaperQuestionsCompanion Function({
+      Value<String> id,
+      Value<String> paperId,
+      Value<int> number,
+      Value<int> position,
+      Value<String> prompt,
+      Value<String> questionType,
+      Value<String> optionsJson,
+      Value<int> correctIndex,
+      Value<String?> correctText,
+      Value<String?> explanation,
+      Value<int> marks,
+      Value<int> rowid,
+    });
+
+final class $$CachedPastPaperQuestionsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $CachedPastPaperQuestionsTable,
+          CachedPastPaperQuestionRow
+        > {
+  $$CachedPastPaperQuestionsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CachedPastPapersTable _paperIdTable(_$AppDatabase db) =>
+      db.cachedPastPapers.createAlias(
+        'cached_past_paper_questions__paper_id__cached_past_papers__id',
+      );
+
+  $$CachedPastPapersTableProcessedTableManager get paperId {
+    final $_column = $_itemColumn<String>('paper_id')!;
+
+    final manager = $$CachedPastPapersTableTableManager(
+      $_db,
+      $_db.cachedPastPapers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_paperIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CachedPastPaperQuestionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CachedPastPaperQuestionsTable> {
+  $$CachedPastPaperQuestionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get correctText => $composableBuilder(
+    column: $table.correctText,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CachedPastPapersTableFilterComposer get paperId {
+    final $$CachedPastPapersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paperId,
+      referencedTable: $db.cachedPastPapers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPastPapersTableFilterComposer(
+            $db: $db,
+            $table: $db.cachedPastPapers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPastPaperQuestionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CachedPastPaperQuestionsTable> {
+  $$CachedPastPaperQuestionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get number => $composableBuilder(
+    column: $table.number,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get position => $composableBuilder(
+    column: $table.position,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get prompt => $composableBuilder(
+    column: $table.prompt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get correctText => $composableBuilder(
+    column: $table.correctText,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get marks => $composableBuilder(
+    column: $table.marks,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CachedPastPapersTableOrderingComposer get paperId {
+    final $$CachedPastPapersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paperId,
+      referencedTable: $db.cachedPastPapers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPastPapersTableOrderingComposer(
+            $db: $db,
+            $table: $db.cachedPastPapers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPastPaperQuestionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CachedPastPaperQuestionsTable> {
+  $$CachedPastPaperQuestionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get number =>
+      $composableBuilder(column: $table.number, builder: (column) => column);
+
+  GeneratedColumn<int> get position =>
+      $composableBuilder(column: $table.position, builder: (column) => column);
+
+  GeneratedColumn<String> get prompt =>
+      $composableBuilder(column: $table.prompt, builder: (column) => column);
+
+  GeneratedColumn<String> get questionType => $composableBuilder(
+    column: $table.questionType,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get optionsJson => $composableBuilder(
+    column: $table.optionsJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get correctIndex => $composableBuilder(
+    column: $table.correctIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get correctText => $composableBuilder(
+    column: $table.correctText,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get explanation => $composableBuilder(
+    column: $table.explanation,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get marks =>
+      $composableBuilder(column: $table.marks, builder: (column) => column);
+
+  $$CachedPastPapersTableAnnotationComposer get paperId {
+    final $$CachedPastPapersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.paperId,
+      referencedTable: $db.cachedPastPapers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CachedPastPapersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.cachedPastPapers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CachedPastPaperQuestionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CachedPastPaperQuestionsTable,
+          CachedPastPaperQuestionRow,
+          $$CachedPastPaperQuestionsTableFilterComposer,
+          $$CachedPastPaperQuestionsTableOrderingComposer,
+          $$CachedPastPaperQuestionsTableAnnotationComposer,
+          $$CachedPastPaperQuestionsTableCreateCompanionBuilder,
+          $$CachedPastPaperQuestionsTableUpdateCompanionBuilder,
+          (
+            CachedPastPaperQuestionRow,
+            $$CachedPastPaperQuestionsTableReferences,
+          ),
+          CachedPastPaperQuestionRow,
+          PrefetchHooks Function({bool paperId})
+        > {
+  $$CachedPastPaperQuestionsTableTableManager(
+    _$AppDatabase db,
+    $CachedPastPaperQuestionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CachedPastPaperQuestionsTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$CachedPastPaperQuestionsTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$CachedPastPaperQuestionsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> paperId = const Value.absent(),
+                Value<int> number = const Value.absent(),
+                Value<int> position = const Value.absent(),
+                Value<String> prompt = const Value.absent(),
+                Value<String> questionType = const Value.absent(),
+                Value<String> optionsJson = const Value.absent(),
+                Value<int> correctIndex = const Value.absent(),
+                Value<String?> correctText = const Value.absent(),
+                Value<String?> explanation = const Value.absent(),
+                Value<int> marks = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPastPaperQuestionsCompanion(
+                id: id,
+                paperId: paperId,
+                number: number,
+                position: position,
+                prompt: prompt,
+                questionType: questionType,
+                optionsJson: optionsJson,
+                correctIndex: correctIndex,
+                correctText: correctText,
+                explanation: explanation,
+                marks: marks,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String paperId,
+                required int number,
+                Value<int> position = const Value.absent(),
+                required String prompt,
+                Value<String> questionType = const Value.absent(),
+                Value<String> optionsJson = const Value.absent(),
+                Value<int> correctIndex = const Value.absent(),
+                Value<String?> correctText = const Value.absent(),
+                Value<String?> explanation = const Value.absent(),
+                Value<int> marks = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CachedPastPaperQuestionsCompanion.insert(
+                id: id,
+                paperId: paperId,
+                number: number,
+                position: position,
+                prompt: prompt,
+                questionType: questionType,
+                optionsJson: optionsJson,
+                correctIndex: correctIndex,
+                correctText: correctText,
+                explanation: explanation,
+                marks: marks,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CachedPastPaperQuestionsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({paperId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (paperId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.paperId,
+                                referencedTable:
+                                    $$CachedPastPaperQuestionsTableReferences
+                                        ._paperIdTable(db),
+                                referencedColumn:
+                                    $$CachedPastPaperQuestionsTableReferences
+                                        ._paperIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CachedPastPaperQuestionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CachedPastPaperQuestionsTable,
+      CachedPastPaperQuestionRow,
+      $$CachedPastPaperQuestionsTableFilterComposer,
+      $$CachedPastPaperQuestionsTableOrderingComposer,
+      $$CachedPastPaperQuestionsTableAnnotationComposer,
+      $$CachedPastPaperQuestionsTableCreateCompanionBuilder,
+      $$CachedPastPaperQuestionsTableUpdateCompanionBuilder,
+      (CachedPastPaperQuestionRow, $$CachedPastPaperQuestionsTableReferences),
+      CachedPastPaperQuestionRow,
+      PrefetchHooks Function({bool paperId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -10376,4 +12451,11 @@ class $AppDatabaseManager {
       $$AudioOverviewsTableTableManager(_db, _db.audioOverviews);
   $$AudioSegmentsTableTableManager get audioSegments =>
       $$AudioSegmentsTableTableManager(_db, _db.audioSegments);
+  $$CachedPastPapersTableTableManager get cachedPastPapers =>
+      $$CachedPastPapersTableTableManager(_db, _db.cachedPastPapers);
+  $$CachedPastPaperQuestionsTableTableManager get cachedPastPaperQuestions =>
+      $$CachedPastPaperQuestionsTableTableManager(
+        _db,
+        _db.cachedPastPaperQuestions,
+      );
 }

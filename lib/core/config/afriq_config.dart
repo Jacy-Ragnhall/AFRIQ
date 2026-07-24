@@ -20,4 +20,27 @@ abstract final class AfriqConfig {
   );
 
   static bool get hasGeminiKey => geminiApiKey.isNotEmpty;
+
+  // --- Supabase ---------------------------------------------------------
+  //
+  // These two are committed on purpose, unlike the Gemini key above.
+  //
+  // A publishable key is designed to ship inside client apps: it grants
+  // nothing on its own, and every row it can reach is decided by row-level
+  // security in the database. Treating it as a secret would mean a build step
+  // for no security benefit. The key that must never appear here is the
+  // service-role key, which bypasses RLS entirely.
+
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://fdneekkfkqzevrpvtqag.supabase.co',
+  );
+
+  static const String supabasePublishableKey = String.fromEnvironment(
+    'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_8Rae6C5QNVpEjfbIWQu9PA_Xm2hwoF9',
+  );
+
+  static bool get hasSupabase =>
+      supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 }

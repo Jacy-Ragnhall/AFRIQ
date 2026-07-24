@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/config/afriq_config.dart';
 import '../data/local/database.dart';
@@ -8,6 +9,7 @@ import '../data/repositories/drift_deck_repository.dart';
 import '../data/repositories/drift_notebook_repository.dart';
 import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
+import '../data/repositories/supabase_past_paper_repository.dart';
 import '../data/services/audio_generation_service.dart';
 import '../data/services/deck_generation_service.dart';
 import '../data/services/fake_ai_service.dart';
@@ -20,11 +22,13 @@ import '../domain/models/audio_overview.dart';
 import '../domain/models/deck.dart';
 import '../domain/models/flashcard.dart';
 import '../domain/models/notebook.dart';
+import '../domain/models/past_paper.dart';
 import '../domain/models/quiz.dart';
 import '../domain/models/source.dart';
 import '../domain/repositories/audio_repository.dart';
 import '../domain/repositories/deck_repository.dart';
 import '../domain/repositories/notebook_repository.dart';
+import '../domain/repositories/past_paper_repository.dart';
 import '../domain/repositories/quiz_repository.dart';
 import '../domain/repositories/source_repository.dart';
 import '../domain/services/ai_service.dart';
@@ -177,4 +181,42 @@ final audioGenerationServiceProvider =
 final audioOverviewsProvider =
     StreamProvider.family<List<AudioOverview>, String>((ref, notebookId) {
   return ref.watch(audioRepositoryProvider).watchOverviews(notebookId);
+});
+
+// --- Past papers -----------------------------------------------------------
+
+/// The past-paper bank, served from Supabase and cached on device.
+///
+/// Null when Supabase failed to start, which the UI treats the same as being
+/// offline — the point at which a student cares is identical.
+final pastPaperRepositoryProvider = Provider<PastPaperRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  final SupabaseClient client;
+  try {
+    client = Supabase.instance.client;
+  } catch (_) {
+    return null;
+  }
+  return SupabasePastPaperRepository(client, ref.watch(databaseProvider));
+});
+
+/// Published papers, newest first, with their freshness.
+final pastPapersProvider =
+    FutureProvider<PaperResult<PastPaper>>((ref) async {
+  final repo = ref.watch(pastPaperRepositoryProvider);
+  if (repo == null) {
+    return const PaperResult(items: [], source: PaperSource.unavailable);
+  }
+  return repo.listPapers();
+});
+
+/// Questions for one paper.
+final paperQuestionsProvider =
+    FutureProvider.family<PaperResult<PastPaperQuestion>, String>(
+        (ref, paperId) async {
+  final repo = ref.watch(pastPaperRepositoryProvider);
+  if (repo == null) {
+    return const PaperResult(items: [], source: PaperSource.unavailable);
+  }
+  return repo.questionsFor(paperId);
 });

@@ -1,60 +1,141 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
-import '../../data/services/past_paper_seed.dart';
 import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
+import '../../domain/repositories/past_paper_repository.dart';
 import 'paper_practice_screen.dart';
 
 /// Browse the admin-curated bank of past questions.
-class PastPapersScreen extends StatefulWidget {
+class PastPapersScreen extends ConsumerStatefulWidget {
   const PastPapersScreen({super.key});
 
   @override
-  State<PastPapersScreen> createState() => _PastPapersScreenState();
+  ConsumerState<PastPapersScreen> createState() => _PastPapersScreenState();
 }
 
-class _PastPapersScreenState extends State<PastPapersScreen> {
+class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
   /// null means "all exams".
   ExamTrack? _filter;
 
   @override
   Widget build(BuildContext context) {
-    final all = PastPaperSeed.papers;
-    final papers = _filter == null
-        ? all
-        : all.where((p) => p.examTrack == _filter).toList();
-
-    // Only offer filters for exams that actually have papers.
-    final tracks = all.map((p) => p.examTrack).toSet().toList();
+    final async = ref.watch(pastPapersProvider);
 
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
-        child: CustomScrollView(
-          slivers: [
-            const _PastPapersHeader(),
-            SliverToBoxAdapter(
-              child: _FilterBar(
-                tracks: tracks,
-                selected: _filter,
-                onSelect: (t) => setState(() => _filter = t),
-              ),
+        child: RefreshIndicator(
+          onRefresh: () async => ref.invalidate(pastPapersProvider),
+          child: CustomScrollView(
+            slivers: [
+              const _PastPapersHeader(),
+              ...switch (async) {
+                AsyncLoading() => [
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
+                  ],
+                // A thrown error still means "no papers" to a student, so it
+                // shares the offline empty state rather than showing a stack
+                // trace.
+                AsyncError() => [
+                    const SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _NoPapers(offline: true),
+                    ),
+                  ],
+                AsyncValue(:final value?) => _buildContent(value),
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildContent(PaperResult<PastPaper> result) {
+    final all = result.items;
+    final papers = _filter == null
+        ? all
+        : all.where((p) => p.examTrack == _filter).toList();
+    // Only offer filters for exams that actually have papers.
+    final tracks = all.map((p) => p.examTrack).toSet().toList();
+
+    return [
+      if (result.isStale)
+        SliverToBoxAdapter(child: _OfflineBanner(cachedAt: result.cachedAt)),
+      if (all.isNotEmpty)
+        SliverToBoxAdapter(
+          child: _FilterBar(
+            tracks: tracks,
+            selected: _filter,
+            onSelect: (t) => setState(() => _filter = t),
+          ),
+        ),
+      if (papers.isEmpty)
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: _NoPapers(
+            offline: result.source == PaperSource.unavailable,
+          ),
+        )
+      else
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          sliver: SliverList.separated(
+            itemCount: papers.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            itemBuilder: (context, i) => _PaperCard(paper: papers[i]),
+          ),
+        ),
+    ];
+  }
+}
+
+/// Tells the student they are on a cached copy, so an out-of-date bank is
+/// never mistaken for the whole bank.
+class _OfflineBanner extends StatelessWidget {
+  const _OfflineBanner({required this.cachedAt});
+
+  final DateTime? cachedAt;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AfriqColors.goldSoft,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: AfriqColors.goldLight.withValues(alpha: 0.7),
+          ),
+        ),
+        child: Row(
+          children: [
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 17,
+              color: AfriqColors.goldInk,
             ),
-            if (papers.isEmpty)
-              const SliverFillRemaining(
-                hasScrollBody: false,
-                child: _NoPapers(),
-              )
-            else
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
-                sliver: SliverList.separated(
-                  itemCount: papers.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 12),
-                  itemBuilder: (context, i) => _PaperCard(paper: papers[i]),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                'Showing saved papers. Pull down to refresh when you are back '
+                'online.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                  color: AfriqColors.goldInk,
                 ),
               ),
+            ),
           ],
         ),
       ),
@@ -215,7 +296,7 @@ class _PaperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final count = PastPaperSeed.questionCountFor(paper.id);
+    final count = paper.questionCount;
 
     return Container(
       decoration: BoxDecoration(
@@ -276,10 +357,6 @@ class _PaperCard extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (paper.isDemo) ...[
-                            const SizedBox(width: 8),
-                            const _DemoTag(),
-                          ],
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -316,56 +393,49 @@ class _PaperCard extends StatelessWidget {
   }
 }
 
-/// Marks sample content, so demo papers are never mistaken for real ones.
-class _DemoTag extends StatelessWidget {
-  const _DemoTag();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-      decoration: BoxDecoration(
-        color: AfriqColors.purpleSoft,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: const Text(
-        'SAMPLE',
-        style: TextStyle(
-          fontSize: 8.5,
-          fontWeight: FontWeight.w900,
-          letterSpacing: 0.6,
-          color: AfriqColors.purple,
-        ),
-      ),
-    );
-  }
-}
-
 class _NoPapers extends StatelessWidget {
-  const _NoPapers();
+  const _NoPapers({this.offline = false});
+
+  /// True when nothing could be fetched and nothing is cached — a different
+  /// problem from an exam simply having no papers yet, and worth saying so.
+  final bool offline;
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Padding(
-        padding: EdgeInsets.all(32),
+        padding: const EdgeInsets.all(32),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
-              Icons.inbox_rounded,
+              offline ? Icons.wifi_off_rounded : Icons.inbox_rounded,
               size: 48,
               color: AfriqColors.inkMuted,
             ),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             Text(
-              'No papers for this exam yet',
-              style: TextStyle(
+              offline ? 'No connection' : 'No papers for this exam yet',
+              style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
                 color: AfriqColors.ink,
               ),
             ),
+            if (offline) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Past papers need to be downloaded once. Connect to the '
+                'internet and pull down to try again — after that they work '
+                'offline.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  height: 1.45,
+                  color: AfriqColors.inkMuted,
+                ),
+              ),
+            ],
           ],
         ),
       ),

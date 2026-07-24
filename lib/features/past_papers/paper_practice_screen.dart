@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
-import '../../data/services/past_paper_seed.dart';
 import '../../domain/models/past_paper.dart';
 
 /// Work through a past paper question by question.
@@ -10,20 +11,20 @@ import '../../domain/models/past_paper.dart';
 /// papers are for practice and reference, and a student may want to read the
 /// answer immediately rather than be tested. Both are supported — reveal at
 /// any time, or answer first.
-class PaperPracticeScreen extends StatefulWidget {
+class PaperPracticeScreen extends ConsumerStatefulWidget {
   const PaperPracticeScreen({super.key, required this.paper});
 
   final PastPaper paper;
 
   @override
-  State<PaperPracticeScreen> createState() => _PaperPracticeScreenState();
+  ConsumerState<PaperPracticeScreen> createState() =>
+      _PaperPracticeScreenState();
 }
 
-class _PaperPracticeScreenState extends State<PaperPracticeScreen> {
-  late final List<PastPaperQuestion> _questions =
-      PastPaperSeed.questionsFor(widget.paper.id)
-          .where((q) => q.isWellFormed)
-          .toList();
+class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
+  /// Populated once the questions load. Held in state rather than read from
+  /// the provider on every build, so answering does not reset progress.
+  List<PastPaperQuestion> _questions = const [];
 
   int _index = 0;
 
@@ -76,10 +77,33 @@ class _PaperPracticeScreenState extends State<PaperPracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final async = ref.watch(paperQuestionsProvider(widget.paper.id));
+
+    // Adopt the loaded questions once, without clobbering answers in progress
+    // if the provider re-emits.
+    final loaded = async.value?.items ?? const <PastPaperQuestion>[];
+    if (_questions.isEmpty && loaded.isNotEmpty) {
+      _questions = loaded;
+    }
+
     if (_questions.isEmpty) {
       return Scaffold(
         appBar: AppBar(title: Text(widget.paper.subject)),
-        body: const Center(child: Text('This paper has no questions yet.')),
+        body: Center(
+          child: switch (async) {
+            AsyncLoading() => const CircularProgressIndicator(),
+            _ => const Padding(
+                padding: EdgeInsets.all(32),
+                child: Text(
+                  'These questions could not be loaded. Connect to the '
+                  'internet and open this paper once — after that it works '
+                  'offline.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(height: 1.45, color: AfriqColors.inkMuted),
+                ),
+              ),
+          },
+        ),
       );
     }
 

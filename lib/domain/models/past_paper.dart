@@ -1,12 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 
 import 'exam_track.dart';
 
 /// An official past examination paper, curated by an admin.
 ///
-/// Distinct from a student's own [Notebook] sources: papers are published
-/// centrally, identical for everyone, and read-only to students. Until the
-/// backend exists they are seeded on device — see `PastPaperSeed`.
+/// Distinct from a student's own notebook sources: papers are published
+/// centrally in Supabase, are identical for everyone, and are read-only to
+/// students. They are cached on device after the first fetch.
 @immutable
 class PastPaper {
   const PastPaper({
@@ -17,8 +19,28 @@ class PastPaper {
     required this.paperNumber,
     required this.questionCount,
     this.languageCode = 'en',
-    this.isDemo = false,
   });
+
+  /// Builds a paper from a Supabase row.
+  ///
+  /// Tolerant of missing or wrongly typed fields: a single malformed row must
+  /// not take down the whole list. Returns null when the row cannot be read.
+  static PastPaper? fromRow(Map<String, dynamic> row, {int questionCount = 0}) {
+    final id = row['id'];
+    final subject = row['subject'];
+    final year = row['year'];
+    if (id is! String || subject is! String) return null;
+
+    return PastPaper(
+      id: id,
+      examTrack: ExamTrack.fromWire(row['exam_track']?.toString() ?? 'other'),
+      subject: subject,
+      year: year is int ? year : int.tryParse('$year') ?? 0,
+      paperNumber: row['paper_number'] is int ? row['paper_number'] as int : 1,
+      questionCount: questionCount,
+      languageCode: row['language_code']?.toString() ?? 'en',
+    );
+  }
 
   final String id;
   final ExamTrack examTrack;
@@ -31,10 +53,6 @@ class PastPaper {
 
   final int questionCount;
   final String languageCode;
-
-  /// Marks sample content shipped for demonstration, so it is never mistaken
-  /// for a real past paper.
-  final bool isDemo;
 
   String get title => '$subject $year';
 
@@ -73,6 +91,43 @@ class PastPaperQuestion {
   final String? explanation;
 
   final int marks;
+
+  /// Builds a question from a Supabase row, tolerating bad data.
+  ///
+  /// Options arrive as a JSON array. A row whose options cannot be read is
+  /// returned with an empty list, which [isWellFormed] then rejects — better
+  /// than surfacing an unanswerable question.
+  static PastPaperQuestion? fromRow(Map<String, dynamic> row) {
+    final id = row['id'];
+    final paperId = row['paper_id'];
+    final prompt = row['prompt'];
+    if (id is! String || paperId is! String || prompt is! String) return null;
+
+    final rawOptions = row['options'];
+    final options = switch (rawOptions) {
+      final List<dynamic> list => list.map((o) => '$o').toList(),
+      final String encoded => switch (jsonDecode(encoded)) {
+          final List<dynamic> list => list.map((o) => '$o').toList(),
+          _ => const <String>[],
+        },
+      _ => const <String>[],
+    };
+
+    final number = row['number'];
+    final correctIndex = row['correct_index'];
+
+    return PastPaperQuestion(
+      id: id,
+      paperId: paperId,
+      number: number is int ? number : int.tryParse('$number') ?? 0,
+      prompt: prompt,
+      options: options,
+      correctIndex:
+          correctIndex is int ? correctIndex : int.tryParse('$correctIndex') ?? -1,
+      explanation: row['explanation']?.toString(),
+      marks: row['marks'] is int ? row['marks'] as int : 1,
+    );
+  }
 
   String get correctAnswer =>
       correctIndex >= 0 && correctIndex < options.length

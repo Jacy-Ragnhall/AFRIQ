@@ -1,4 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!--
+      Required by every network feature: the Supabase past-paper bank, Gemini
+      generation, and fetching a web link as a source.
+
+      The Flutter template only declares this in the debug and profile
+      manifests, which is enough for hot reload but leaves a RELEASE build with
+      no network at all - and failing silently, since the app is offline-first
+      and treats a network error as "work from the cache".
+    -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="AFRIQ"
         android:name="${applicationName}"

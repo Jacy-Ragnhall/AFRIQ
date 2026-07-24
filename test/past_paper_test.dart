@@ -1,157 +1,137 @@
-import 'package:afriq/data/services/past_paper_seed.dart';
 import 'package:afriq/domain/models/exam_track.dart';
 import 'package:afriq/domain/models/past_paper.dart';
+import 'package:afriq/domain/repositories/past_paper_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('seeded past papers', () {
-    test('every paper has questions', () {
-      for (final paper in PastPaperSeed.papers) {
-        expect(
-          PastPaperSeed.questionsFor(paper.id),
-          isNotEmpty,
-          reason: '${paper.id} has no questions',
-        );
-      }
+  group('PastPaper.fromRow', () {
+    Map<String, dynamic> row({
+      Object? id = 'p1',
+      Object? subject = 'Biology',
+      Object? year = 2023,
+      Object? examTrack = 'gce_o',
+    }) =>
+        {
+          'id': id,
+          'exam_track': examTrack,
+          'subject': subject,
+          'year': year,
+          'paper_number': 1,
+          'language_code': 'en',
+        };
+
+    test('parses a well-formed row', () {
+      final paper = PastPaper.fromRow(row(), questionCount: 5);
+      expect(paper, isNotNull);
+      expect(paper!.subject, 'Biology');
+      expect(paper.year, 2023);
+      expect(paper.examTrack, ExamTrack.gceOrdinary);
+      expect(paper.questionCount, 5);
     });
 
-    // A paper card advertises a question count; if it disagrees with reality
-    // the list lies to the student before they even open it.
-    test('advertised question count matches the actual questions', () {
-      for (final paper in PastPaperSeed.papers) {
-        expect(
-          PastPaperSeed.questionCountFor(paper.id),
-          paper.questionCount,
-          reason: '${paper.id} count mismatch',
-        );
-      }
+    test('returns null rather than throwing on a row missing its id', () {
+      expect(PastPaper.fromRow(row(id: null)), isNull);
+      expect(PastPaper.fromRow(row(subject: null)), isNull);
     });
 
-    test('every question is answerable', () {
-      for (final paper in PastPaperSeed.papers) {
-        for (final q in PastPaperSeed.questionsFor(paper.id)) {
-          expect(q.isWellFormed, isTrue, reason: '${q.id} is malformed');
-          expect(
-            q.correctIndex,
-            inInclusiveRange(0, q.options.length - 1),
-            reason: '${q.id} correct index out of range',
-          );
-        }
-      }
+    // Postgres returns integers, but a proxy or a JSON round-trip can turn
+    // them into strings. One bad row must not take down the whole list.
+    test('accepts a year sent as a string', () {
+      final paper = PastPaper.fromRow(row(year: '2019'));
+      expect(paper?.year, 2019);
     });
 
-    test('no question has duplicate options', () {
-      for (final paper in PastPaperSeed.papers) {
-        for (final q in PastPaperSeed.questionsFor(paper.id)) {
-          final unique =
-              q.options.map((o) => o.trim().toLowerCase()).toSet();
-          expect(
-            unique,
-            hasLength(q.options.length),
-            reason: '${q.id} has duplicate options',
-          );
-        }
-      }
+    test('falls back to "other" for an unknown exam track', () {
+      final paper = PastPaper.fromRow(row(examTrack: 'not_a_real_exam'));
+      expect(paper?.examTrack, ExamTrack.other);
     });
 
-    test('every question explains its answer', () {
-      for (final paper in PastPaperSeed.papers) {
-        for (final q in PastPaperSeed.questionsFor(paper.id)) {
-          expect(
-            q.explanation,
-            isNotNull,
-            reason: '${q.id} has no explanation',
-          );
-          expect(q.explanation!.trim().length, greaterThan(20));
-        }
-      }
-    });
-
-    test('questions come back in printed order', () {
-      for (final paper in PastPaperSeed.papers) {
-        final numbers =
-            PastPaperSeed.questionsFor(paper.id).map((q) => q.number).toList();
-        final sorted = [...numbers]..sort();
-        expect(numbers, sorted, reason: '${paper.id} out of order');
-      }
-    });
-
-    test('paper ids are unique', () {
-      final ids = PastPaperSeed.papers.map((p) => p.id).toList();
-      expect(ids.toSet(), hasLength(ids.length));
-    });
-
-    test('question ids are unique across the whole bank', () {
-      final ids = [
-        for (final paper in PastPaperSeed.papers)
-          ...PastPaperSeed.questionsFor(paper.id).map((q) => q.id),
-      ];
-      expect(ids.toSet(), hasLength(ids.length));
-    });
-
-    // Sample content must never be presentable as a genuine past paper.
-    test('all seeded papers are flagged as demo', () {
-      for (final paper in PastPaperSeed.papers) {
-        expect(paper.isDemo, isTrue, reason: '${paper.id} not flagged');
-      }
-    });
-
-    test('covers both GCE and concours tracks', () {
-      final tracks = PastPaperSeed.papers.map((p) => p.examTrack).toSet();
-      expect(tracks.length, greaterThanOrEqualTo(4));
-    });
-  });
-
-  group('PastPaper display', () {
-    const paper = PastPaper(
-      id: 'p1',
-      examTrack: ExamTrack.gceOrdinary,
-      subject: 'Biology',
-      year: 2023,
-      paperNumber: 1,
-      questionCount: 5,
-    );
-
-    test('builds a readable subtitle', () {
+    test('builds a readable subtitle and title', () {
+      final paper = PastPaper.fromRow(row())!;
+      expect(paper.title, 'Biology 2023');
       expect(paper.subtitle, contains('2023'));
       expect(paper.subtitle, contains('Paper 1'));
     });
-
-    test('title combines subject and year', () {
-      expect(paper.title, 'Biology 2023');
-    });
   });
 
-  group('PastPaperQuestion', () {
-    const question = PastPaperQuestion(
-      id: 'q1',
-      paperId: 'p1',
-      number: 1,
-      prompt: 'Which organ produces insulin?',
-      options: ['Liver', 'Pancreas', 'Kidney', 'Spleen'],
-      correctIndex: 1,
-    );
+  group('PastPaperQuestion.fromRow', () {
+    Map<String, dynamic> row({
+      Object? options = const ['Yaounde', 'Douala', 'Bamenda', 'Garoua'],
+      Object? correctIndex = 0,
+      Object? prompt = 'What is the capital of Cameroon?',
+    }) =>
+        {
+          'id': 'q1',
+          'paper_id': 'p1',
+          'number': 1,
+          'prompt': prompt,
+          'options': options,
+          'correct_index': correctIndex,
+          'explanation': 'Because it is.',
+          'marks': 1,
+        };
 
-    test('resolves the correct answer text', () {
-      expect(question.correctAnswer, 'Pancreas');
+    test('parses a well-formed row', () {
+      final q = PastPaperQuestion.fromRow(row());
+      expect(q, isNotNull);
+      expect(q!.options, hasLength(4));
+      expect(q.correctAnswer, 'Yaounde');
+      expect(q.isWellFormed, isTrue);
     });
 
-    test('labels options with printed letters', () {
-      expect(question.letterFor(0), 'A');
-      expect(question.letterFor(3), 'D');
+    // jsonb usually arrives decoded, but can arrive as an encoded string.
+    test('accepts options sent as a JSON string', () {
+      final q = PastPaperQuestion.fromRow(row(options: '["A","B","C"]'));
+      expect(q?.options, ['A', 'B', 'C']);
+    });
+
+    test('accepts a correct index sent as a string', () {
+      final q = PastPaperQuestion.fromRow(row(correctIndex: '2'));
+      expect(q?.correctIndex, 2);
+      expect(q?.correctAnswer, 'Bamenda');
+    });
+
+    test('survives options that are not a list at all', () {
+      final q = PastPaperQuestion.fromRow(row(options: 42));
+      expect(q, isNotNull);
+      expect(q!.options, isEmpty);
+      // Unanswerable, so the UI filters it out rather than showing it.
+      expect(q.isWellFormed, isFalse);
+    });
+
+    test('returns null when the row has no usable prompt', () {
+      expect(PastPaperQuestion.fromRow(row(prompt: null)), isNull);
     });
 
     test('rejects an out-of-range answer index', () {
-      const broken = PastPaperQuestion(
-        id: 'q2',
-        paperId: 'p1',
-        number: 2,
-        prompt: 'A malformed question here',
-        options: ['A', 'B'],
-        correctIndex: 7,
+      final q = PastPaperQuestion.fromRow(row(correctIndex: 9));
+      expect(q?.isWellFormed, isFalse);
+      expect(q?.correctAnswer, isEmpty);
+    });
+
+    test('labels options with printed letters', () {
+      final q = PastPaperQuestion.fromRow(row())!;
+      expect(q.letterFor(0), 'A');
+      expect(q.letterFor(3), 'D');
+    });
+  });
+
+  group('PaperResult', () {
+    test('a cached result is flagged stale so the UI can say so', () {
+      const result = PaperResult<PastPaper>(
+        items: [],
+        source: PaperSource.cached,
       );
-      expect(broken.isWellFormed, isFalse);
-      expect(broken.correctAnswer, isEmpty);
+      expect(result.isStale, isTrue);
+    });
+
+    test('a live result is not stale', () {
+      const result = PaperResult<PastPaper>(
+        items: [],
+        source: PaperSource.live,
+      );
+      expect(result.isStale, isFalse);
+      expect(result.isEmpty, isTrue);
     });
   });
 }

@@ -49,6 +49,7 @@ dependencies:
   collection: ^1.19.1
   archive: ^4.0.9
   flutter_tts: ^4.2.5
+  supabase_flutter: ^2.16.0
 
 dev_dependencies:
   flutter_test:
