@@ -11,6 +11,7 @@ import '../features/notebooks/library_screen.dart';
 import '../features/notebooks/notebook_screen.dart';
 import '../features/past_papers/past_papers_screen.dart';
 import '../features/progress/progress_screen.dart';
+import '../features/splash/splash_screen.dart';
 import '../features/placeholders/profile_screen.dart';
 import 'shell_scaffold.dart';
 
@@ -55,12 +56,16 @@ Session? get _session {
 /// a student is mid-import and taps away.
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
-  initialLocation: '/library',
+  // Every launch opens on the animated splash, which then routes onward.
+  initialLocation: '/splash',
   // Re-run the redirect whenever the user signs in or out.
   refreshListenable: _authAvailable
       ? GoRouterRefreshStream(Supabase.instance.client.auth.onAuthStateChange)
       : null,
   redirect: (context, state) {
+    // The splash shows for everyone, signed in or not; it navigates on itself.
+    if (state.matchedLocation == '/splash') return null;
+
     // With no backend there is nothing to sign into; let everything through so
     // the local-first features still work.
     if (!_authAvailable) return null;
@@ -75,6 +80,11 @@ final appRouter = GoRouter(
     return null;
   },
   routes: [
+    GoRoute(
+      path: '/splash',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const SplashScreen(),
+    ),
     GoRoute(
       path: '/sign-in',
       parentNavigatorKey: _rootNavigatorKey,

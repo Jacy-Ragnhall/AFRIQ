@@ -33,7 +33,7 @@ class SupabasePastPaperRepository implements PastPaperRepository {
       final rows = await _client
           .from('past_papers')
           .select('id, exam_track, subject, year, paper_number, language_code, '
-              'past_paper_questions(count)')
+              'pdf_path, past_paper_questions(count)')
           .order('year', ascending: false)
           .order('subject')
           .timeout(_timeout);
@@ -108,6 +108,7 @@ class SupabasePastPaperRepository implements PastPaperRepository {
             paperNumber: p.paperNumber,
             languageCode: Value(p.languageCode),
             questionCount: Value(p.questionCount),
+            pdfPath: Value(p.pdfPath),
             cachedAt: now,
           ),
         ),
@@ -172,6 +173,7 @@ class SupabasePastPaperRepository implements PastPaperRepository {
               paperNumber: r.paperNumber,
               questionCount: r.questionCount,
               languageCode: r.languageCode,
+              pdfPath: r.pdfPath,
             ),
           )
           .toList(),

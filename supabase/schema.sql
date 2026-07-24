@@ -30,6 +30,10 @@ create type public.question_type as enum ('mcq', 'true_false', 'short');
 -- ==========================================================================
 create schema if not exists private;
 revoke all on schema private from anon, authenticated;
+-- authenticated needs USAGE so RLS policies can call the helpers below. This
+-- does not expose them: PostgREST only serves the public schema, so nothing in
+-- private is reachable as an RPC endpoint.
+grant usage on schema private to authenticated;
 
 -- ==========================================================================
 -- Accounts and roles.

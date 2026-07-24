@@ -5641,6 +5641,17 @@ class $CachedPastPapersTable extends CachedPastPapers
     requiredDuringInsert: false,
     defaultValue: const Constant(0),
   );
+  static const VerificationMeta _pdfPathMeta = const VerificationMeta(
+    'pdfPath',
+  );
+  @override
+  late final GeneratedColumn<String> pdfPath = GeneratedColumn<String>(
+    'pdf_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _cachedAtMeta = const VerificationMeta(
     'cachedAt',
   );
@@ -5661,6 +5672,7 @@ class $CachedPastPapersTable extends CachedPastPapers
     paperNumber,
     languageCode,
     questionCount,
+    pdfPath,
     cachedAt,
   ];
   @override
@@ -5733,6 +5745,12 @@ class $CachedPastPapersTable extends CachedPastPapers
         ),
       );
     }
+    if (data.containsKey('pdf_path')) {
+      context.handle(
+        _pdfPathMeta,
+        pdfPath.isAcceptableOrUnknown(data['pdf_path']!, _pdfPathMeta),
+      );
+    }
     if (data.containsKey('cached_at')) {
       context.handle(
         _cachedAtMeta,
@@ -5778,6 +5796,10 @@ class $CachedPastPapersTable extends CachedPastPapers
         DriftSqlType.int,
         data['${effectivePrefix}question_count'],
       )!,
+      pdfPath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}pdf_path'],
+      ),
       cachedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}cached_at'],
@@ -5801,6 +5823,9 @@ class CachedPastPaperRow extends DataClass
   final String languageCode;
   final int questionCount;
 
+  /// Storage path of the attached PDF, if any.
+  final String? pdfPath;
+
   /// When this row was last refreshed from the server, so the UI can say how
   /// stale the offline copy is.
   final DateTime cachedAt;
@@ -5812,6 +5837,7 @@ class CachedPastPaperRow extends DataClass
     required this.paperNumber,
     required this.languageCode,
     required this.questionCount,
+    this.pdfPath,
     required this.cachedAt,
   });
   @override
@@ -5824,6 +5850,9 @@ class CachedPastPaperRow extends DataClass
     map['paper_number'] = Variable<int>(paperNumber);
     map['language_code'] = Variable<String>(languageCode);
     map['question_count'] = Variable<int>(questionCount);
+    if (!nullToAbsent || pdfPath != null) {
+      map['pdf_path'] = Variable<String>(pdfPath);
+    }
     map['cached_at'] = Variable<DateTime>(cachedAt);
     return map;
   }
@@ -5837,6 +5866,9 @@ class CachedPastPaperRow extends DataClass
       paperNumber: Value(paperNumber),
       languageCode: Value(languageCode),
       questionCount: Value(questionCount),
+      pdfPath: pdfPath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(pdfPath),
       cachedAt: Value(cachedAt),
     );
   }
@@ -5854,6 +5886,7 @@ class CachedPastPaperRow extends DataClass
       paperNumber: serializer.fromJson<int>(json['paperNumber']),
       languageCode: serializer.fromJson<String>(json['languageCode']),
       questionCount: serializer.fromJson<int>(json['questionCount']),
+      pdfPath: serializer.fromJson<String?>(json['pdfPath']),
       cachedAt: serializer.fromJson<DateTime>(json['cachedAt']),
     );
   }
@@ -5868,6 +5901,7 @@ class CachedPastPaperRow extends DataClass
       'paperNumber': serializer.toJson<int>(paperNumber),
       'languageCode': serializer.toJson<String>(languageCode),
       'questionCount': serializer.toJson<int>(questionCount),
+      'pdfPath': serializer.toJson<String?>(pdfPath),
       'cachedAt': serializer.toJson<DateTime>(cachedAt),
     };
   }
@@ -5880,6 +5914,7 @@ class CachedPastPaperRow extends DataClass
     int? paperNumber,
     String? languageCode,
     int? questionCount,
+    Value<String?> pdfPath = const Value.absent(),
     DateTime? cachedAt,
   }) => CachedPastPaperRow(
     id: id ?? this.id,
@@ -5889,6 +5924,7 @@ class CachedPastPaperRow extends DataClass
     paperNumber: paperNumber ?? this.paperNumber,
     languageCode: languageCode ?? this.languageCode,
     questionCount: questionCount ?? this.questionCount,
+    pdfPath: pdfPath.present ? pdfPath.value : this.pdfPath,
     cachedAt: cachedAt ?? this.cachedAt,
   );
   CachedPastPaperRow copyWithCompanion(CachedPastPapersCompanion data) {
@@ -5906,6 +5942,7 @@ class CachedPastPaperRow extends DataClass
       questionCount: data.questionCount.present
           ? data.questionCount.value
           : this.questionCount,
+      pdfPath: data.pdfPath.present ? data.pdfPath.value : this.pdfPath,
       cachedAt: data.cachedAt.present ? data.cachedAt.value : this.cachedAt,
     );
   }
@@ -5920,6 +5957,7 @@ class CachedPastPaperRow extends DataClass
           ..write('paperNumber: $paperNumber, ')
           ..write('languageCode: $languageCode, ')
           ..write('questionCount: $questionCount, ')
+          ..write('pdfPath: $pdfPath, ')
           ..write('cachedAt: $cachedAt')
           ..write(')'))
         .toString();
@@ -5934,6 +5972,7 @@ class CachedPastPaperRow extends DataClass
     paperNumber,
     languageCode,
     questionCount,
+    pdfPath,
     cachedAt,
   );
   @override
@@ -5947,6 +5986,7 @@ class CachedPastPaperRow extends DataClass
           other.paperNumber == this.paperNumber &&
           other.languageCode == this.languageCode &&
           other.questionCount == this.questionCount &&
+          other.pdfPath == this.pdfPath &&
           other.cachedAt == this.cachedAt);
 }
 
@@ -5958,6 +5998,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
   final Value<int> paperNumber;
   final Value<String> languageCode;
   final Value<int> questionCount;
+  final Value<String?> pdfPath;
   final Value<DateTime> cachedAt;
   final Value<int> rowid;
   const CachedPastPapersCompanion({
@@ -5968,6 +6009,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
     this.paperNumber = const Value.absent(),
     this.languageCode = const Value.absent(),
     this.questionCount = const Value.absent(),
+    this.pdfPath = const Value.absent(),
     this.cachedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -5979,6 +6021,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
     required int paperNumber,
     this.languageCode = const Value.absent(),
     this.questionCount = const Value.absent(),
+    this.pdfPath = const Value.absent(),
     required DateTime cachedAt,
     this.rowid = const Value.absent(),
   }) : id = Value(id),
@@ -5995,6 +6038,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
     Expression<int>? paperNumber,
     Expression<String>? languageCode,
     Expression<int>? questionCount,
+    Expression<String>? pdfPath,
     Expression<DateTime>? cachedAt,
     Expression<int>? rowid,
   }) {
@@ -6006,6 +6050,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
       if (paperNumber != null) 'paper_number': paperNumber,
       if (languageCode != null) 'language_code': languageCode,
       if (questionCount != null) 'question_count': questionCount,
+      if (pdfPath != null) 'pdf_path': pdfPath,
       if (cachedAt != null) 'cached_at': cachedAt,
       if (rowid != null) 'rowid': rowid,
     });
@@ -6019,6 +6064,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
     Value<int>? paperNumber,
     Value<String>? languageCode,
     Value<int>? questionCount,
+    Value<String?>? pdfPath,
     Value<DateTime>? cachedAt,
     Value<int>? rowid,
   }) {
@@ -6030,6 +6076,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
       paperNumber: paperNumber ?? this.paperNumber,
       languageCode: languageCode ?? this.languageCode,
       questionCount: questionCount ?? this.questionCount,
+      pdfPath: pdfPath ?? this.pdfPath,
       cachedAt: cachedAt ?? this.cachedAt,
       rowid: rowid ?? this.rowid,
     );
@@ -6059,6 +6106,9 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
     if (questionCount.present) {
       map['question_count'] = Variable<int>(questionCount.value);
     }
+    if (pdfPath.present) {
+      map['pdf_path'] = Variable<String>(pdfPath.value);
+    }
     if (cachedAt.present) {
       map['cached_at'] = Variable<DateTime>(cachedAt.value);
     }
@@ -6078,6 +6128,7 @@ class CachedPastPapersCompanion extends UpdateCompanion<CachedPastPaperRow> {
           ..write('paperNumber: $paperNumber, ')
           ..write('languageCode: $languageCode, ')
           ..write('questionCount: $questionCount, ')
+          ..write('pdfPath: $pdfPath, ')
           ..write('cachedAt: $cachedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -12064,6 +12115,7 @@ typedef $$CachedPastPapersTableCreateCompanionBuilder =
       required int paperNumber,
       Value<String> languageCode,
       Value<int> questionCount,
+      Value<String?> pdfPath,
       required DateTime cachedAt,
       Value<int> rowid,
     });
@@ -12076,6 +12128,7 @@ typedef $$CachedPastPapersTableUpdateCompanionBuilder =
       Value<int> paperNumber,
       Value<String> languageCode,
       Value<int> questionCount,
+      Value<String?> pdfPath,
       Value<DateTime> cachedAt,
       Value<int> rowid,
     });
@@ -12164,6 +12217,11 @@ class $$CachedPastPapersTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get pdfPath => $composableBuilder(
+    column: $table.pdfPath,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get cachedAt => $composableBuilder(
     column: $table.cachedAt,
     builder: (column) => ColumnFilters(column),
@@ -12241,6 +12299,11 @@ class $$CachedPastPapersTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get pdfPath => $composableBuilder(
+    column: $table.pdfPath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get cachedAt => $composableBuilder(
     column: $table.cachedAt,
     builder: (column) => ColumnOrderings(column),
@@ -12282,6 +12345,9 @@ class $$CachedPastPapersTableAnnotationComposer
     column: $table.questionCount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get pdfPath =>
+      $composableBuilder(column: $table.pdfPath, builder: (column) => column);
 
   GeneratedColumn<DateTime> get cachedAt =>
       $composableBuilder(column: $table.cachedAt, builder: (column) => column);
@@ -12351,6 +12417,7 @@ class $$CachedPastPapersTableTableManager
                 Value<int> paperNumber = const Value.absent(),
                 Value<String> languageCode = const Value.absent(),
                 Value<int> questionCount = const Value.absent(),
+                Value<String?> pdfPath = const Value.absent(),
                 Value<DateTime> cachedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CachedPastPapersCompanion(
@@ -12361,6 +12428,7 @@ class $$CachedPastPapersTableTableManager
                 paperNumber: paperNumber,
                 languageCode: languageCode,
                 questionCount: questionCount,
+                pdfPath: pdfPath,
                 cachedAt: cachedAt,
                 rowid: rowid,
               ),
@@ -12373,6 +12441,7 @@ class $$CachedPastPapersTableTableManager
                 required int paperNumber,
                 Value<String> languageCode = const Value.absent(),
                 Value<int> questionCount = const Value.absent(),
+                Value<String?> pdfPath = const Value.absent(),
                 required DateTime cachedAt,
                 Value<int> rowid = const Value.absent(),
               }) => CachedPastPapersCompanion.insert(
@@ -12383,6 +12452,7 @@ class $$CachedPastPapersTableTableManager
                 paperNumber: paperNumber,
                 languageCode: languageCode,
                 questionCount: questionCount,
+                pdfPath: pdfPath,
                 cachedAt: cachedAt,
                 rowid: rowid,
               ),

@@ -17,6 +17,7 @@ import '../data/services/auth_service.dart';
 import '../data/services/deck_generation_service.dart';
 import '../data/services/fake_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
+import '../data/services/paper_pdf_service.dart';
 import '../data/services/progress_sync_service.dart';
 import '../data/services/quiz_generation_service.dart';
 import '../data/services/source_ingestion_service.dart';
@@ -328,6 +329,18 @@ final adminPaperQuestionsProvider =
   final repo = ref.watch(adminPaperRepositoryProvider);
   if (repo == null) return const [];
   return repo.questionsFor(paperId);
+});
+
+/// Downloads, caches and uploads paper PDFs. Null when Supabase is
+/// unavailable — a PDF cannot be reached without it (unless already cached,
+/// which callers check directly).
+final paperPdfServiceProvider = Provider<PaperPdfService?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return PaperPdfService(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
 });
 
 // --- Study progress --------------------------------------------------------

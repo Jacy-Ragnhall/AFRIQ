@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/past_paper.dart';
+import 'pdf_viewer_screen.dart';
 
 /// Work through a past paper question by question.
 ///
@@ -136,6 +137,16 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
           ),
         ),
         actions: [
+          if (widget.paper.hasPdf)
+            IconButton(
+              icon: const Icon(Icons.picture_as_pdf_rounded, size: 21),
+              tooltip: 'View the original paper',
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PdfViewerScreen(paper: widget.paper),
+                ),
+              ),
+            ),
           if (_answered > 0)
             Center(
               child: Padding(

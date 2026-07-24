@@ -50,6 +50,7 @@ dependencies:
   archive: ^4.0.9
   flutter_tts: ^4.2.5
   supabase_flutter: ^2.16.0
+  flutter_pdfview: ^1.4.4
 
 dev_dependencies:
   flutter_test:
@@ -91,9 +92,11 @@ flutter_launcher_icons:
 # Regenerate with: dart run flutter_native_splash:create
 flutter_native_splash:
   color: "#FFFFFF"
-  image: assets/brand/afriq_mark.png
+  # The full lockup on the legacy splash, so the instant pre-Flutter frame
+  # already shows the whole brand before the animated splash takes over.
+  image: assets/brand/afriq_logo.png
   color_dark: "#141019"
-  image_dark: assets/brand/afriq_mark.png
+  image_dark: assets/brand/afriq_logo.png
   android_12:
     color: "#FFFFFF"
     image: assets/brand/afriq_icon_fg.png

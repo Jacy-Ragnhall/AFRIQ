@@ -7,6 +7,7 @@ import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
 import '../../domain/repositories/past_paper_repository.dart';
 import 'paper_practice_screen.dart';
+import 'pdf_viewer_screen.dart';
 
 /// Browse the admin-curated bank of past questions.
 class PastPapersScreen extends ConsumerStatefulWidget {
@@ -308,9 +309,13 @@ class _PaperCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
+          // A PDF-only paper opens straight to the document; a paper with
+          // questions opens practice (which itself offers the PDF if present).
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => PaperPracticeScreen(paper: paper),
+              builder: (_) => paper.hasQuestions
+                  ? PaperPracticeScreen(paper: paper)
+                  : PdfViewerScreen(paper: paper),
             ),
           ),
           child: Padding(
@@ -368,14 +373,36 @@ class _PaperCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 6),
-                      Text(
-                        '$count ${count == 1 ? 'question' : 'questions'} · '
-                        'with answers',
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: AfriqColors.purpleMid,
-                        ),
+                      Row(
+                        children: [
+                          Text(
+                            paper.hasQuestions
+                                ? '$count ${count == 1 ? 'question' : 'questions'} · with answers'
+                                : 'Full paper',
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AfriqColors.purpleMid,
+                            ),
+                          ),
+                          if (paper.hasPdf) ...[
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.picture_as_pdf_rounded,
+                              size: 14,
+                              color: AfriqColors.danger,
+                            ),
+                            const SizedBox(width: 2),
+                            const Text(
+                              'PDF',
+                              style: TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w800,
+                                color: AfriqColors.danger,
+                              ),
+                            ),
+                          ],
+                        ],
                       ),
                     ],
                   ),

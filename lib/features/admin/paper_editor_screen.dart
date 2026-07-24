@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -7,24 +8,42 @@ import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
 import '../common/afriq_surfaces.dart';
 
-/// Edit one paper: its questions, and whether it is published.
-class PaperEditorScreen extends ConsumerWidget {
+/// Edit one paper: attach a PDF, manage its questions, and publish it.
+class PaperEditorScreen extends ConsumerStatefulWidget {
   const PaperEditorScreen({super.key, required this.paper});
 
   final PastPaper paper;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final async = ref.watch(adminPaperQuestionsProvider(paper.id));
+  ConsumerState<PaperEditorScreen> createState() => _PaperEditorScreenState();
+}
+
+class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
+  /// Mutable copy of the paper: its PDF and published state change here as the
+  /// admin edits, so the UI reflects those without a full navigation reload.
+  late PastPaper _paper = widget.paper;
+  bool _uploadingPdf = false;
+
+  Future<void> _refreshPaper() async {
+    final repo = ref.read(adminPaperRepositoryProvider);
+    if (repo == null) return;
+    final fresh = await repo.getPaper(_paper.id);
+    if (fresh != null && mounted) setState(() => _paper = fresh);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final async = ref.watch(adminPaperQuestionsProvider(_paper.id));
     final questions = async.value ?? const [];
-    final canPublish = questions.isNotEmpty;
+    // A paper is publishable with questions OR an attached PDF.
+    final canPublish = questions.isNotEmpty || _paper.hasPdf;
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(paper.subject),
+        title: Text(_paper.subject),
         actions: [
           PopupMenuButton<String>(
-            onSelected: (v) => _onMenu(context, ref, v),
+            onSelected: _onMenu,
             itemBuilder: (_) => const [
               PopupMenuItem(value: 'delete', child: Text('Delete paper')),
             ],
@@ -32,7 +51,7 @@ class PaperEditorScreen extends ConsumerWidget {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _addQuestion(context, ref),
+        onPressed: _addQuestion,
         icon: const Icon(Icons.add_rounded),
         label: const Text('Add question'),
       ),
@@ -41,10 +60,15 @@ class PaperEditorScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
           children: [
             _PublishCard(
-              paper: paper,
-              questionCount: questions.length,
+              paper: _paper,
               canPublish: canPublish,
-              onToggle: (value) => _setPublished(context, ref, value),
+              onToggle: _setPublished,
+            ),
+            const SizedBox(height: 16),
+            _PdfCard(
+              paper: _paper,
+              busy: _uploadingPdf,
+              onUpload: _uploadPdf,
             ),
             const SizedBox(height: 20),
             AfriqSectionHeader(title: 'Questions', count: questions.length),
@@ -55,13 +79,13 @@ class PaperEditorScreen extends ConsumerWidget {
                 child: Center(child: CircularProgressIndicator()),
               )
             else if (questions.isEmpty)
-              const _NoQuestions()
+              _NoQuestions(hasPdf: _paper.hasPdf)
             else
               for (var i = 0; i < questions.length; i++) ...[
                 _QuestionCard(
                   number: i + 1,
                   question: questions[i],
-                  onDelete: () => _deleteQuestion(context, ref, questions[i].id),
+                  onDelete: () => _deleteQuestion(questions[i].id),
                 ),
                 const SizedBox(height: 10),
               ],
@@ -71,20 +95,46 @@ class PaperEditorScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _setPublished(
-    BuildContext context,
-    WidgetRef ref,
-    bool value,
-  ) async {
+  Future<void> _uploadPdf() async {
+    final service = ref.read(paperPdfServiceProvider);
+    final repo = ref.read(adminPaperRepositoryProvider);
+    if (service == null || repo == null) return;
+
+    final picked = await FilePicker.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf'],
+      withData: true,
+    );
+    if (picked == null || picked.files.isEmpty) return;
+    final bytes = picked.files.first.bytes;
+    if (bytes == null) return;
+
+    setState(() => _uploadingPdf = true);
+    try {
+      final path = await service.upload(_paper.id, bytes);
+      await repo.setPdfPath(_paper.id, path);
+      await _refreshPaper();
+      ref.invalidate(adminPapersProvider);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('PDF attached.')),
+        );
+      }
+    } catch (e) {
+      if (mounted) _showError(e);
+    } finally {
+      if (mounted) setState(() => _uploadingPdf = false);
+    }
+  }
+
+  Future<void> _setPublished(bool value) async {
     final repo = ref.read(adminPaperRepositoryProvider);
     if (repo == null) return;
     try {
-      await repo.setPublished(paper.id, published: value);
+      await repo.setPublished(_paper.id, published: value);
+      await _refreshPaper();
       ref.invalidate(adminPapersProvider);
-      // Rebuild this screen's paper flag by popping back and reopening is
-      // heavy; instead just reflect the change through a fresh fetch upstream.
-      ref.invalidate(adminPaperQuestionsProvider(paper.id));
-      if (context.mounted) {
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(value
@@ -94,39 +144,35 @@ class PaperEditorScreen extends ConsumerWidget {
         );
       }
     } catch (e) {
-      if (context.mounted) _showError(context, e);
+      if (mounted) _showError(e);
     }
   }
 
-  Future<void> _addQuestion(BuildContext context, WidgetRef ref) async {
-    final added = await showQuestionEditorSheet(context, ref, paper.id);
-    if (added == true) ref.invalidate(adminPaperQuestionsProvider(paper.id));
+  Future<void> _addQuestion() async {
+    final added = await showQuestionEditorSheet(context, ref, _paper.id);
+    if (added == true) ref.invalidate(adminPaperQuestionsProvider(_paper.id));
   }
 
-  Future<void> _deleteQuestion(
-    BuildContext context,
-    WidgetRef ref,
-    String questionId,
-  ) async {
+  Future<void> _deleteQuestion(String questionId) async {
     final repo = ref.read(adminPaperRepositoryProvider);
     if (repo == null) return;
     try {
       await repo.deleteQuestion(questionId);
-      ref.invalidate(adminPaperQuestionsProvider(paper.id));
+      ref.invalidate(adminPaperQuestionsProvider(_paper.id));
     } catch (e) {
-      if (context.mounted) _showError(context, e);
+      if (mounted) _showError(e);
     }
   }
 
-  Future<void> _onMenu(BuildContext context, WidgetRef ref, String value) async {
+  Future<void> _onMenu(String value) async {
     if (value != 'delete') return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Delete this paper?'),
         content: Text(
-          'This removes "${paper.subject} ${paper.year}" and all its questions '
-          'for everyone. This cannot be undone.',
+          'This removes "${_paper.subject} ${_paper.year}" and all its '
+          'questions for everyone. This cannot be undone.',
         ),
         actions: [
           TextButton(
@@ -148,32 +194,99 @@ class PaperEditorScreen extends ConsumerWidget {
     final repo = ref.read(adminPaperRepositoryProvider);
     if (repo == null) return;
     try {
-      await repo.deletePaper(paper.id);
+      await repo.deletePaper(_paper.id);
       ref.invalidate(adminPapersProvider);
-      if (context.mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop();
     } catch (e) {
-      if (context.mounted) _showError(context, e);
+      if (mounted) _showError(e);
     }
   }
 
-  void _showError(BuildContext context, Object error) {
+  void _showError(Object error) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Something went wrong: $error')),
     );
   }
 }
 
-/// The publish control, with a guard: a paper with no questions cannot go live.
+/// Attach or replace the paper's PDF.
+class _PdfCard extends StatelessWidget {
+  const _PdfCard({
+    required this.paper,
+    required this.busy,
+    required this.onUpload,
+  });
+
+  final PastPaper paper;
+  final bool busy;
+  final VoidCallback onUpload;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AfriqColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          Icon(
+            paper.hasPdf
+                ? Icons.picture_as_pdf_rounded
+                : Icons.upload_file_rounded,
+            size: 26,
+            color: paper.hasPdf ? AfriqColors.danger : AfriqColors.inkMuted,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  paper.hasPdf ? 'PDF attached' : 'No PDF yet',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    color: AfriqColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                const Text(
+                  'The full scanned or exported paper, shown to students.',
+                  style: TextStyle(fontSize: 12, color: AfriqColors.inkMuted),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          busy
+              ? const SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : TextButton(
+                  onPressed: onUpload,
+                  child: Text(paper.hasPdf ? 'Replace' : 'Upload'),
+                ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The publish control, with a guard: a paper needs questions or a PDF before
+/// it can go live.
 class _PublishCard extends StatelessWidget {
   const _PublishCard({
     required this.paper,
-    required this.questionCount,
     required this.canPublish,
     required this.onToggle,
   });
 
   final PastPaper paper;
-  final int questionCount;
   final bool canPublish;
   final ValueChanged<bool> onToggle;
 
@@ -218,7 +331,7 @@ class _PublishCard extends StatelessWidget {
                           ? (paper.published
                               ? 'Visible to students.'
                               : 'Hidden until you publish.')
-                          : 'Add at least one question to publish.',
+                          : 'Add a question or a PDF to publish.',
                       style: TextStyle(
                         fontSize: 12.5,
                         color: Colors.white.withValues(alpha: 0.8),
@@ -338,7 +451,10 @@ class _QuestionCard extends StatelessWidget {
 }
 
 class _NoQuestions extends StatelessWidget {
-  const _NoQuestions();
+  const _NoQuestions({required this.hasPdf});
+
+  /// A PDF-only paper is valid, so the message softens when one is attached.
+  final bool hasPdf;
 
   @override
   Widget build(BuildContext context) {
@@ -349,20 +465,24 @@ class _NoQuestions extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         boxShadow: AfriqColors.softShadow,
       ),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.help_outline_rounded, size: 36, color: AfriqColors.inkMuted),
-          SizedBox(height: 12),
-          Text(
+          const Icon(Icons.help_outline_rounded, size: 36, color: AfriqColors.inkMuted),
+          const SizedBox(height: 12),
+          const Text(
             'No questions yet',
             style: TextStyle(fontWeight: FontWeight.w700, color: AfriqColors.ink),
           ),
-          SizedBox(height: 4),
+          const SizedBox(height: 4),
           Text(
-            'Add questions with the button below. Once there is at least one, '
-            'you can publish the paper.',
+            hasPdf
+                ? 'This paper has a PDF, so you can publish it as is. Add '
+                    'multiple-choice questions too if you want in-app practice.'
+                : 'Add questions below, or attach a PDF above. Either one lets '
+                    'you publish the paper.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 13, height: 1.4, color: AfriqColors.inkMuted),
+            style: const TextStyle(
+                fontSize: 13, height: 1.4, color: AfriqColors.inkMuted),
           ),
         ],
       ),

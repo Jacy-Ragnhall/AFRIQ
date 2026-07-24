@@ -217,6 +217,9 @@ class CachedPastPapers extends Table {
   TextColumn get languageCode => text().withDefault(const Constant('en'))();
   IntColumn get questionCount => integer().withDefault(const Constant(0))();
 
+  /// Storage path of the attached PDF, if any.
+  TextColumn get pdfPath => text().nullable()();
+
   /// When this row was last refreshed from the server, so the UI can say how
   /// stale the offline copy is.
   DateTimeColumn get cachedAt => dateTime()();
@@ -293,7 +296,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -327,6 +330,10 @@ class AppDatabase extends _$AppDatabase {
           // v6 added local study-progress tracking.
           if (from < 6) {
             await m.createTable(studyDays);
+          }
+          // v7 added the cached PDF path on past papers.
+          if (from < 7) {
+            await m.addColumn(cachedPastPapers, cachedPastPapers.pdfPath);
           }
           await _createIndexes();
         },

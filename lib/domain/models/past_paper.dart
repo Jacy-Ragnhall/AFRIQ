@@ -20,6 +20,7 @@ class PastPaper {
     required this.questionCount,
     this.languageCode = 'en',
     this.published = true,
+    this.pdfPath,
   });
 
   /// Builds a paper from a Supabase row.
@@ -43,6 +44,9 @@ class PastPaper {
       // Students only ever receive published papers (enforced by RLS), so this
       // defaults true; the admin list reads the real flag to show drafts.
       published: row['published'] is bool ? row['published'] as bool : true,
+      pdfPath: (row['pdf_path'] as String?)?.trim().isNotEmpty ?? false
+          ? (row['pdf_path'] as String).trim()
+          : null,
     );
   }
 
@@ -61,8 +65,17 @@ class PastPaper {
   /// Whether students can see it. Drafts are admin-only until published.
   final bool published;
 
-  /// A paper with no questions cannot be usefully published.
-  bool get isPublishable => questionCount > 0;
+  /// Storage path of the attached PDF, or null. This is a path inside the
+  /// `paper-pdfs` bucket, not a full URL.
+  final String? pdfPath;
+
+  bool get hasPdf => pdfPath != null;
+
+  bool get hasQuestions => questionCount > 0;
+
+  /// A paper needs *some* content — questions or a PDF — before it is worth
+  /// publishing.
+  bool get isPublishable => hasQuestions || hasPdf;
 
   String get title => '$subject $year';
 

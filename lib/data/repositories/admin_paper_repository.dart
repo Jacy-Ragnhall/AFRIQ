@@ -21,7 +21,7 @@ class AdminPaperRepository {
     final rows = await _client
         .from('past_papers')
         .select('id, exam_track, subject, year, paper_number, language_code, '
-            'published, past_paper_questions(count)')
+            'published, pdf_path, past_paper_questions(count)')
         .order('year', ascending: false)
         .order('subject');
 
@@ -75,6 +75,26 @@ class AdminPaperRepository {
   Future<void> deletePaper(String paperId) async {
     // Questions cascade via the foreign key.
     await _client.from('past_papers').delete().eq('id', paperId);
+  }
+
+  /// Records (or clears) the storage path of a paper's PDF after upload.
+  Future<void> setPdfPath(String paperId, String? pdfPath) async {
+    await _client.from('past_papers').update({
+      'pdf_path': pdfPath,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', paperId);
+  }
+
+  /// Reads one paper's current state, so an editor can refresh after a change.
+  Future<PastPaper?> getPaper(String paperId) async {
+    final row = await _client
+        .from('past_papers')
+        .select('id, exam_track, subject, year, paper_number, language_code, '
+            'published, pdf_path, past_paper_questions(count)')
+        .eq('id', paperId)
+        .maybeSingle();
+    if (row == null) return null;
+    return PastPaper.fromRow(row, questionCount: _count(row));
   }
 
   /// Questions for a paper, in printed order. Reads all of them (admins see
