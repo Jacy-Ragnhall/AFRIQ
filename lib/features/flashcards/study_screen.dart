@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/theme/afriq_colors.dart';
+import '../common/study_pattern_background.dart';
 import '../../domain/models/flashcard.dart';
 import 'flip_card.dart';
 import 'study_session.dart';
@@ -32,8 +33,7 @@ class StudyScreen extends ConsumerWidget {
             ),
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
+      body: StudyPatternBackground(
         child: switch (state) {
           StudySessionState(loading: true) =>
             const Center(child: CircularProgressIndicator()),

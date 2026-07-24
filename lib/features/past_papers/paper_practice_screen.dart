@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../common/study_pattern_background.dart';
 import '../../domain/models/past_paper.dart';
 import 'pdf_viewer_screen.dart';
 
@@ -171,8 +172,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
             ),
         ],
       ),
-      body: Container(
-        decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
+      body: StudyPatternBackground(
         child: Column(
           children: [
             Expanded(

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../common/study_pattern_background.dart';
 import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
 import '../../domain/repositories/past_paper_repository.dart';
@@ -26,8 +27,7 @@ class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
     final async = ref.watch(pastPapersProvider);
 
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
+      body: StudyPatternBackground(
         child: RefreshIndicator(
           onRefresh: () async => ref.invalidate(pastPapersProvider),
           child: CustomScrollView(

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
+import 'study_pattern_background.dart';
 
 /// Which brand treatment an icon tile wears.
 enum TileTone {
@@ -120,10 +121,12 @@ class AfriqCanvas extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLight = Theme.of(context).brightness == Brightness.light;
 
+    // Light mode gets the study-doodle pattern; dark mode (currently off) keeps
+    // a plain fill until its colours are audited.
+    if (isLight) return StudyPatternBackground(child: child);
+
     return Container(
-      decoration: isLight
-          ? const BoxDecoration(gradient: AfriqColors.canvasWash)
-          : BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor),
+      color: Theme.of(context).scaffoldBackgroundColor,
       child: child,
     );
   }

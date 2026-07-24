@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/config/afriq_config.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../common/study_pattern_background.dart';
 import '../common/afriq_logo.dart';
 
 /// Shared frame for the sign-in and sign-up screens: the brand lockup on the
@@ -21,8 +22,7 @@ class AuthShell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
+      body: StudyPatternBackground(
         child: SafeArea(
           child: Center(
             child: SingleChildScrollView(
