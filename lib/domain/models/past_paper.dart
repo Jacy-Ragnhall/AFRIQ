@@ -19,6 +19,7 @@ class PastPaper {
     required this.paperNumber,
     required this.questionCount,
     this.languageCode = 'en',
+    this.published = true,
   });
 
   /// Builds a paper from a Supabase row.
@@ -39,6 +40,9 @@ class PastPaper {
       paperNumber: row['paper_number'] is int ? row['paper_number'] as int : 1,
       questionCount: questionCount,
       languageCode: row['language_code']?.toString() ?? 'en',
+      // Students only ever receive published papers (enforced by RLS), so this
+      // defaults true; the admin list reads the real flag to show drafts.
+      published: row['published'] is bool ? row['published'] as bool : true,
     );
   }
 
@@ -53,6 +57,12 @@ class PastPaper {
 
   final int questionCount;
   final String languageCode;
+
+  /// Whether students can see it. Drafts are admin-only until published.
+  final bool published;
+
+  /// A paper with no questions cannot be usefully published.
+  bool get isPublishable => questionCount > 0;
 
   String get title => '$subject $year';
 

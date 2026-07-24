@@ -7,6 +7,7 @@ import '../data/local/storage_paths.dart';
 import '../data/repositories/drift_audio_repository.dart';
 import '../data/repositories/drift_deck_repository.dart';
 import '../data/repositories/drift_notebook_repository.dart';
+import '../data/repositories/admin_paper_repository.dart';
 import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
 import '../data/repositories/progress_repository.dart';
@@ -298,6 +299,35 @@ final currentUserIdProvider = Provider<String>((ref) {
   ref.watch(authStateProvider);
   return ref.watch(authServiceProvider)?.currentUser?.id ??
       ProgressRepository.localUser;
+});
+
+// --- Admin content management ----------------------------------------------
+
+/// Write access to the paper bank. Null when Supabase is unavailable; the UI
+/// only exposes it to admins in the first place, and the database rejects any
+/// write from a non-admin regardless.
+final adminPaperRepositoryProvider = Provider<AdminPaperRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return AdminPaperRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// All papers including drafts, for the admin list.
+final adminPapersProvider = FutureProvider<List<PastPaper>>((ref) async {
+  final repo = ref.watch(adminPaperRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.listAll();
+});
+
+/// Questions for one paper, for the admin editor.
+final adminPaperQuestionsProvider =
+    FutureProvider.family<List<PastPaperQuestion>, String>((ref, paperId) async {
+  final repo = ref.watch(adminPaperRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.questionsFor(paperId);
 });
 
 // --- Study progress --------------------------------------------------------

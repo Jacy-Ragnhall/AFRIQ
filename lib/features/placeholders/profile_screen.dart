@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/user_profile.dart';
 import '../../domain/models/user_role.dart';
+import '../admin/admin_papers_screen.dart';
 import '../common/afriq_surfaces.dart';
 
 /// The signed-in account: who you are, your role, and sign out.
@@ -79,9 +80,9 @@ class _ProfileBody extends ConsumerWidget {
               title: const Text('Manage past papers'),
               subtitle: const Text('Publish and edit the question bank'),
               trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Admin tools are coming in the next update.'),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const AdminPapersScreen(),
                 ),
               ),
             ),
