@@ -9,12 +9,14 @@ import '../data/repositories/drift_deck_repository.dart';
 import '../data/repositories/drift_notebook_repository.dart';
 import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
+import '../data/repositories/progress_repository.dart';
 import '../data/repositories/supabase_past_paper_repository.dart';
 import '../data/services/audio_generation_service.dart';
 import '../data/services/auth_service.dart';
 import '../data/services/deck_generation_service.dart';
 import '../data/services/fake_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
+import '../data/services/progress_sync_service.dart';
 import '../data/services/quiz_generation_service.dart';
 import '../data/services/source_ingestion_service.dart';
 import '../data/services/text_extraction_service.dart';
@@ -26,6 +28,7 @@ import '../domain/models/notebook.dart';
 import '../domain/models/past_paper.dart';
 import '../domain/models/quiz.dart';
 import '../domain/models/source.dart';
+import '../domain/models/study_progress.dart';
 import '../domain/models/user_profile.dart';
 import '../domain/models/user_role.dart';
 import '../domain/repositories/audio_repository.dart';
@@ -287,4 +290,36 @@ final currentProfileProvider = FutureProvider<UserProfile?>((ref) async {
 /// need to gate on permissions.
 final currentRoleProvider = Provider<UserRole>((ref) {
   return ref.watch(currentProfileProvider).value?.role ?? UserRole.student;
+});
+
+/// The signed-in user's id, or the local sentinel when signed out. Progress is
+/// keyed on this so two accounts on one device never mix.
+final currentUserIdProvider = Provider<String>((ref) {
+  ref.watch(authStateProvider);
+  return ref.watch(authServiceProvider)?.currentUser?.id ??
+      ProgressRepository.localUser;
+});
+
+// --- Study progress --------------------------------------------------------
+
+final progressRepositoryProvider = Provider<ProgressRepository>((ref) {
+  return ProgressRepository(ref.watch(databaseProvider));
+});
+
+/// Live progress rollup for the signed-in user.
+final progressProvider = StreamProvider<StudyProgress>((ref) {
+  final userId = ref.watch(currentUserIdProvider);
+  return ref.watch(progressRepositoryProvider).watchProgress(userId);
+});
+
+/// Pushes the local summary to Supabase. Null when Supabase is unavailable.
+final progressSyncProvider = Provider<ProgressSyncService?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  final SupabaseClient client;
+  try {
+    client = Supabase.instance.client;
+  } catch (_) {
+    return null;
+  }
+  return ProgressSyncService(client, ref.watch(progressRepositoryProvider));
 });

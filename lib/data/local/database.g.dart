@@ -6762,6 +6762,489 @@ class CachedPastPaperQuestionsCompanion
   }
 }
 
+class $StudyDaysTable extends StudyDays
+    with TableInfo<$StudyDaysTable, StudyDayRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $StudyDaysTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<DateTime> day = GeneratedColumn<DateTime>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _cardsReviewedMeta = const VerificationMeta(
+    'cardsReviewed',
+  );
+  @override
+  late final GeneratedColumn<int> cardsReviewed = GeneratedColumn<int>(
+    'cards_reviewed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quizzesCompletedMeta = const VerificationMeta(
+    'quizzesCompleted',
+  );
+  @override
+  late final GeneratedColumn<int> quizzesCompleted = GeneratedColumn<int>(
+    'quizzes_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _quizBestPercentMeta = const VerificationMeta(
+    'quizBestPercent',
+  );
+  @override
+  late final GeneratedColumn<int> quizBestPercent = GeneratedColumn<int>(
+    'quiz_best_percent',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedMeta = const VerificationMeta('synced');
+  @override
+  late final GeneratedColumn<bool> synced = GeneratedColumn<bool>(
+    'synced',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("synced" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    userId,
+    day,
+    cardsReviewed,
+    quizzesCompleted,
+    quizBestPercent,
+    synced,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'study_days';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<StudyDayRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('cards_reviewed')) {
+      context.handle(
+        _cardsReviewedMeta,
+        cardsReviewed.isAcceptableOrUnknown(
+          data['cards_reviewed']!,
+          _cardsReviewedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quizzes_completed')) {
+      context.handle(
+        _quizzesCompletedMeta,
+        quizzesCompleted.isAcceptableOrUnknown(
+          data['quizzes_completed']!,
+          _quizzesCompletedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('quiz_best_percent')) {
+      context.handle(
+        _quizBestPercentMeta,
+        quizBestPercent.isAcceptableOrUnknown(
+          data['quiz_best_percent']!,
+          _quizBestPercentMeta,
+        ),
+      );
+    }
+    if (data.containsKey('synced')) {
+      context.handle(
+        _syncedMeta,
+        synced.isAcceptableOrUnknown(data['synced']!, _syncedMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId, day};
+  @override
+  StudyDayRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return StudyDayRow(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}day'],
+      )!,
+      cardsReviewed: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}cards_reviewed'],
+      )!,
+      quizzesCompleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quizzes_completed'],
+      )!,
+      quizBestPercent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}quiz_best_percent'],
+      ),
+      synced: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}synced'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $StudyDaysTable createAlias(String alias) {
+    return $StudyDaysTable(attachedDatabase, alias);
+  }
+}
+
+class StudyDayRow extends DataClass implements Insertable<StudyDayRow> {
+  /// The signed-in user at the time of study, or 'local' if none.
+  final String userId;
+
+  /// Local calendar day, normalised to midnight.
+  final DateTime day;
+  final int cardsReviewed;
+  final int quizzesCompleted;
+  final int? quizBestPercent;
+
+  /// False when local counters have changed since the last successful push.
+  final bool synced;
+  final DateTime updatedAt;
+  const StudyDayRow({
+    required this.userId,
+    required this.day,
+    required this.cardsReviewed,
+    required this.quizzesCompleted,
+    this.quizBestPercent,
+    required this.synced,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['day'] = Variable<DateTime>(day);
+    map['cards_reviewed'] = Variable<int>(cardsReviewed);
+    map['quizzes_completed'] = Variable<int>(quizzesCompleted);
+    if (!nullToAbsent || quizBestPercent != null) {
+      map['quiz_best_percent'] = Variable<int>(quizBestPercent);
+    }
+    map['synced'] = Variable<bool>(synced);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  StudyDaysCompanion toCompanion(bool nullToAbsent) {
+    return StudyDaysCompanion(
+      userId: Value(userId),
+      day: Value(day),
+      cardsReviewed: Value(cardsReviewed),
+      quizzesCompleted: Value(quizzesCompleted),
+      quizBestPercent: quizBestPercent == null && nullToAbsent
+          ? const Value.absent()
+          : Value(quizBestPercent),
+      synced: Value(synced),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory StudyDayRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return StudyDayRow(
+      userId: serializer.fromJson<String>(json['userId']),
+      day: serializer.fromJson<DateTime>(json['day']),
+      cardsReviewed: serializer.fromJson<int>(json['cardsReviewed']),
+      quizzesCompleted: serializer.fromJson<int>(json['quizzesCompleted']),
+      quizBestPercent: serializer.fromJson<int?>(json['quizBestPercent']),
+      synced: serializer.fromJson<bool>(json['synced']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'day': serializer.toJson<DateTime>(day),
+      'cardsReviewed': serializer.toJson<int>(cardsReviewed),
+      'quizzesCompleted': serializer.toJson<int>(quizzesCompleted),
+      'quizBestPercent': serializer.toJson<int?>(quizBestPercent),
+      'synced': serializer.toJson<bool>(synced),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  StudyDayRow copyWith({
+    String? userId,
+    DateTime? day,
+    int? cardsReviewed,
+    int? quizzesCompleted,
+    Value<int?> quizBestPercent = const Value.absent(),
+    bool? synced,
+    DateTime? updatedAt,
+  }) => StudyDayRow(
+    userId: userId ?? this.userId,
+    day: day ?? this.day,
+    cardsReviewed: cardsReviewed ?? this.cardsReviewed,
+    quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
+    quizBestPercent: quizBestPercent.present
+        ? quizBestPercent.value
+        : this.quizBestPercent,
+    synced: synced ?? this.synced,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  StudyDayRow copyWithCompanion(StudyDaysCompanion data) {
+    return StudyDayRow(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      day: data.day.present ? data.day.value : this.day,
+      cardsReviewed: data.cardsReviewed.present
+          ? data.cardsReviewed.value
+          : this.cardsReviewed,
+      quizzesCompleted: data.quizzesCompleted.present
+          ? data.quizzesCompleted.value
+          : this.quizzesCompleted,
+      quizBestPercent: data.quizBestPercent.present
+          ? data.quizBestPercent.value
+          : this.quizBestPercent,
+      synced: data.synced.present ? data.synced.value : this.synced,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyDayRow(')
+          ..write('userId: $userId, ')
+          ..write('day: $day, ')
+          ..write('cardsReviewed: $cardsReviewed, ')
+          ..write('quizzesCompleted: $quizzesCompleted, ')
+          ..write('quizBestPercent: $quizBestPercent, ')
+          ..write('synced: $synced, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    userId,
+    day,
+    cardsReviewed,
+    quizzesCompleted,
+    quizBestPercent,
+    synced,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is StudyDayRow &&
+          other.userId == this.userId &&
+          other.day == this.day &&
+          other.cardsReviewed == this.cardsReviewed &&
+          other.quizzesCompleted == this.quizzesCompleted &&
+          other.quizBestPercent == this.quizBestPercent &&
+          other.synced == this.synced &&
+          other.updatedAt == this.updatedAt);
+}
+
+class StudyDaysCompanion extends UpdateCompanion<StudyDayRow> {
+  final Value<String> userId;
+  final Value<DateTime> day;
+  final Value<int> cardsReviewed;
+  final Value<int> quizzesCompleted;
+  final Value<int?> quizBestPercent;
+  final Value<bool> synced;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const StudyDaysCompanion({
+    this.userId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.cardsReviewed = const Value.absent(),
+    this.quizzesCompleted = const Value.absent(),
+    this.quizBestPercent = const Value.absent(),
+    this.synced = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  StudyDaysCompanion.insert({
+    required String userId,
+    required DateTime day,
+    this.cardsReviewed = const Value.absent(),
+    this.quizzesCompleted = const Value.absent(),
+    this.quizBestPercent = const Value.absent(),
+    this.synced = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId),
+       day = Value(day),
+       updatedAt = Value(updatedAt);
+  static Insertable<StudyDayRow> custom({
+    Expression<String>? userId,
+    Expression<DateTime>? day,
+    Expression<int>? cardsReviewed,
+    Expression<int>? quizzesCompleted,
+    Expression<int>? quizBestPercent,
+    Expression<bool>? synced,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (day != null) 'day': day,
+      if (cardsReviewed != null) 'cards_reviewed': cardsReviewed,
+      if (quizzesCompleted != null) 'quizzes_completed': quizzesCompleted,
+      if (quizBestPercent != null) 'quiz_best_percent': quizBestPercent,
+      if (synced != null) 'synced': synced,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  StudyDaysCompanion copyWith({
+    Value<String>? userId,
+    Value<DateTime>? day,
+    Value<int>? cardsReviewed,
+    Value<int>? quizzesCompleted,
+    Value<int?>? quizBestPercent,
+    Value<bool>? synced,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return StudyDaysCompanion(
+      userId: userId ?? this.userId,
+      day: day ?? this.day,
+      cardsReviewed: cardsReviewed ?? this.cardsReviewed,
+      quizzesCompleted: quizzesCompleted ?? this.quizzesCompleted,
+      quizBestPercent: quizBestPercent ?? this.quizBestPercent,
+      synced: synced ?? this.synced,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<DateTime>(day.value);
+    }
+    if (cardsReviewed.present) {
+      map['cards_reviewed'] = Variable<int>(cardsReviewed.value);
+    }
+    if (quizzesCompleted.present) {
+      map['quizzes_completed'] = Variable<int>(quizzesCompleted.value);
+    }
+    if (quizBestPercent.present) {
+      map['quiz_best_percent'] = Variable<int>(quizBestPercent.value);
+    }
+    if (synced.present) {
+      map['synced'] = Variable<bool>(synced.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('StudyDaysCompanion(')
+          ..write('userId: $userId, ')
+          ..write('day: $day, ')
+          ..write('cardsReviewed: $cardsReviewed, ')
+          ..write('quizzesCompleted: $quizzesCompleted, ')
+          ..write('quizBestPercent: $quizBestPercent, ')
+          ..write('synced: $synced, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -6780,6 +7263,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   );
   late final $CachedPastPaperQuestionsTable cachedPastPaperQuestions =
       $CachedPastPaperQuestionsTable(this);
+  late final $StudyDaysTable studyDays = $StudyDaysTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -6797,6 +7281,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     audioSegments,
     cachedPastPapers,
     cachedPastPaperQuestions,
+    studyDays,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -12427,6 +12912,250 @@ typedef $$CachedPastPaperQuestionsTableProcessedTableManager =
       CachedPastPaperQuestionRow,
       PrefetchHooks Function({bool paperId})
     >;
+typedef $$StudyDaysTableCreateCompanionBuilder =
+    StudyDaysCompanion Function({
+      required String userId,
+      required DateTime day,
+      Value<int> cardsReviewed,
+      Value<int> quizzesCompleted,
+      Value<int?> quizBestPercent,
+      Value<bool> synced,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$StudyDaysTableUpdateCompanionBuilder =
+    StudyDaysCompanion Function({
+      Value<String> userId,
+      Value<DateTime> day,
+      Value<int> cardsReviewed,
+      Value<int> quizzesCompleted,
+      Value<int?> quizBestPercent,
+      Value<bool> synced,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$StudyDaysTableFilterComposer
+    extends Composer<_$AppDatabase, $StudyDaysTable> {
+  $$StudyDaysTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get cardsReviewed => $composableBuilder(
+    column: $table.cardsReviewed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quizzesCompleted => $composableBuilder(
+    column: $table.quizzesCompleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get quizBestPercent => $composableBuilder(
+    column: $table.quizBestPercent,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$StudyDaysTableOrderingComposer
+    extends Composer<_$AppDatabase, $StudyDaysTable> {
+  $$StudyDaysTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get cardsReviewed => $composableBuilder(
+    column: $table.cardsReviewed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quizzesCompleted => $composableBuilder(
+    column: $table.quizzesCompleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get quizBestPercent => $composableBuilder(
+    column: $table.quizBestPercent,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get synced => $composableBuilder(
+    column: $table.synced,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$StudyDaysTableAnnotationComposer
+    extends Composer<_$AppDatabase, $StudyDaysTable> {
+  $$StudyDaysTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get cardsReviewed => $composableBuilder(
+    column: $table.cardsReviewed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quizzesCompleted => $composableBuilder(
+    column: $table.quizzesCompleted,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get quizBestPercent => $composableBuilder(
+    column: $table.quizBestPercent,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get synced =>
+      $composableBuilder(column: $table.synced, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$StudyDaysTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $StudyDaysTable,
+          StudyDayRow,
+          $$StudyDaysTableFilterComposer,
+          $$StudyDaysTableOrderingComposer,
+          $$StudyDaysTableAnnotationComposer,
+          $$StudyDaysTableCreateCompanionBuilder,
+          $$StudyDaysTableUpdateCompanionBuilder,
+          (
+            StudyDayRow,
+            BaseReferences<_$AppDatabase, $StudyDaysTable, StudyDayRow>,
+          ),
+          StudyDayRow,
+          PrefetchHooks Function()
+        > {
+  $$StudyDaysTableTableManager(_$AppDatabase db, $StudyDaysTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$StudyDaysTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$StudyDaysTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$StudyDaysTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<DateTime> day = const Value.absent(),
+                Value<int> cardsReviewed = const Value.absent(),
+                Value<int> quizzesCompleted = const Value.absent(),
+                Value<int?> quizBestPercent = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => StudyDaysCompanion(
+                userId: userId,
+                day: day,
+                cardsReviewed: cardsReviewed,
+                quizzesCompleted: quizzesCompleted,
+                quizBestPercent: quizBestPercent,
+                synced: synced,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                required DateTime day,
+                Value<int> cardsReviewed = const Value.absent(),
+                Value<int> quizzesCompleted = const Value.absent(),
+                Value<int?> quizBestPercent = const Value.absent(),
+                Value<bool> synced = const Value.absent(),
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => StudyDaysCompanion.insert(
+                userId: userId,
+                day: day,
+                cardsReviewed: cardsReviewed,
+                quizzesCompleted: quizzesCompleted,
+                quizBestPercent: quizBestPercent,
+                synced: synced,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$StudyDaysTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $StudyDaysTable,
+      StudyDayRow,
+      $$StudyDaysTableFilterComposer,
+      $$StudyDaysTableOrderingComposer,
+      $$StudyDaysTableAnnotationComposer,
+      $$StudyDaysTableCreateCompanionBuilder,
+      $$StudyDaysTableUpdateCompanionBuilder,
+      (
+        StudyDayRow,
+        BaseReferences<_$AppDatabase, $StudyDaysTable, StudyDayRow>,
+      ),
+      StudyDayRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -12458,4 +13187,6 @@ class $AppDatabaseManager {
         _db,
         _db.cachedPastPaperQuestions,
       );
+  $$StudyDaysTableTableManager get studyDays =>
+      $$StudyDaysTableTableManager(_db, _db.studyDays);
 }

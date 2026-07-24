@@ -118,6 +118,12 @@ class StudySessionNotifier extends Notifier<StudySessionState> {
     );
     await ref.read(deckRepositoryProvider).saveCard(updated);
 
+    // Record the review for the progress streak. One card at a time keeps the
+    // count honest even if the student quits mid-session.
+    await ref
+        .read(progressRepositoryProvider)
+        .addCardsReviewed(ref.read(currentUserIdProvider), 1);
+
     if (!ref.mounted) return;
     state = state.copyWith(
       index: state.index + 1,

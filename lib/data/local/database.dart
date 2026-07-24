@@ -244,6 +244,31 @@ class CachedPastPaperQuestions extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Per-day study summary, kept locally and synced to Supabase.
+///
+/// Keyed by user so two accounts on one device never mix, and carries a
+/// [synced] flag so the sync service knows which days still need pushing to
+/// the server. This is the only study data that leaves the device.
+@DataClassName('StudyDayRow')
+class StudyDays extends Table {
+  /// The signed-in user at the time of study, or 'local' if none.
+  TextColumn get userId => text()();
+
+  /// Local calendar day, normalised to midnight.
+  DateTimeColumn get day => dateTime()();
+
+  IntColumn get cardsReviewed => integer().withDefault(const Constant(0))();
+  IntColumn get quizzesCompleted => integer().withDefault(const Constant(0))();
+  IntColumn get quizBestPercent => integer().nullable()();
+
+  /// False when local counters have changed since the last successful push.
+  BoolColumn get synced => boolean().withDefault(const Constant(false))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column> get primaryKey => {userId, day};
+}
+
 @DriftDatabase(
   tables: [
     Notebooks,
@@ -258,6 +283,7 @@ class CachedPastPaperQuestions extends Table {
     AudioSegments,
     CachedPastPapers,
     CachedPastPaperQuestions,
+    StudyDays,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -267,7 +293,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -297,6 +323,10 @@ class AppDatabase extends _$AppDatabase {
           if (from < 5) {
             await m.createTable(cachedPastPapers);
             await m.createTable(cachedPastPaperQuestions);
+          }
+          // v6 added local study-progress tracking.
+          if (from < 6) {
+            await m.createTable(studyDays);
           }
           await _createIndexes();
         },

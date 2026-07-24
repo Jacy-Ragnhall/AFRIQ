@@ -28,6 +28,11 @@ class ShellScaffold extends StatelessWidget {
             label: 'Library',
           ),
           NavigationDestination(
+            icon: Icon(Icons.insights_outlined),
+            selectedIcon: Icon(Icons.insights_rounded),
+            label: 'Progress',
+          ),
+          NavigationDestination(
             icon: Icon(Icons.history_edu_outlined),
             selectedIcon: Icon(Icons.history_edu_rounded),
             label: 'Past papers',

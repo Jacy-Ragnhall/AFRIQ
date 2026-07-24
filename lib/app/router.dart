@@ -10,11 +10,14 @@ import '../features/auth/sign_up_screen.dart';
 import '../features/notebooks/library_screen.dart';
 import '../features/notebooks/notebook_screen.dart';
 import '../features/past_papers/past_papers_screen.dart';
+import '../features/progress/progress_screen.dart';
 import '../features/placeholders/profile_screen.dart';
 import 'shell_scaffold.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final _libraryNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'library');
+final _progressNavigatorKey =
+    GlobalKey<NavigatorState>(debugLabel: 'progress');
 final _pastQuestionsNavigatorKey =
     GlobalKey<NavigatorState>(debugLabel: 'past-questions');
 final _profileNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'profile');
@@ -92,6 +95,15 @@ final appRouter = GoRouter(
             GoRoute(
               path: '/library',
               builder: (context, state) => const LibraryScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          navigatorKey: _progressNavigatorKey,
+          routes: [
+            GoRoute(
+              path: '/progress',
+              builder: (context, state) => const ProgressScreen(),
             ),
           ],
         ),

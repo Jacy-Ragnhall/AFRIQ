@@ -187,6 +187,13 @@ class QuizSessionNotifier extends Notifier<QuizSessionState> {
             for (final a in answers) a.question.id: a.isCorrect,
           },
         );
+
+    // Feed the completed quiz into the progress streak, keeping the best
+    // score of the day.
+    await ref.read(progressRepositoryProvider).addQuizCompleted(
+          ref.read(currentUserIdProvider),
+          attempt.scorePercent,
+        );
   }
 
   /// Starts the quiz over from the first question.
