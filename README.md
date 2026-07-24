@@ -26,7 +26,9 @@ Slice 1 â€” **Foundation + Sources** â€” is built.
 | Quizzes (MCQ) with scoring and review | Done |
 | Audio overviews (AI script + device voice) | Done |
 | Past questions bank (Supabase, cached offline) | Done |
-| Authentication and roles | Deliberately last |
+| Authentication (email/password) + roles | Done |
+| Google / SMS sign-in | Scaffolded, needs external setup |
+| Admin publishing tools | Next |
 
 `flutter analyze` is clean and all tests pass.
 
@@ -126,6 +128,40 @@ Two things worth knowing if you touch this:
 - **The publishable key is committed on purpose**, unlike the Gemini key. It grants nothing by
   itself and RLS decides every row it can reach. The key that must never appear in this repo is
   the service-role key, which bypasses RLS entirely.
+
+## Authentication and roles
+
+Sign-in is **required** — there is a login wall — but it does not break the offline-first
+design. Supabase persists the session on the device, so after the first sign-in the app opens
+and works with no network call; only the very first launch needs a connection, which is
+unavoidable for any account model.
+
+The four roles (`super_admin`, `admin`, `student`, `parent`) live in the `profiles` table.
+A database trigger creates a profile row automatically for every new account, always as a
+**student** — roles are never chosen at sign-up, enforced by the database rather than hidden in
+the UI. Promotion to admin is a deliberate act by a super admin.
+
+**Bootstrapping the first super admin:** because `grant_role` self-checks that the caller is
+already a super admin, the very first one has to be set by a direct database update from the
+service role. Sign up in the app, then run (via the Supabase SQL editor or MCP):
+
+```sql
+update public.profiles set role = 'super_admin'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+
+### Sign-in methods
+
+- **Email / password** — works now, free, no external setup.
+- **Google** — scaffolded, off by default. Needs OAuth client IDs (Google Cloud + Supabase) and
+  the native `google_sign_in` dependency. Enable with `--dart-define=ENABLE_GOOGLE_AUTH=true`
+  once configured.
+- **Phone / SMS** — scaffolded, off by default. **Costs money per message** and needs an SMS
+  provider (e.g. Twilio) connected to Supabase Auth. Enable with
+  `--dart-define=ENABLE_PHONE_AUTH=true` once a provider is configured.
+
+Until enabled, the Google and phone buttons appear but explain they are not set up yet rather
+than failing with a server error.
 
 ## AI generation
 

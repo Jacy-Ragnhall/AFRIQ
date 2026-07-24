@@ -11,6 +11,7 @@ import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
 import '../data/repositories/supabase_past_paper_repository.dart';
 import '../data/services/audio_generation_service.dart';
+import '../data/services/auth_service.dart';
 import '../data/services/deck_generation_service.dart';
 import '../data/services/fake_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
@@ -25,6 +26,8 @@ import '../domain/models/notebook.dart';
 import '../domain/models/past_paper.dart';
 import '../domain/models/quiz.dart';
 import '../domain/models/source.dart';
+import '../domain/models/user_profile.dart';
+import '../domain/models/user_role.dart';
 import '../domain/repositories/audio_repository.dart';
 import '../domain/repositories/deck_repository.dart';
 import '../domain/repositories/notebook_repository.dart';
@@ -219,4 +222,69 @@ final paperQuestionsProvider =
     return const PaperResult(items: [], source: PaperSource.unavailable);
   }
   return repo.questionsFor(paperId);
+});
+
+// --- Authentication --------------------------------------------------------
+
+/// Null when Supabase never started — the same degraded state the past-paper
+/// screen already handles, so the auth gate can treat it as "cannot enforce".
+final authServiceProvider = Provider<AuthService?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return AuthService(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Emits on every sign-in, sign-out and token refresh. The router listens to
+/// this to re-evaluate whether the login wall applies.
+final authStateProvider = StreamProvider<AuthState>((ref) {
+  final auth = ref.watch(authServiceProvider);
+  if (auth == null) return const Stream.empty();
+  return auth.onAuthStateChange;
+});
+
+/// The signed-in user's profile and role, loaded from the profiles table.
+///
+/// Rebuilds whenever auth state changes. Null when signed out, or when the
+/// profile row cannot be read (offline just after a fresh sign-up).
+final currentProfileProvider = FutureProvider<UserProfile?>((ref) async {
+  // Re-run on any auth change so the role is never stale after a sign-out.
+  ref.watch(authStateProvider);
+
+  final auth = ref.watch(authServiceProvider);
+  final user = auth?.currentUser;
+  if (auth == null || user == null) return null;
+
+  try {
+    final row = await Supabase.instance.client
+        .from('profiles')
+        .select()
+        .eq('id', user.id)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+
+    if (row == null) {
+      // The row may not exist yet if the create-profile trigger has not caught
+      // up. Treat a signed-in user as a student until it does, never as an
+      // error that blocks the app.
+      return UserProfile(
+        id: user.id,
+        role: UserRole.student,
+        email: user.email,
+      );
+    }
+    return UserProfile.fromRow(row, email: user.email);
+  } catch (_) {
+    // Offline with a cached session: we know who they are, not their live
+    // role. Assume the least privilege rather than failing the whole app.
+    return UserProfile(id: user.id, role: UserRole.student, email: user.email);
+  }
+});
+
+/// The current role, defaulting to student. Convenient for widgets that only
+/// need to gate on permissions.
+final currentRoleProvider = Provider<UserRole>((ref) {
+  return ref.watch(currentProfileProvider).value?.role ?? UserRole.student;
 });

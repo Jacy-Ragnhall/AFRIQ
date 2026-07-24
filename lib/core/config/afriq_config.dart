@@ -43,4 +43,21 @@ abstract final class AfriqConfig {
 
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
+
+  // --- Sign-in methods --------------------------------------------------
+  //
+  // Email/password works out of the box. The other two need external setup
+  // that cannot be done from code, so they default off and light up only when
+  // switched on at build time once that setup exists.
+
+  /// Google sign-in. Needs OAuth client IDs in Google Cloud and Supabase, plus
+  /// the native google_sign_in dependency. Off until configured.
+  static const bool googleAuthEnabled =
+      bool.fromEnvironment('ENABLE_GOOGLE_AUTH');
+
+  /// Phone / SMS sign-in. Needs an SMS provider (e.g. Twilio) connected to
+  /// Supabase Auth, which bills per message. Off until configured — never
+  /// enable it without an SMS provider, or every attempt errors.
+  static const bool phoneAuthEnabled =
+      bool.fromEnvironment('ENABLE_PHONE_AUTH');
 }
