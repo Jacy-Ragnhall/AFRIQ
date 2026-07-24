@@ -1,5 +1,25 @@
 import 'package:flutter/material.dart';
 
+/// Theme-aware equivalents of the fixed brand neutrals.
+///
+/// The constants in [AfriqColors] are light-mode values. They are right when
+/// the background is fixed — white type on the purple gradient stays white in
+/// any theme — but wrong for anything sitting on a surface that follows the
+/// theme, where dark ink on a dark surface is unreadable. These resolve
+/// against the active [ColorScheme] instead.
+extension AfriqSemanticColors on BuildContext {
+  ColorScheme get _scheme => Theme.of(this).colorScheme;
+
+  /// Card and sheet backgrounds. White in light, near-black in dark.
+  Color get surfaceColor => _scheme.surface;
+
+  /// Primary body and heading text.
+  Color get inkColor => _scheme.onSurface;
+
+  /// Secondary and supporting text.
+  Color get inkMutedColor => _scheme.onSurfaceVariant;
+}
+
 /// AFRIQ brand palette.
 ///
 /// The brand is white-first: large calm white surfaces, deep purple for
@@ -46,6 +66,13 @@ abstract final class AfriqColors {
   static const Color successInk = Color(0xFF14532D);
   static const Color warning = Color(0xFFB45309);
   static const Color danger = Color(0xFFB3261E);
+
+  // --- Semantic, theme-aware colours ------------------------------------
+  //
+  // [ink], [inkMuted] and [canvas] above are the LIGHT values and are still
+  // correct wherever the surface behind them is fixed — white text on the
+  // purple gradient, for instance. Anywhere the surface follows the theme,
+  // use the context accessors below instead, or the text turns dark-on-dark.
 
   // --- Brand gradients -------------------------------------------------
   // Gradients are how purple and gold meet without fighting: purple carries

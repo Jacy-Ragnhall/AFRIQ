@@ -151,10 +151,10 @@ class AfriqSectionHeader extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: AfriqColors.ink,
+            color: context.inkColor,
             letterSpacing: -0.1,
           ),
         ),

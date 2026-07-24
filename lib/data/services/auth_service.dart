@@ -1,14 +1,25 @@
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/config/afriq_config.dart';
 
 /// Raised when sign-in or sign-up fails, with a message written for a student.
 class AuthFailure implements Exception {
-  const AuthFailure(this.message);
+  const AuthFailure(this.message, {this.isConfigError = false, this.detail});
+
+  /// Written for a student to read and act on.
   final String message;
 
+  /// True when the cause is missing configuration rather than anything the
+  /// student did — the difference between "check your password" and "this
+  /// build was not set up".
+  final bool isConfigError;
+
+  /// Technical detail for logs. Never shown in the UI.
+  final String? detail;
+
   @override
-  String toString() => message;
+  String toString() => detail == null ? message : '$message ($detail)';
 }
 
 /// Wraps Supabase Auth.
@@ -85,8 +96,16 @@ class AuthService {
 
   // --- Not yet configured ----------------------------------------------
 
-  /// Google sign-in. Blocked until OAuth credentials and the native dependency
-  /// are set up — see [AfriqConfig.googleAuthEnabled].
+  /// Signs in with Google.
+  ///
+  /// Off until OAuth client IDs exist — see [AfriqConfig.googleAuthEnabled].
+  /// The flow is native rather than a web redirect: Google requires the native
+  /// sign-in on Android, and it is the only one that reuses the account
+  /// already on the phone instead of asking for a password again.
+  ///
+  /// Supabase is handed the resulting ID token; it verifies it with Google and
+  /// mints its own session, so the same profile trigger runs as for email
+  /// sign-up and the account lands as a student like any other.
   Future<void> signInWithGoogle() async {
     if (!AfriqConfig.googleAuthEnabled) {
       throw const AuthFailure(
@@ -94,10 +113,59 @@ class AuthService {
         'now.',
       );
     }
-    // Intentionally not implemented until enabled: the native google_sign_in
-    // flow and OAuth client IDs are configured together, and wiring a call
-    // that cannot succeed would only produce a confusing server error.
-    throw const AuthFailure('Google sign-in is not available on this build.');
+    if (AfriqConfig.googleServerClientId.isEmpty) {
+      throw const AuthFailure(
+        'Google sign-in is missing its server client ID on this build.',
+        isConfigError: true,
+      );
+    }
+
+    try {
+      final google = GoogleSignIn.instance;
+      await google.initialize(
+        // The Android client ID is read from the google-services config; the
+        // server (web) client ID is what Supabase validates the token against.
+        serverClientId: AfriqConfig.googleServerClientId,
+      );
+
+      if (!google.supportsAuthenticate()) {
+        throw const AuthFailure(
+          'Google sign-in is not supported on this device.',
+        );
+      }
+
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const AuthFailure('Google did not return a usable sign-in.');
+      }
+
+      // Supabase wants the access token too when it is available; it is issued
+      // separately from the ID token in v7 of the plugin.
+      final authorization = await account.authorizationClient
+          .authorizationForScopes(const ['email', 'profile']);
+
+      await _client.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        accessToken: authorization?.accessToken,
+      );
+    } on AuthFailure {
+      rethrow;
+    } on AuthException catch (e) {
+      throw AuthFailure(_friendly(e));
+    } on GoogleSignInException catch (e) {
+      // Cancelling is a normal action, not an error worth shouting about.
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        throw const AuthFailure('Sign-in cancelled.');
+      }
+      throw AuthFailure(
+        'Google sign-in failed.',
+        detail: '${e.code}: ${e.description}',
+      );
+    } catch (e) {
+      throw AuthFailure('Google sign-in failed.', detail: '$e');
+    }
   }
 
   /// Sends an SMS code to [phone]. Blocked until an SMS provider is connected

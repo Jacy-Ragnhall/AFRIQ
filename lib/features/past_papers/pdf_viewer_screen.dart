@@ -72,10 +72,10 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                 padding: const EdgeInsets.only(right: 16),
                 child: Text(
                   '${_current + 1} / $_pages',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AfriqColors.inkMuted,
+                    color: context.inkMutedColor,
                   ),
                 ),
               ),
@@ -102,7 +102,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -110,7 +110,7 @@ class _Loading extends StatelessWidget {
           SizedBox(height: 16),
           Text(
             'Loading the paper…',
-            style: TextStyle(color: AfriqColors.inkMuted),
+            style: TextStyle(color: context.inkMutedColor),
           ),
         ],
       ),
@@ -131,23 +131,23 @@ class _DownloadFailed extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.wifi_off_rounded,
               size: 48,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
             const SizedBox(height: 14),
             Text('Could not open the paper',
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'This paper needs to be downloaded once while you are online. '
               'After that it opens offline.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
                 height: 1.45,
-                color: AfriqColors.inkMuted,
+                color: context.inkMutedColor,
               ),
             ),
             const SizedBox(height: 20),

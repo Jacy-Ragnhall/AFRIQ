@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../domain/models/notebook.dart';
 import '../common/afriq_logo.dart';
 import '../common/afriq_surfaces.dart';
 import '../common/empty_state.dart';
@@ -24,13 +25,13 @@ class _LibraryGreeting extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Your library',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
               letterSpacing: -0.6,
-              color: AfriqColors.ink,
+              color: context.inkColor,
             ),
           ),
           const SizedBox(height: 4),
@@ -38,10 +39,10 @@ class _LibraryGreeting extends StatelessWidget {
             count == 1
                 ? '1 notebook'
                 : '$count notebooks',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
           ),
         ],
@@ -50,29 +51,158 @@ class _LibraryGreeting extends StatelessWidget {
   }
 }
 
+/// Replaces the greeting while a search is active, so the count reflects
+/// results rather than the whole library.
+class _ResultCount extends StatelessWidget {
+  const _ResultCount({required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(2, 8, 2, 6),
+      child: Text(
+        count == 1 ? '1 match' : '$count matches',
+        style: TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w700,
+          color: context.inkMutedColor,
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when a search matches nothing.
+class _NoMatches extends StatelessWidget {
+  const _NoMatches({required this.query});
+
+  final String query;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.search_off_rounded,
+              size: 48,
+              color: context.inkMutedColor,
+            ),
+            const SizedBox(height: 14),
+            Text(
+              'No notebooks match',
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: context.inkColor,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Nothing found for "${query.trim()}". Try the subject or the '
+              'exam name.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.45,
+                color: context.inkMutedColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// The home screen: every notebook the student owns.
-class LibraryScreen extends ConsumerWidget {
+class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
+}
+
+class _LibraryScreenState extends ConsumerState<LibraryScreen> {
+  final _searchController = TextEditingController();
+  bool _searching = false;
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _openSearch() => setState(() => _searching = true);
+
+  void _closeSearch() {
+    _searchController.clear();
+    setState(() {
+      _searching = false;
+      _query = '';
+    });
+  }
+
+  /// Matches a notebook against the query.
+  ///
+  /// Searches the title, the subject and the exam name, because a student
+  /// thinks in any of the three — "biology", "GCE", or whatever they called
+  /// the notebook.
+  List<Notebook> _filter(List<Notebook> items) {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return items;
+    return items.where((n) {
+      return n.title.toLowerCase().contains(q) ||
+          (n.subject?.toLowerCase().contains(q) ?? false) ||
+          n.examTrack.label.toLowerCase().contains(q) ||
+          n.examTrack.shortLabel.toLowerCase().contains(q);
+    }).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final notebooks = ref.watch(notebooksProvider);
 
     return Scaffold(
       appBar: AppBar(
-        title: const AfriqLogo(size: 30),
+        title: _searching
+            ? TextField(
+                controller: _searchController,
+                autofocus: true,
+                textInputAction: TextInputAction.search,
+                decoration: const InputDecoration(
+                  hintText: 'Search notebooks',
+                  border: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: context.inkColor,
+                ),
+                onChanged: (value) => setState(() => _query = value),
+              )
+            : const AfriqLogo(size: 30),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search_rounded),
-            tooltip: 'Search',
-            onPressed: () {},
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
+            tooltip: _searching ? 'Close search' : 'Search',
+            onPressed: _searching ? _closeSearch : _openSearch,
           ),
           const SizedBox(width: 4),
         ],
       ),
       // The empty state carries its own call to action, so the FAB would be
-      // a redundant second one.
-      floatingActionButton: (notebooks.value?.isEmpty ?? true)
+      // a redundant second one. It is also hidden while searching, where it
+      // would cover results.
+      floatingActionButton: (notebooks.value?.isEmpty ?? true) || _searching
           ? null
           : FloatingActionButton.extended(
               onPressed: () => _createNotebook(context),
@@ -97,15 +227,25 @@ class LibraryScreen extends ConsumerWidget {
               );
             }
 
+            final visible = _filter(items);
+
+            // Searched, but nothing matched — say so rather than showing a
+            // blank screen that looks like the library emptied itself.
+            if (visible.isEmpty) {
+              return _NoMatches(query: _query);
+            }
+
             return ListView.separated(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 96),
-              itemCount: items.length + 1,
+              itemCount: visible.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
                 if (index == 0) {
-                  return _LibraryGreeting(count: items.length);
+                  return _searching && _query.trim().isNotEmpty
+                      ? _ResultCount(count: visible.length)
+                      : _LibraryGreeting(count: visible.length);
                 }
-                final notebook = items[index - 1];
+                final notebook = visible[index - 1];
                 return NotebookCard(
                   notebook: notebook,
                   onTap: () => context.push('/notebook/${notebook.id}'),

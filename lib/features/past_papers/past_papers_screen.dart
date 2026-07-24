@@ -281,7 +281,7 @@ class _Chip extends StatelessWidget {
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
-              color: selected ? Colors.white : AfriqColors.inkMuted,
+              color: selected ? Colors.white : context.inkMutedColor,
             ),
           ),
         ),
@@ -301,7 +301,7 @@ class _PaperCard extends StatelessWidget {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(18),
         boxShadow: AfriqColors.softShadow,
       ),
@@ -355,10 +355,10 @@ class _PaperCard extends StatelessWidget {
                               paper.subject,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w700,
-                                color: AfriqColors.ink,
+                                color: context.inkColor,
                               ),
                             ),
                           ),
@@ -367,9 +367,9 @@ class _PaperCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         paper.subtitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: AfriqColors.inkMuted,
+                          color: context.inkMutedColor,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -407,9 +407,9 @@ class _PaperCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: AfriqColors.inkMuted,
+                  color: context.inkMutedColor,
                 ),
               ],
             ),
@@ -438,20 +438,20 @@ class _NoPapers extends StatelessWidget {
             Icon(
               offline ? Icons.wifi_off_rounded : Icons.inbox_rounded,
               size: 48,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
             const SizedBox(height: 14),
             Text(
               offline ? 'No connection' : 'No papers for this exam yet',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: AfriqColors.ink,
+                color: context.inkColor,
               ),
             ),
             if (offline) ...[
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Past papers need to be downloaded once. Connect to the '
                 'internet and pull down to try again — after that they work '
                 'offline.',
@@ -459,7 +459,7 @@ class _NoPapers extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 13,
                   height: 1.45,
-                  color: AfriqColors.inkMuted,
+                  color: context.inkMutedColor,
                 ),
               ),
             ],

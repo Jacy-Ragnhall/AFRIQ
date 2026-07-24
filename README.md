@@ -153,9 +153,19 @@ where id = (select id from auth.users where email = 'you@example.com');
 ### Sign-in methods
 
 - **Email / password** — works now, free, no external setup.
-- **Google** — scaffolded, off by default. Needs OAuth client IDs (Google Cloud + Supabase) and
-  the native `google_sign_in` dependency. Enable with `--dart-define=ENABLE_GOOGLE_AUTH=true`
-  once configured.
+- **Google** — fully implemented, off by default because it cannot work without OAuth
+  credentials. To switch it on:
+  1. In **Google Cloud Console** → *APIs & Services → Credentials*, create two OAuth client IDs:
+     an **Android** one (needs the app's package name `com.afriq.app` and your signing SHA-1)
+     and a **Web** one.
+  2. In **Supabase** → *Authentication → Providers → Google*, enable it and paste the **Web**
+     client ID and secret.
+  3. Build with both flags:
+     `--dart-define=ENABLE_GOOGLE_AUTH=true --dart-define=GOOGLE_SERVER_CLIENT_ID=<web client id>`
+
+  Use the **Web** client ID for `GOOGLE_SERVER_CLIENT_ID`, not the Android one — it is the
+  audience both Google and Supabase validate the token against, and using the Android ID fails
+  with a confusing mismatch error.
 - **Phone / SMS** — scaffolded, off by default. **Costs money per message** and needs an SMS
   provider (e.g. Twilio) connected to Supabase Auth. Enable with
   `--dart-define=ENABLE_PHONE_AUTH=true` once a provider is configured.

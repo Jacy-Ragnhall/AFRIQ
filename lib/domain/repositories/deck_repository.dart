@@ -27,4 +27,11 @@ abstract interface class DeckRepository {
   Future<void> deleteCard(String cardId);
 
   Future<void> setSuspended(String cardId, {required bool suspended});
+
+  /// How many cards are due right now across every deck, and the earliest day
+  /// a card comes up after today.
+  ///
+  /// Drives the study reminder, which is only scheduled for days that actually
+  /// have work — a student who is caught up should not be nagged.
+  Future<({int dueNow, DateTime? nextDue})> dueSummary();
 }

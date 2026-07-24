@@ -84,7 +84,7 @@ class _AdminPaperCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(18),
         boxShadow: AfriqColors.softShadow,
       ),
@@ -113,10 +113,10 @@ class _AdminPaperCard extends StatelessWidget {
                               paper.subject,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15.5,
                                 fontWeight: FontWeight.w700,
-                                color: AfriqColors.ink,
+                                color: context.inkColor,
                               ),
                             ),
                           ),
@@ -128,17 +128,17 @@ class _AdminPaperCard extends StatelessWidget {
                       Text(
                         '${paper.subtitle} · ${paper.questionCount} '
                         '${paper.questionCount == 1 ? 'question' : 'questions'}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
-                          color: AfriqColors.inkMuted,
+                          color: context.inkMutedColor,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: AfriqColors.inkMuted,
+                  color: context.inkMutedColor,
                 ),
               ],
             ),
@@ -182,9 +182,9 @@ class _Empty extends StatelessWidget {
   Widget build(BuildContext context) {
     // A scroll view so pull-to-refresh works even when empty.
     return ListView(
-      children: const [
+      children: [
         SizedBox(height: 120),
-        Icon(Icons.post_add_rounded, size: 48, color: AfriqColors.inkMuted),
+        Icon(Icons.post_add_rounded, size: 48, color: context.inkMutedColor),
         SizedBox(height: 14),
         Center(
           child: Text(
@@ -192,7 +192,7 @@ class _Empty extends StatelessWidget {
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: AfriqColors.ink,
+              color: context.inkColor,
             ),
           ),
         ),
@@ -206,7 +206,7 @@ class _Empty extends StatelessWidget {
             style: TextStyle(
               fontSize: 13,
               height: 1.45,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
           ),
         ),
@@ -225,12 +225,12 @@ class _LoadError extends StatelessWidget {
     return ListView(
       children: [
         const SizedBox(height: 120),
-        const Icon(Icons.cloud_off_rounded, size: 48, color: AfriqColors.inkMuted),
+        Icon(Icons.cloud_off_rounded, size: 48, color: context.inkMutedColor),
         const SizedBox(height: 14),
-        const Center(
+        Center(
           child: Text(
             'Could not load papers',
-            style: TextStyle(fontWeight: FontWeight.w700, color: AfriqColors.ink),
+            style: TextStyle(fontWeight: FontWeight.w700, color: context.inkColor),
           ),
         ),
         const SizedBox(height: 6),
@@ -239,7 +239,7 @@ class _LoadError extends StatelessWidget {
           child: Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AfriqColors.inkMuted),
+            style: TextStyle(fontSize: 12, color: context.inkMutedColor),
           ),
         ),
       ],

@@ -46,8 +46,24 @@ Future<void> _initialiseSupabase() async {
   }
 }
 
-class AfriqApp extends StatelessWidget {
+class AfriqApp extends ConsumerStatefulWidget {
   const AfriqApp({super.key});
+
+  @override
+  ConsumerState<AfriqApp> createState() => _AfriqAppState();
+}
+
+class _AfriqAppState extends ConsumerState<AfriqApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Rebuild the study reminder from the real deck state on every launch, so
+    // it stays correct even if cards fell due while the app was closed. Done
+    // after the first frame so it never delays showing the UI.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ref.read(rescheduleRemindersProvider)();
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,12 +72,10 @@ class AfriqApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AfriqTheme.light,
       darkTheme: AfriqTheme.dark,
-      // Locked to light on purpose. The dark theme exists and is wired up, but
-      // several feature screens still hardcode light-mode colours, which leaves
-      // unreadable text on a phone set to dark. Shipping a half-built dark mode
-      // is worse than shipping light only — switch back to ThemeMode.system
-      // once those screens are audited.
-      themeMode: ThemeMode.light,
+      // Follows the phone. The screens that used to hardcode light-mode text
+      // and card colours now resolve them from the active ColorScheme, so dark
+      // mode is readable rather than dark-on-dark.
+      themeMode: ThemeMode.system,
       routerConfig: appRouter,
     );
   }

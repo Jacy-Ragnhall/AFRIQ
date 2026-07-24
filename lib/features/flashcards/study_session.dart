@@ -125,12 +125,19 @@ class StudySessionNotifier extends Notifier<StudySessionState> {
         .addCardsReviewed(ref.read(currentUserIdProvider), 1);
 
     if (!ref.mounted) return;
+    final next = state.index + 1;
     state = state.copyWith(
-      index: state.index + 1,
+      index: next,
       answerRevealed: false,
       reviewed: state.reviewed + 1,
       correct: state.correct + (grade.isLapse ? 0 : 1),
     );
+
+    // Grading changes when cards next come up, so the reminder is rebuilt once
+    // the session ends rather than after every card.
+    if (next >= state.queue.length) {
+      await ref.read(rescheduleRemindersProvider)();
+    }
   }
 
   /// Starts again, picking up anything that came due during the session.

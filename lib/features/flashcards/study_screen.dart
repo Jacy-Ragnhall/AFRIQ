@@ -320,11 +320,11 @@ class _AnswerFace extends StatelessWidget {
             child: SingleChildScrollView(
               child: Text(
                 card.answer,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 20,
                   height: 1.5,
                   fontWeight: FontWeight.w600,
-                  color: AfriqColors.ink,
+                  color: context.inkColor,
                 ),
               ),
             ),
@@ -416,7 +416,7 @@ class _RevealHint extends StatelessWidget {
             Icon(
               Icons.touch_app_rounded,
               size: 16,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
             const SizedBox(width: 7),
             Text(
@@ -424,7 +424,7 @@ class _RevealHint extends StatelessWidget {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: AfriqColors.inkMuted,
+                color: context.inkMutedColor,
               ),
             ),
           ],
@@ -500,7 +500,7 @@ class _GradeButtons extends StatelessWidget {
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
-            color: AfriqColors.inkMuted,
+            color: context.inkMutedColor,
           ),
         ),
         const SizedBox(height: 10),

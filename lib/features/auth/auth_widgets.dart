@@ -37,21 +37,21 @@ class AuthShell extends StatelessWidget {
                     Text(
                       title,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 23,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
-                        color: AfriqColors.ink,
+                        color: context.inkColor,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       subtitle,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         height: 1.4,
-                        color: AfriqColors.inkMuted,
+                        color: context.inkMutedColor,
                       ),
                     ),
                     const SizedBox(height: 28),
@@ -99,10 +99,10 @@ class AuthField extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: AfriqColors.ink,
+            color: context.inkColor,
           ),
         ),
         const SizedBox(height: 7),
@@ -168,10 +168,17 @@ class AuthError extends StatelessWidget {
 /// external setup it needs exists. Tapping a disabled one explains what is
 /// missing rather than failing with a server error.
 class SecondaryAuthOptions extends StatelessWidget {
-  const SecondaryAuthOptions({super.key, required this.onUnavailable});
+  const SecondaryAuthOptions({
+    super.key,
+    required this.onUnavailable,
+    this.onGoogle,
+  });
 
   /// Called with a message when a not-yet-configured option is tapped.
   final ValueChanged<String> onUnavailable;
+
+  /// Runs the real Google flow. Only wired up when Google is enabled.
+  final VoidCallback? onGoogle;
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +197,7 @@ class SecondaryAuthOptions extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
-                  color: AfriqColors.inkMuted,
+                  color: context.inkMutedColor,
                 ),
               ),
             ),
@@ -202,9 +209,12 @@ class SecondaryAuthOptions extends StatelessWidget {
           icon: Icons.g_mobiledata_rounded,
           label: google ? 'Continue with Google' : 'Google — coming soon',
           enabled: google,
-          onTap: () => onUnavailable(
-            'Google sign-in is not set up yet. Use your email and password.',
-          ),
+          onTap: google && onGoogle != null
+              ? onGoogle!
+              : () => onUnavailable(
+                    'Google sign-in is not set up yet. Use your email and '
+                    'password.',
+                  ),
         ),
         const SizedBox(height: 10),
         _SocialButton(

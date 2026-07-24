@@ -140,9 +140,9 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
+            Text(
               'Already have an account?',
-              style: TextStyle(fontSize: 13.5, color: AfriqColors.inkMuted),
+              style: TextStyle(fontSize: 13.5, color: context.inkMutedColor),
             ),
             TextButton(
               onPressed: _busy ? null : () => context.pop(),

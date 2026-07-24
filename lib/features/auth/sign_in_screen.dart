@@ -63,6 +63,28 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     setState(() => _error = message);
   }
 
+  Future<void> _signInWithGoogle() async {
+    final auth = ref.read(authServiceProvider);
+    if (auth == null) {
+      setState(() => _error = 'The server is unavailable right now.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+
+    try {
+      await auth.signInWithGoogle();
+      // The router's auth listener takes it from here.
+    } on AuthFailure catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return AuthShell(
@@ -103,14 +125,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               : const Text('Sign in'),
         ),
         const SizedBox(height: 20),
-        SecondaryAuthOptions(onUnavailable: _showMessage),
+        SecondaryAuthOptions(
+          onUnavailable: _showMessage,
+          onGoogle: _busy ? null : _signInWithGoogle,
+        ),
         const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Text(
+            Text(
               'New to AFRIQ?',
-              style: TextStyle(fontSize: 13.5, color: AfriqColors.inkMuted),
+              style: TextStyle(fontSize: 13.5, color: context.inkMutedColor),
             ),
             TextButton(
               onPressed: _busy ? null : () => context.push('/sign-up'),

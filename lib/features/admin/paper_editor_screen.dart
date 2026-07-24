@@ -226,7 +226,7 @@ class _PdfCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AfriqColors.softShadow,
       ),
@@ -237,7 +237,7 @@ class _PdfCard extends StatelessWidget {
                 ? Icons.picture_as_pdf_rounded
                 : Icons.upload_file_rounded,
             size: 26,
-            color: paper.hasPdf ? AfriqColors.danger : AfriqColors.inkMuted,
+            color: paper.hasPdf ? AfriqColors.danger : context.inkMutedColor,
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -246,16 +246,16 @@ class _PdfCard extends StatelessWidget {
               children: [
                 Text(
                   paper.hasPdf ? 'PDF attached' : 'No PDF yet',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w700,
-                    color: AfriqColors.ink,
+                    color: context.inkColor,
                   ),
                 ),
                 const SizedBox(height: 2),
-                const Text(
+                Text(
                   'The full scanned or exported paper, shown to students.',
-                  style: TextStyle(fontSize: 12, color: AfriqColors.inkMuted),
+                  style: TextStyle(fontSize: 12, color: context.inkMutedColor),
                 ),
               ],
             ),
@@ -401,11 +401,11 @@ class _QuestionCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               question.prompt,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 height: 1.35,
-                color: AfriqColors.ink,
+                color: context.inkColor,
               ),
             ),
             const SizedBox(height: 10),
@@ -422,7 +422,7 @@ class _QuestionCard extends StatelessWidget {
                       size: 16,
                       color: i == question.correctIndex
                           ? AfriqColors.success
-                          : AfriqColors.inkMuted,
+                          : context.inkMutedColor,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -433,7 +433,7 @@ class _QuestionCard extends StatelessWidget {
                           height: 1.3,
                           color: i == question.correctIndex
                               ? AfriqColors.successInk
-                              : AfriqColors.ink,
+                              : context.inkColor,
                           fontWeight: i == question.correctIndex
                               ? FontWeight.w700
                               : FontWeight.w400,
@@ -461,17 +461,17 @@ class _NoQuestions extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AfriqColors.softShadow,
       ),
       child: Column(
         children: [
-          const Icon(Icons.help_outline_rounded, size: 36, color: AfriqColors.inkMuted),
+          Icon(Icons.help_outline_rounded, size: 36, color: context.inkMutedColor),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'No questions yet',
-            style: TextStyle(fontWeight: FontWeight.w700, color: AfriqColors.ink),
+            style: TextStyle(fontWeight: FontWeight.w700, color: context.inkColor),
           ),
           const SizedBox(height: 4),
           Text(
@@ -481,8 +481,8 @@ class _NoQuestions extends StatelessWidget {
                 : 'Add questions below, or attach a PDF above. Either one lets '
                     'you publish the paper.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 13, height: 1.4, color: AfriqColors.inkMuted),
+            style: TextStyle(
+                fontSize: 13, height: 1.4, color: context.inkMutedColor),
           ),
         ],
       ),
@@ -592,7 +592,7 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
           children: [
             Text('New paper', style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 18),
-            const Text('Exam', style: _labelStyle),
+            Text('Exam', style: _labelStyle(context)),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -607,7 +607,7 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
               ],
             ),
             const SizedBox(height: 18),
-            const Text('Subject', style: _labelStyle),
+            Text('Subject', style: _labelStyle(context)),
             const SizedBox(height: 8),
             TextField(
               controller: _subject,
@@ -621,7 +621,7 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('Year', style: _labelStyle),
+                      Text('Year', style: _labelStyle(context)),
                       const SizedBox(height: 8),
                       TextField(
                         controller: _year,
@@ -635,7 +635,7 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Paper', style: _labelStyle),
+                    Text('Paper', style: _labelStyle(context)),
                     const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
@@ -803,12 +803,12 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
             Text('Add question',
                 style: Theme.of(context).textTheme.headlineSmall),
             const SizedBox(height: 4),
-            const Text(
+            Text(
               'Tap the circle to mark the correct answer.',
-              style: TextStyle(fontSize: 13, color: AfriqColors.inkMuted),
+              style: TextStyle(fontSize: 13, color: context.inkMutedColor),
             ),
             const SizedBox(height: 18),
-            const Text('Question', style: _labelStyle),
+            Text('Question', style: _labelStyle(context)),
             const SizedBox(height: 8),
             TextField(
               controller: _prompt,
@@ -819,7 +819,7 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
               ),
             ),
             const SizedBox(height: 16),
-            const Text('Options', style: _labelStyle),
+            Text('Options', style: _labelStyle(context)),
             const SizedBox(height: 8),
             for (var i = 0; i < _options.length; i++)
               Padding(
@@ -833,7 +833,7 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
                             : Icons.circle_outlined,
                         color: _correct == i
                             ? AfriqColors.success
-                            : AfriqColors.inkMuted,
+                            : context.inkMutedColor,
                       ),
                       onPressed:
                           _busy ? null : () => setState(() => _correct = i),
@@ -852,7 +852,7 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
                 ),
               ),
             const SizedBox(height: 6),
-            const Text('Explanation (optional)', style: _labelStyle),
+            Text('Explanation (optional)', style: _labelStyle(context)),
             const SizedBox(height: 8),
             TextField(
               controller: _explanation,
@@ -887,11 +887,13 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
   }
 }
 
-const _labelStyle = TextStyle(
-  fontSize: 13,
-  fontWeight: FontWeight.w700,
-  color: AfriqColors.ink,
-);
+/// Field label style. A function rather than a constant because its colour
+/// follows the theme, which is only knowable from a context.
+TextStyle _labelStyle(BuildContext context) => TextStyle(
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+      color: context.inkColor,
+    );
 
 class _Spinner extends StatelessWidget {
   const _Spinner();

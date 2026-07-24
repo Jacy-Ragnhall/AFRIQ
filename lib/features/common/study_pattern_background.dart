@@ -22,10 +22,17 @@ class StudyPatternBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DecoratedBox(
-      decoration: const BoxDecoration(gradient: AfriqColors.canvasWash),
+      decoration: isDark
+          ? BoxDecoration(color: Theme.of(context).scaffoldBackgroundColor)
+          : const BoxDecoration(gradient: AfriqColors.canvasWash),
       child: CustomPaint(
-        painter: const _StudyPatternPainter(),
+        // In dark mode the doodles lift off the background rather than sitting
+        // on it: a dark purple at 5% on near-black is invisible, so they are
+        // drawn in a pale tint instead.
+        painter: _StudyPatternPainter(dark: isDark),
         // The pattern is static, so let the engine rasterise it once and cache
         // the layer instead of repainting every frame.
         isComplex: true,
@@ -37,7 +44,9 @@ class StudyPatternBackground extends StatelessWidget {
 }
 
 class _StudyPatternPainter extends CustomPainter {
-  const _StudyPatternPainter();
+  const _StudyPatternPainter({required this.dark});
+
+  final bool dark;
 
   // All const IconData, so the icon tree-shaker keeps their glyphs even though
   // they are painted by code point rather than through an Icon widget.
@@ -94,7 +103,9 @@ class _StudyPatternPainter extends CustomPainter {
               fontSize: iconSize,
               fontFamily: icon.fontFamily,
               package: icon.fontPackage,
-              color: AfriqColors.purple.withValues(alpha: alpha),
+              color: dark
+                  ? Colors.white.withValues(alpha: alpha * 0.9)
+                  : AfriqColors.purple.withValues(alpha: alpha),
             ),
           ),
         )..layout();
@@ -109,5 +120,6 @@ class _StudyPatternPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_StudyPatternPainter oldDelegate) => false;
+  bool shouldRepaint(_StudyPatternPainter oldDelegate) =>
+      oldDelegate.dark != dark;
 }

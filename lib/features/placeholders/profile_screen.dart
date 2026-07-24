@@ -7,6 +7,8 @@ import '../../domain/models/user_profile.dart';
 import '../../domain/models/user_role.dart';
 import '../admin/admin_papers_screen.dart';
 import '../common/afriq_surfaces.dart';
+import '../parent/family_screen.dart';
+import '../settings/reminders_screen.dart';
 
 /// The signed-in account: who you are, your role, and sign out.
 class ProfileScreen extends ConsumerWidget {
@@ -48,9 +50,34 @@ class _ProfileBody extends ConsumerWidget {
             children: [
               _Avatar(name: profile.shortName),
               const SizedBox(height: 14),
-              Text(
-                profile.shortName,
-                style: theme.textTheme.headlineSmall,
+              // Tapping the name edits it — the affordance most people reach
+              // for first, with the pencil making it discoverable.
+              InkWell(
+                onTap: () => _editName(context, ref, profile),
+                borderRadius: BorderRadius.circular(10),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          profile.shortName,
+                          style: theme.textTheme.headlineSmall,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.edit_rounded,
+                        size: 17,
+                        color: context.inkMutedColor,
+                      ),
+                    ],
+                  ),
+                ),
               ),
               if (profile.email != null) ...[
                 const SizedBox(height: 4),
@@ -90,9 +117,40 @@ class _ProfileBody extends ConsumerWidget {
           const SizedBox(height: 16),
         ],
 
+        // Family is offered to everyone, not just the parent role: a parent
+        // account and a student account are the same kind of account, and a
+        // student needs this screen to answer requests about themselves.
+        Card(
+          child: ListTile(
+            leading: const AfriqIconTile(
+              icon: Icons.family_restroom_rounded,
+              size: 40,
+            ),
+            title: const Text('Family'),
+            subtitle: const Text('Follow a child, or approve a request'),
+            trailing: const Icon(Icons.chevron_right_rounded),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const FamilyScreen()),
+            ),
+          ),
+        ),
+        const SizedBox(height: 16),
+
         Card(
           child: Column(
             children: [
+              ListTile(
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: const Text('Study reminders'),
+                subtitle: const Text('Get nudged when cards are due'),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const RemindersScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.badge_outlined),
                 title: const Text('Account type'),
@@ -121,6 +179,54 @@ class _ProfileBody extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _editName(
+    BuildContext context,
+    WidgetRef ref,
+    UserProfile profile,
+  ) async {
+    final controller = TextEditingController(text: profile.displayName ?? '');
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Your name'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(hintText: 'First name is fine'),
+          onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (newName == null || newName.trim().isEmpty) return;
+    if (newName.trim() == profile.displayName) return;
+
+    final repo = ref.read(profileRepositoryProvider);
+    if (repo == null) return;
+    try {
+      await repo.updateDisplayName(newName);
+      // Re-read the profile so the name updates everywhere at once.
+      ref.invalidate(currentProfileProvider);
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save your name: $e')),
+        );
+      }
+    }
   }
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {

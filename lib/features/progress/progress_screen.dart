@@ -210,7 +210,7 @@ class _StatTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AfriqColors.softShadow,
       ),
@@ -221,20 +221,20 @@ class _StatTile extends StatelessWidget {
           const SizedBox(height: 12),
           Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w900,
-              color: AfriqColors.ink,
+              color: context.inkColor,
               letterSpacing: -0.5,
             ),
           ),
           const SizedBox(height: 2),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w500,
-              color: AfriqColors.inkMuted,
+              color: context.inkMutedColor,
             ),
           ),
         ],
@@ -273,7 +273,7 @@ class _ActivityChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.fromLTRB(14, 16, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AfriqColors.softShadow,
       ),
@@ -301,14 +301,14 @@ class _ActivityChart extends StatelessWidget {
             children: [
               Text(
                 '2 weeks ago',
-                style: TextStyle(fontSize: 11, color: AfriqColors.inkMuted),
+                style: TextStyle(fontSize: 11, color: context.inkMutedColor),
               ),
               Text(
                 'Today',
                 style: TextStyle(
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
-                  color: AfriqColors.inkMuted,
+                  color: context.inkMutedColor,
                 ),
               ),
             ],

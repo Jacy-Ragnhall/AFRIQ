@@ -50,7 +50,10 @@ abstract final class AfriqTheme {
             onSecondaryContainer: Color(0xFFFBE7B4),
             tertiary: Color(0xFFB79AD4),
             onTertiary: AfriqColors.purpleDark,
-            surface: AfriqColors.darkCanvas,
+            // Deliberately one step lighter than scaffoldBackgroundColor.
+            // When surface matches the canvas, every card — Material's and the
+            // hand-rolled ones — becomes invisible against the background.
+            surface: AfriqColors.darkSurface,
             onSurface: Color(0xFFEDE9F2),
             surfaceContainerLowest: Color(0xFF0F0C14),
             surfaceContainerLow: AfriqColors.darkSurface,

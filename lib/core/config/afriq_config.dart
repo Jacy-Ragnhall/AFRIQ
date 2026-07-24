@@ -50,10 +50,19 @@ abstract final class AfriqConfig {
   // that cannot be done from code, so they default off and light up only when
   // switched on at build time once that setup exists.
 
-  /// Google sign-in. Needs OAuth client IDs in Google Cloud and Supabase, plus
-  /// the native google_sign_in dependency. Off until configured.
+  /// Google sign-in. Needs OAuth client IDs in Google Cloud and Supabase.
+  /// Off until configured — see the README for the exact steps.
   static const bool googleAuthEnabled =
       bool.fromEnvironment('ENABLE_GOOGLE_AUTH');
+
+  /// The **Web** OAuth client ID from Google Cloud.
+  ///
+  /// Counter-intuitively this is the web one even on Android: it is the
+  /// "server" client that both Supabase and Google validate the ID token
+  /// against. Using the Android client ID here makes sign-in fail with an
+  /// audience mismatch that is hard to diagnose.
+  static const String googleServerClientId =
+      String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
 
   /// Phone / SMS sign-in. Needs an SMS provider (e.g. Twilio) connected to
   /// Supabase Auth, which bills per message. Off until configured — never

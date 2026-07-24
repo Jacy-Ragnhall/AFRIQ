@@ -94,14 +94,14 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
         body: Center(
           child: switch (async) {
             AsyncLoading() => const CircularProgressIndicator(),
-            _ => const Padding(
+            _ => Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
                   'These questions could not be loaded. Connect to the '
                   'internet and open this paper once — after that it works '
                   'offline.',
                   textAlign: TextAlign.center,
-                  style: TextStyle(height: 1.45, color: AfriqColors.inkMuted),
+                  style: TextStyle(height: 1.45, color: context.inkMutedColor),
                 ),
               ),
           },
@@ -122,10 +122,10 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
             ),
             Text(
               widget.paper.subtitle,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
-                color: AfriqColors.inkMuted,
+                color: context.inkMutedColor,
               ),
             ),
           ],
@@ -202,10 +202,10 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                       const Spacer(),
                       Text(
                         '${_index + 1} of ${_questions.length}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: AfriqColors.inkMuted,
+                          color: context.inkMutedColor,
                         ),
                       ),
                     ],
@@ -213,11 +213,11 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                   const SizedBox(height: 14),
                   Text(
                     _question.prompt,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 19,
                       height: 1.4,
                       fontWeight: FontWeight.w700,
-                      color: AfriqColors.ink,
+                      color: context.inkColor,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -309,7 +309,7 @@ class _OptionTile extends StatelessWidget {
           AfriqColors.hairline,
           Colors.white,
           const Color(0xFFF1EFF6),
-          AfriqColors.inkMuted,
+          context.inkMutedColor,
         ),
       _OptionState.selected => (
           AfriqColors.purple,
@@ -381,10 +381,10 @@ class _OptionTile extends StatelessWidget {
                 Expanded(
                   child: Text(
                     label,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       height: 1.35,
-                      color: AfriqColors.ink,
+                      color: context.inkColor,
                     ),
                   ),
                 ),
@@ -440,10 +440,10 @@ class _ExaminerNote extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               height: 1.5,
-              color: AfriqColors.ink,
+              color: context.inkColor,
             ),
           ),
         ],

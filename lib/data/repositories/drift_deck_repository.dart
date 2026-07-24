@@ -152,6 +152,33 @@ class DriftDeckRepository implements DeckRepository {
   }
 
   @override
+  Future<({int dueNow, DateTime? nextDue})> dueSummary() async {
+    final now = DateTime.now();
+    final endOfToday = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    // Never-reviewed cards are due immediately, which is why a null due date
+    // counts toward "due now" rather than being skipped.
+    final dueQuery = _db.select(_db.flashcards)
+      ..where(
+        (t) =>
+            t.suspended.equals(false) &
+            (t.dueAt.isNull() | t.dueAt.isSmallerOrEqualValue(endOfToday)),
+      );
+    final dueNow = (await dueQuery.get()).length;
+
+    final nextQuery = _db.select(_db.flashcards)
+      ..where(
+        (t) =>
+            t.suspended.equals(false) & t.dueAt.isBiggerThanValue(endOfToday),
+      )
+      ..orderBy([(t) => OrderingTerm.asc(t.dueAt)])
+      ..limit(1);
+    final next = await nextQuery.getSingleOrNull();
+
+    return (dueNow: dueNow, nextDue: next?.dueAt);
+  }
+
+  @override
   Future<void> setSuspended(String cardId, {required bool suspended}) async {
     await (_db.update(_db.flashcards)..where((t) => t.id.equals(cardId)))
         .write(

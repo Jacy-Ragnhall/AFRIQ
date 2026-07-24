@@ -10,6 +10,8 @@ import '../data/repositories/drift_notebook_repository.dart';
 import '../data/repositories/admin_paper_repository.dart';
 import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
+import '../data/repositories/parent_link_repository.dart';
+import '../data/repositories/profile_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/supabase_past_paper_repository.dart';
 import '../data/services/audio_generation_service.dart';
@@ -20,6 +22,7 @@ import '../data/services/gemini_ai_service.dart';
 import '../data/services/paper_pdf_service.dart';
 import '../data/services/progress_sync_service.dart';
 import '../data/services/quiz_generation_service.dart';
+import '../data/services/reminder_service.dart';
 import '../data/services/source_ingestion_service.dart';
 import '../data/services/text_extraction_service.dart';
 import '../data/services/tts_service.dart';
@@ -27,6 +30,7 @@ import '../domain/models/audio_overview.dart';
 import '../domain/models/deck.dart';
 import '../domain/models/flashcard.dart';
 import '../domain/models/notebook.dart';
+import '../domain/models/parent_link.dart';
 import '../domain/models/past_paper.dart';
 import '../domain/models/quiz.dart';
 import '../domain/models/source.dart';
@@ -285,6 +289,76 @@ final currentProfileProvider = FutureProvider<UserProfile?>((ref) async {
     // Offline with a cached session: we know who they are, not their live
     // role. Assume the least privilege rather than failing the whole app.
     return UserProfile(id: user.id, role: UserRole.student, email: user.email);
+  }
+});
+
+// --- Study reminders -------------------------------------------------------
+
+final reminderServiceProvider = Provider<ReminderService>((ref) {
+  return ReminderService();
+});
+
+/// Recomputes and re-schedules the reminder from the current deck state.
+///
+/// Called after anything that changes when cards are next due — a study
+/// session, a new deck, or the app opening.
+final rescheduleRemindersProvider = Provider<Future<void> Function()>((ref) {
+  return () async {
+    final decks = ref.read(deckRepositoryProvider);
+    final reminders = ref.read(reminderServiceProvider);
+    final summary = await decks.dueSummary();
+    await reminders.reschedule(
+      dueNow: summary.dueNow,
+      nextDueDate: summary.nextDue,
+    );
+  };
+});
+
+// --- Parent links ----------------------------------------------------------
+
+final parentLinkRepositoryProvider = Provider<ParentLinkRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return ParentLinkRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Children this account follows (approved or still pending).
+final myChildrenProvider = FutureProvider<List<ParentLink>>((ref) async {
+  ref.watch(authStateProvider);
+  final repo = ref.watch(parentLinkRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.myChildren();
+});
+
+/// Link requests waiting on this student's answer.
+final parentRequestsProvider = FutureProvider<List<ParentLink>>((ref) async {
+  ref.watch(authStateProvider);
+  final repo = ref.watch(parentLinkRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.requestsForMe();
+});
+
+/// One child's study summary.
+final childProgressProvider =
+    FutureProvider.family<ChildProgress?, String>((ref, studentId) async {
+  final repo = ref.watch(parentLinkRepositoryProvider);
+  if (repo == null) return null;
+  final children = await ref.watch(myChildrenProvider.future);
+  final link = children.where((c) => c.studentId == studentId).firstOrNull;
+  if (link == null) return null;
+  return repo.progressFor(link);
+});
+
+/// Writes to the signed-in user's own profile.
+final profileRepositoryProvider = Provider<ProfileRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return ProfileRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
   }
 });
 

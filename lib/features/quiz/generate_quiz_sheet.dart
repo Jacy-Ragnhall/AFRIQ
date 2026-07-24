@@ -237,15 +237,15 @@ class _DifficultyOption extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
-                        color: selected ? AfriqColors.purple : AfriqColors.ink,
+                        color: selected ? AfriqColors.purple : context.inkColor,
                       ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       level.blurb,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
-                        color: AfriqColors.inkMuted,
+                        color: context.inkMutedColor,
                       ),
                     ),
                   ],
