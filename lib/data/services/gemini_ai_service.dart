@@ -101,8 +101,16 @@ class GeminiAiService implements AiService {
     return _parseSegments(body);
   }
 
+  /// How many times a transient failure is retried before giving up.
+  static const int _maxAttempts = 4;
+
   /// Performs the call and returns the raw response body, mapping transport
   /// and HTTP failures onto student-readable exceptions.
+  ///
+  /// Retries transient failures — an overloaded model (500/503) or a rate
+  /// limit (429) — with exponential backoff. These are common and temporary:
+  /// the live API returns 500 "experiencing high demand" under load, and
+  /// failing a student's generation on the first blip would be needless.
   Future<String> _request({
     required String prompt,
     required Map<String, Object?> schema,
@@ -125,49 +133,82 @@ class GeminiAiService implements AiService {
       'stream': false,
     });
 
-    final http.Response response;
-    try {
-      response = await _client
-          .post(
-            _endpoint,
-            headers: {
-              'x-goog-api-key': _apiKey,
-              'Content-Type': 'application/json',
-            },
-            body: body,
-          )
-          .timeout(const Duration(seconds: 90));
-    } on SocketException {
-      throw const AiException(
-        'Could not reach the AI service. Check your internet connection.',
+    AiException? lastError;
+    for (var attempt = 1; attempt <= _maxAttempts; attempt++) {
+      final http.Response response;
+      try {
+        response = await _client
+            .post(
+              _endpoint,
+              headers: {
+                'x-goog-api-key': _apiKey,
+                'Content-Type': 'application/json',
+              },
+              body: body,
+            )
+            .timeout(const Duration(seconds: 90));
+      } on SocketException {
+        throw const AiException(
+          'Could not reach the AI service. Check your internet connection.',
+        );
+      } catch (e) {
+        throw AiException(
+          'The AI service took too long to respond.',
+          detail: '$e',
+        );
+      }
+
+      final status = response.statusCode;
+      if (status == 200) return response.body;
+
+      // A rejected key or a genuinely bad request will not fix itself, so
+      // these fail immediately rather than burning retries.
+      if (status == 401 || status == 403) {
+        throw AiException(
+          'The AI key was rejected.',
+          isConfigError: true,
+          detail: 'HTTP $status: ${response.body}',
+        );
+      }
+      if (status == 400) {
+        throw AiException(
+          'The AI service could not process this request.',
+          detail: 'HTTP 400: ${_truncate(response.body)}',
+        );
+      }
+
+      // 429 splits two ways. A per-minute rate limit clears in seconds, but a
+      // daily free-tier quota does not — retrying that only makes the student
+      // wait before the same failure. Tell them which it is and stop.
+      if (status == 429) {
+        final body = response.body.toLowerCase();
+        final isDailyQuota = body.contains('quota') || body.contains('daily');
+        throw AiException(
+          isDailyQuota
+              ? "You've reached today's free AI limit. It resets tomorrow — or "
+                  'the app owner can raise it in the Google AI console.'
+              : 'The AI service is busy. Wait a moment and try again.',
+          detail: 'HTTP 429: ${_truncate(response.body)}',
+        );
+      }
+
+      // 5xx is a transient overload — the live API returns 500 "experiencing
+      // high demand" under load. Worth riding out with a short backoff.
+      lastError = AiException(
+        'The AI service is temporarily overloaded.',
+        detail: 'HTTP $status: ${_truncate(response.body)}',
       );
-    } catch (e) {
-      throw AiException(
-        'The AI service took too long to respond.',
-        detail: '$e',
-      );
+
+      if (attempt < _maxAttempts) {
+        // 0.8s, 1.6s, 3.2s. Enough to ride out a demand spike without making
+        // the student wait too long before we surface a failure.
+        final backoff = Duration(milliseconds: 800 * (1 << (attempt - 1)));
+        await Future<void>.delayed(backoff);
+      }
     }
 
-    if (response.statusCode == 401 || response.statusCode == 403) {
-      throw AiException(
-        'The AI key was rejected.',
-        isConfigError: true,
-        detail: 'HTTP ${response.statusCode}: ${response.body}',
-      );
-    }
-    if (response.statusCode == 429) {
-      throw const AiException(
-        'The AI service is rate limited right now. Try again in a minute.',
-      );
-    }
-    if (response.statusCode != 200) {
-      throw AiException(
-        'The AI service returned an error.',
-        detail: 'HTTP ${response.statusCode}: ${_truncate(response.body)}',
-      );
-    }
-
-    return response.body;
+    throw lastError ??
+        const AiException('The AI service is unavailable right now.');
   }
 
   /// Pulls the model's JSON payload out of the envelope and returns the list
@@ -285,6 +326,30 @@ class GeminiAiService implements AiService {
   /// still handled so an account pinned to the previous API keeps working.
   String? _extractOutputText(Object? decoded) {
     if (decoded is! Map<Object?, Object?>) return null;
+
+    // The current Interactions API shape (verified live against the API):
+    //   { steps: [ { type: "thought", ... },
+    //              { type: "model_output",
+    //                content: [ { type: "text", text: "..." } ] } ] }
+    // The model's answer is in the model_output step; a preceding thought step
+    // carries only an encrypted signature and no usable text.
+    final steps = decoded['steps'];
+    if (steps is List) {
+      final buffer = StringBuffer();
+      for (final step in steps) {
+        if (step is! Map<Object?, Object?>) continue;
+        if (step['type'] != 'model_output') continue;
+        final content = step['content'];
+        if (content is! List) continue;
+        for (final item in content) {
+          if (item is Map<Object?, Object?> && item['text'] is String) {
+            buffer.write(item['text'] as String);
+          }
+        }
+      }
+      final text = buffer.toString();
+      if (text.trim().isNotEmpty) return text;
+    }
 
     final direct = decoded['output_text'];
     if (direct is String && direct.trim().isNotEmpty) return direct;

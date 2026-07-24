@@ -33,12 +33,12 @@ abstract final class AfriqConfig {
 
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://fdneekkfkqzevrpvtqag.supabase.co',
+    defaultValue: 'https://nntrmpsnvkqhhijacuzq.supabase.co',
   );
 
   static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: 'sb_publishable_8Rae6C5QNVpEjfbIWQu9PA_Xm2hwoF9',
+    defaultValue: 'sb_publishable_JYULMAi7bpl7-2H5sPJIEA_tvgmHTJ4',
   );
 
   static bool get hasSupabase =>
