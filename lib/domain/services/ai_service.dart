@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../models/quiz_difficulty.dart';
+
 /// One card as produced by a generator, before it becomes a [Flashcard] with
 /// scheduling state.
 @immutable
@@ -127,13 +129,15 @@ abstract interface class AiService {
   /// Produces up to [count] multiple-choice questions from [sourceText].
   ///
   /// Multiple choice specifically, because that is the format the concours
-  /// actually use.
+  /// actually use. [difficulty] steers how demanding the questions and their
+  /// distractors are.
   Future<List<GeneratedQuestion>> generateQuiz({
     required String sourceText,
     required int count,
     String? subject,
     String? examLabel,
     String languageCode = 'en',
+    QuizDifficulty difficulty = QuizDifficulty.medium,
   });
 
   /// Produces a spoken-style script explaining [sourceText], split into

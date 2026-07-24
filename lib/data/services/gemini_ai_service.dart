@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../../core/config/afriq_config.dart';
+import '../../domain/models/quiz_difficulty.dart';
 import '../../domain/services/ai_service.dart';
 
 /// Gemini-backed generator.
@@ -66,6 +67,7 @@ class GeminiAiService implements AiService {
     String? subject,
     String? examLabel,
     String languageCode = 'en',
+    QuizDifficulty difficulty = QuizDifficulty.medium,
   }) async {
     final body = await _request(
       prompt: _buildQuizPrompt(
@@ -74,6 +76,7 @@ class GeminiAiService implements AiService {
         subject: subject,
         examLabel: examLabel,
         languageCode: languageCode,
+        difficulty: difficulty,
       ),
       schema: _questionsSchema,
     );
@@ -449,6 +452,7 @@ $sourceText
     String? subject,
     String? examLabel,
     required String languageCode,
+    required QuizDifficulty difficulty,
   }) {
     final language = languageCode.startsWith('fr') ? 'French' : 'English';
     final exam = examLabel == null ? '' : ' preparing for $examLabel';
@@ -459,6 +463,8 @@ You are writing exam practice questions for a Cameroonian student$exam.$subjectL
 
 Write exactly $count multiple-choice questions from the study material below,
 in $language.
+
+Difficulty: ${difficulty.label}. ${difficulty.promptGuidance}
 
 Rules:
 - Test what the material actually says. Never invent facts that are not in it.
@@ -497,11 +503,17 @@ You are helping a Cameroonian student$exam.$subjectLine
 
 Write exactly $count flashcards from the study material below. Write them in $language.
 
+Each card is a KEY QUESTION and its answer — the kind a student must be able to
+answer to know the topic. Never a fill-in-the-blank or "complete this sentence".
+
 Rules:
-- Ask about what the material actually says. Never invent facts that are not in it.
-- One idea per card. If a card needs "and" to state the answer, split it.
-- Questions must be answerable without seeing the material.
-- Prefer questions that an examiner would actually ask over trivia.
+- Every question must be a real question ("What...", "Why...", "How...",
+  "Define...", "State..."). Never blank out a word for the student to guess.
+- Ask about the important ideas — definitions, causes, differences, processes,
+  key facts an examiner tests — not incidental details.
+- Ask about what the material actually says. Never invent facts not in it.
+- One idea per card. If the answer needs "and" to join two ideas, split it.
+- Questions must be answerable without seeing the material in front of you.
 - Keep answers short: a sentence or two, or a worked value.
 - Do not number the cards or refer to "the text" or "the passage".
 - If the material is too thin to make $count good cards, make fewer.

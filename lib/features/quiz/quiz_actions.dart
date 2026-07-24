@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/models/quiz.dart';
+import '../../domain/models/quiz_difficulty.dart';
 
 /// Write-side operations for quizzes.
 class QuizActions {
@@ -12,10 +13,16 @@ class QuizActions {
 
   /// Generates a quiz. Throws [AiException] with a student-readable message
   /// on failure.
-  Future<Quiz> generate(Notebook notebook, {int count = 10}) {
-    return _ref
-        .read(quizGenerationServiceProvider)
-        .generate(notebook: notebook, count: count);
+  Future<Quiz> generate(
+    Notebook notebook, {
+    int count = 10,
+    QuizDifficulty difficulty = QuizDifficulty.medium,
+  }) {
+    return _ref.read(quizGenerationServiceProvider).generate(
+          notebook: notebook,
+          count: count,
+          difficulty: difficulty,
+        );
   }
 
   Future<void> delete(String quizId) =>

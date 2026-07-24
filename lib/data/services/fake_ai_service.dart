@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import '../../domain/models/quiz_difficulty.dart';
 import '../../domain/services/ai_service.dart';
 
 /// Offline generator used when no AI key is configured.
@@ -37,22 +38,16 @@ class FakeAiService implements AiService {
       );
     }
 
-    // Deterministic across runs for the same text, so tests and demos are
-    // reproducible.
-    final random = Random(sourceText.length);
     final cards = <GeneratedCard>[];
 
     for (final sentence in sentences) {
       if (cards.length >= count) break;
 
-      final definition = _asDefinition(sentence);
-      if (definition != null) {
-        cards.add(definition);
-        continue;
-      }
-
-      final cloze = _asCloze(sentence, random);
-      if (cloze != null) cards.add(cloze);
+      // Prefer a definition ("What is X?"). Otherwise ask a recall question
+      // about the sentence's key idea. Never a fill-in-the-blank — those test
+      // sentence memory, not understanding.
+      final card = _asDefinition(sentence) ?? _asRecallQuestion(sentence);
+      if (card != null) cards.add(card);
     }
 
     if (cards.isEmpty) {
@@ -72,7 +67,12 @@ class FakeAiService implements AiService {
     String? subject,
     String? examLabel,
     String languageCode = 'en',
+    QuizDifficulty difficulty = QuizDifficulty.medium,
   }) async {
+    // The offline generator cannot really vary difficulty — it works by
+    // blanking terms, not by reasoning — so it accepts the parameter for
+    // interface parity and ignores it. The UI already labels offline output
+    // as basic, so this does not mislead anyone.
     await Future<void>.delayed(const Duration(milliseconds: 900));
 
     final sentences = _sentences(sourceText);
@@ -268,32 +268,20 @@ class FakeAiService implements AiService {
     );
   }
 
-  /// Blanks out the longest content word and asks for it back.
-  GeneratedCard? _asCloze(String sentence, Random random) {
-    final words = sentence.split(' ');
-    if (words.length < 8) return null;
+  /// Turns a sentence into a recall question about its key idea, rather than a
+  /// fill-in-the-blank. The answer is the fact itself, so the student recalls
+  /// understanding rather than a single missing word.
+  GeneratedCard? _asRecallQuestion(String sentence) {
+    final term = _keyTerm(sentence);
+    if (term == null) return null;
 
-    String? best;
-    var bestIndex = -1;
-    for (var i = 0; i < words.length; i++) {
-      final clean = words[i].replaceAll(RegExp(r'[^A-Za-zÀ-ÿ-]'), '');
-      if (clean.length < 5) continue;
-      if (_stopWords.contains(clean.toLowerCase())) continue;
-      if (best == null || clean.length > best.length) {
-        best = clean;
-        bestIndex = i;
-      }
-    }
-
-    if (best == null || bestIndex < 0) return null;
-
-    final blanked = List<String>.from(words);
-    blanked[bestIndex] = blanked[bestIndex].replaceAll(best, '_____');
+    final answer = sentence.replaceAll(RegExp(r'[.]+$'), '').trim();
+    // Skip if the "answer" is trivially the question (degenerate one-idea line).
+    if (answer.length < 24) return null;
 
     return GeneratedCard(
-      question: 'Fill the blank: ${blanked.join(' ')}',
-      answer: best,
-      hint: '${best.length} letters, starts with "${best[0]}"',
+      question: 'What does the material say about $term?',
+      answer: answer,
     );
   }
 }

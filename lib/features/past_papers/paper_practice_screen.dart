@@ -259,12 +259,11 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                               ),
                             )
                           : FilledButton(
-                              onPressed: _reveal,
-                              child: Text(
-                                _selected == null
-                                    ? 'Show answer'
-                                    : 'Check answer',
-                              ),
+                              // The answer is gated behind actually answering:
+                              // a student must choose an option before it, and
+                              // the explanation, are revealed.
+                              onPressed: _selected == null ? null : _reveal,
+                              child: const Text('Check answer'),
                             ),
                     ),
                   ],

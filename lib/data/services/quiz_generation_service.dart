@@ -2,6 +2,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../domain/models/notebook.dart';
 import '../../domain/models/quiz.dart';
+import '../../domain/models/quiz_difficulty.dart';
 import '../../domain/models/quiz_question.dart';
 import '../../domain/repositories/quiz_repository.dart';
 import '../../domain/repositories/source_repository.dart';
@@ -27,6 +28,7 @@ class QuizGenerationService {
     required Notebook notebook,
     int count = 10,
     String? title,
+    QuizDifficulty difficulty = QuizDifficulty.medium,
   }) async {
     final text = await sources.readNotebookText(notebook.id);
 
@@ -43,6 +45,7 @@ class QuizGenerationService {
       subject: notebook.subject,
       examLabel: notebook.examTrack.label,
       languageCode: notebook.languageCode,
+      difficulty: difficulty,
     );
 
     final usable = generated.where((q) => q.isUsable).toList();
