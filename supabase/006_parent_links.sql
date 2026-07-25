@@ -104,17 +104,33 @@ create policy parent_links_delete on public.parent_links
   using (parent_id = auth.uid() or student_id = auth.uid());
 
 -- A parent sees an approved child's progress; nothing before approval.
-drop policy if exists study_progress_select_as_parent on public.study_progress;
-create policy study_progress_select_as_parent on public.study_progress
-  for select to authenticated
-  using (
-    exists (
-      select 1 from public.parent_links pl
-      where pl.parent_id = auth.uid()
-        and pl.student_id = study_progress.user_id
-        and pl.status = 'approved'
-    )
-  );
+--
+-- Guarded so this file can be run before 002_study_progress.sql without
+-- failing outright. If the table is missing you get a clear notice instead of
+-- "relation does not exist", and re-running this file after 002 adds the
+-- policy.
+do $$
+begin
+  if to_regclass('public.study_progress') is null then
+    raise notice
+      'Skipped the parent progress policy: public.study_progress does not '
+      'exist yet. Run 002_study_progress.sql, then run this file again.';
+  else
+    execute 'drop policy if exists study_progress_select_as_parent on public.study_progress';
+    execute $policy$
+      create policy study_progress_select_as_parent on public.study_progress
+        for select to authenticated
+        using (
+          exists (
+            select 1 from public.parent_links pl
+            where pl.parent_id = auth.uid()
+              and pl.student_id = study_progress.user_id
+              and pl.status = 'approved'
+          )
+        )
+    $policy$;
+  end if;
+end $$;
 
 -- Same rule for the profile row, so a parent can show the child's name.
 drop policy if exists profiles_select_as_parent on public.profiles;

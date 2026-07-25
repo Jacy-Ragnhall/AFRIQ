@@ -14,6 +14,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // Required by flutter_local_notifications, which uses java.time APIs
+        // that do not exist on older Android versions. Desugaring backports
+        // them; without it the build fails at checkDebugAarMetadata.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     defaultConfig {
@@ -44,4 +48,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Supplies the desugaring enabled in compileOptions above. Enabling the
+    // flag without this dependency fails with "coreLibraryDesugaring
+    // configuration contains no dependencies" — the two must be set together.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
