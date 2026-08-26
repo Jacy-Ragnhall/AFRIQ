@@ -3,8 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../domain/models/quiz.dart';
 import '../../domain/models/study_progress.dart';
 import '../common/afriq_surfaces.dart';
+import '../exam/exam_countdown.dart';
+import '../review/weak_review_screen.dart';
+import '../rewards/streak_reward.dart';
 
 /// The student's study progress: streak, totals, and recent activity.
 ///
@@ -31,31 +35,47 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(progressProvider);
+    final quizzes = ref.watch(recentQuizAttemptsProvider).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(title: const Text('Progress')),
       body: AfriqCanvas(
-        child: switch (async) {
-          AsyncData(:final value) => value.hasActivity
-              ? _ProgressBody(progress: value)
-              : const _NoActivityYet(),
-          AsyncError() => const _NoActivityYet(),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        child: Column(
+          children: [
+            // The exam countdown sits above the stats, shown even before any
+            // study activity — setting a date is itself a first step.
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: ExamCountdownCard(),
+            ),
+            const WeakSpotsCard(),
+            const StreakRewardCard(),
+            Expanded(
+              child: switch (async) {
+                AsyncData(:final value) => value.hasActivity
+                    ? _ProgressBody(progress: value, recentQuizzes: quizzes)
+                    : const _NoActivityYet(),
+                AsyncError() => const _NoActivityYet(),
+                _ => const Center(child: CircularProgressIndicator()),
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
 class _ProgressBody extends StatelessWidget {
-  const _ProgressBody({required this.progress});
+  const _ProgressBody({required this.progress, required this.recentQuizzes});
 
   final StudyProgress progress;
+  final List<QuizAttemptSummary> recentQuizzes;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 40),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 40),
       children: [
         _StreakCard(progress: progress),
         const SizedBox(height: 16),
@@ -115,8 +135,113 @@ class _ProgressBody extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         _ActivityChart(progress: progress),
+
+        // Individual quiz results, so progress is not just "how many" but which
+        // quiz and what score — the detail a student (and a parent) wants.
+        if (recentQuizzes.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          Text(
+            'Your quizzes',
+            style: Theme.of(context)
+                .textTheme
+                .titleSmall
+                ?.copyWith(fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 12),
+          for (final attempt in recentQuizzes) ...[
+            _QuizResultRow(attempt: attempt),
+            const SizedBox(height: 8),
+          ],
+        ],
       ],
     );
+  }
+}
+
+/// One past quiz attempt: which quiz, the score, and when.
+class _QuizResultRow extends StatelessWidget {
+  const _QuizResultRow({required this.attempt});
+
+  final QuizAttemptSummary attempt;
+
+  @override
+  Widget build(BuildContext context) {
+    final pass = attempt.isPass;
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: context.surfaceColor,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: AfriqColors.softShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: 44,
+            width: 44,
+            decoration: BoxDecoration(
+              color: pass ? AfriqColors.successSoft : AfriqColors.goldSoft,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '${attempt.scorePercent}%',
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w900,
+                color: pass ? AfriqColors.successInk : AfriqColors.goldInk,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  attempt.quizTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: context.inkColor,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '${attempt.correctCount}/${attempt.totalCount} correct'
+                  '${attempt.subject != null ? ' · ${attempt.subject}' : ''}'
+                  ' · ${_ago(attempt.takenAt)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: context.inkMutedColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// A short "how long ago" label, day-granular.
+  String _ago(DateTime when) {
+    final now = DateTime.now();
+    final days = DateTime(now.year, now.month, now.day)
+        .difference(DateTime(when.year, when.month, when.day))
+        .inDays;
+    return switch (days) {
+      0 => 'today',
+      1 => 'yesterday',
+      < 7 => '$days days ago',
+      < 14 => 'last week',
+      _ => '${(days / 7).floor()} weeks ago',
+    };
   }
 }
 
@@ -348,13 +473,7 @@ class _Bar extends StatelessWidget {
               heightFactor: heightFactor.clamp(0.0, 1.0),
               child: Container(
                 decoration: BoxDecoration(
-                  gradient: isToday
-                      ? AfriqColors.goldSweep
-                      : const LinearGradient(
-                          begin: Alignment.bottomCenter,
-                          end: Alignment.topCenter,
-                          colors: [AfriqColors.purple, AfriqColors.purpleMid],
-                        ),
+                  color: isToday ? AfriqColors.gold : AfriqColors.purple,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),

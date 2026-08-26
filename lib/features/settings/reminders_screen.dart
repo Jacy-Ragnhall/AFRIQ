@@ -3,9 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../data/services/notification_service.dart';
 import '../common/afriq_surfaces.dart';
 
-/// Turn study reminders on, and pick when they arrive.
+/// Turn the app's notifications on and off, and pick when the study reminder
+/// arrives.
 class RemindersScreen extends ConsumerStatefulWidget {
   const RemindersScreen({super.key});
 
@@ -19,6 +21,10 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
   bool _loading = true;
   bool _permissionDenied = false;
 
+  // Event-notification categories, defaulting on.
+  bool _streakOn = true;
+  bool _examOn = true;
+
   @override
   void initState() {
     super.initState();
@@ -27,13 +33,42 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
 
   Future<void> _load() async {
     final service = ref.read(reminderServiceProvider);
+    final notifs = ref.read(notificationServiceProvider);
     final enabled = await service.isEnabled();
     final time = await service.reminderTime();
+    final streakOn = await notifs.isCategoryEnabled(NotifCategory.streak);
+    final examOn = await notifs.isCategoryEnabled(NotifCategory.exam);
     if (!mounted) return;
     setState(() {
       _enabled = enabled;
       _time = time;
+      _streakOn = streakOn;
+      _examOn = examOn;
       _loading = false;
+    });
+  }
+
+  Future<void> _setCategory(NotifCategory category, bool value) async {
+    final notifs = ref.read(notificationServiceProvider);
+    if (value) {
+      // Ask for OS permission the moment a category is switched on, so the
+      // prompt has obvious context.
+      final granted = await notifs.ensurePermission();
+      if (!granted) {
+        if (mounted) setState(() => _permissionDenied = true);
+        return;
+      }
+    }
+    await notifs.setCategoryEnabled(category, value);
+    if (!mounted) return;
+    setState(() {
+      _permissionDenied = false;
+      switch (category) {
+        case NotifCategory.streak:
+          _streakOn = value;
+        case NotifCategory.exam:
+          _examOn = value;
+      }
     });
   }
 
@@ -67,22 +102,75 @@ class _RemindersScreenState extends ConsumerState<RemindersScreen> {
     await ref.read(rescheduleRemindersProvider)();
   }
 
+  Widget _sectionLabel(BuildContext context, String text) => Padding(
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+        child: Text(
+          text.toUpperCase(),
+          style: TextStyle(
+            fontSize: 11.5,
+            fontWeight: FontWeight.w800,
+            letterSpacing: 0.6,
+            color: context.inkMutedColor,
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Study reminders')),
+      appBar: AppBar(title: const Text('Notifications')),
       body: AfriqCanvas(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
                 padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                 children: [
+                  _sectionLabel(context, 'Motivation'),
+                  Card(
+                    child: Column(
+                      children: [
+                        SwitchListTile(
+                          value: _streakOn,
+                          onChanged: (v) =>
+                              _setCategory(NotifCategory.streak, v),
+                          secondary: const Icon(
+                            Icons.local_fire_department_rounded,
+                            color: AfriqColors.purple,
+                          ),
+                          title: const Text('Streak alerts'),
+                          subtitle: const Text(
+                            'Milestones, your reward, and a nudge before a '
+                            'streak slips away',
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        SwitchListTile(
+                          value: _examOn,
+                          onChanged: (v) => _setCategory(NotifCategory.exam, v),
+                          secondary: const Icon(
+                            Icons.event_available_rounded,
+                            color: AfriqColors.purple,
+                          ),
+                          title: const Text('Exam countdown'),
+                          subtitle: const Text(
+                            'Reminders as your exam date approaches',
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  _sectionLabel(context, 'Study reminder'),
                   Card(
                     child: Column(
                       children: [
                         SwitchListTile(
                           value: _enabled,
                           onChanged: _setEnabled,
+                          secondary: const Icon(
+                            Icons.style_rounded,
+                            color: AfriqColors.purple,
+                          ),
                           title: const Text('Remind me when cards are due'),
                           subtitle: const Text(
                             'Only on days you actually have cards waiting',

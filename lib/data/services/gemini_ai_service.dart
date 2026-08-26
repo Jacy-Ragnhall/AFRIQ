@@ -39,6 +39,12 @@ class GeminiAiService implements AiService {
   @override
   String get displayName => 'Gemini';
 
+  // --- Generation API ---
+  //
+  // Each public method builds a prompt and its expected response schema, hands
+  // both to [_request], and parses the result. The prompt builders and parsers
+  // live further down, grouped by section.
+
   @override
   Future<List<GeneratedCard>> generateFlashcards({
     required String sourceText,
@@ -103,6 +109,50 @@ class GeminiAiService implements AiService {
     );
     return _parseSegments(body);
   }
+
+  @override
+  Future<String> answerFromSources({
+    required String sourceText,
+    required String question,
+    List<TutorExchange> history = const [],
+    String? subject,
+    String? examLabel,
+    String languageCode = 'en',
+  }) async {
+    final body = await _request(
+      prompt: _buildTutorPrompt(
+        sourceText: sourceText,
+        question: question,
+        history: history,
+        subject: subject,
+        examLabel: examLabel,
+        languageCode: languageCode,
+      ),
+      schema: _answerSchema,
+    );
+    return _parseAnswer(body);
+  }
+
+  @override
+  Future<String> answerSupport({
+    required String appInfo,
+    required String question,
+    List<TutorExchange> history = const [],
+    String languageCode = 'en',
+  }) async {
+    final body = await _request(
+      prompt: _buildSupportPrompt(
+        appInfo: appInfo,
+        question: question,
+        history: history,
+        languageCode: languageCode,
+      ),
+      schema: _answerSchema,
+    );
+    return _parseAnswer(body);
+  }
+
+  // --- Transport ---
 
   /// How many times a transient failure is retried before giving up.
   static const int _maxAttempts = 4;
@@ -213,6 +263,12 @@ class GeminiAiService implements AiService {
     throw lastError ??
         const AiException('The AI service is unavailable right now.');
   }
+
+  // --- Response parsing ---
+  //
+  // The API nests the model's answer inside a step/envelope structure, and the
+  // model itself can drift from the requested shape. These helpers dig the
+  // JSON out and drop anything unusable rather than surfacing a raw failure.
 
   /// Pulls the model's JSON payload out of the envelope and returns the list
   /// of raw items, whether the model wrapped them under [key] or returned a
@@ -406,6 +462,119 @@ class GeminiAiService implements AiService {
         .toList();
   }
 
+  /// Pulls the single answer string out of the response, tolerating a model
+  /// that returns the answer as plain text instead of the JSON envelope.
+  String _parseAnswer(String responseBody) {
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(responseBody);
+    } on FormatException {
+      throw AiException(
+        'The tutor sent a reply AFRIQ could not read.',
+        detail: 'non-JSON body: ${_truncate(responseBody)}',
+      );
+    }
+    final text = _extractOutputText(decoded);
+    if (text == null) {
+      throw AiException(
+        'The tutor sent a reply AFRIQ could not read.',
+        detail: 'no output text: ${_truncate(responseBody)}',
+      );
+    }
+    try {
+      final payload = jsonDecode(text);
+      if (payload is Map && payload['answer'] is String) {
+        final answer = (payload['answer'] as String).trim();
+        if (answer.isNotEmpty) return answer;
+      }
+    } on FormatException {
+      // The model answered in plain text rather than JSON — use it as-is.
+    }
+    final trimmed = text.trim();
+    if (trimmed.isNotEmpty) return trimmed;
+    throw const AiException('The tutor could not answer that. Try rephrasing.');
+  }
+
+  // --- Prompt building ---
+  //
+  // Each builder produces the plain-text instruction sent as the request
+  // `input`; the matching schema (below) constrains the reply. The prompts do
+  // the real teaching work — grounding answers in the student's own material,
+  // pinning the output language, and forbidding invented facts.
+
+  /// Builds the tutor prompt for [answerFromSources].
+  String _buildTutorPrompt({
+    required String sourceText,
+    required String question,
+    required List<TutorExchange> history,
+    String? subject,
+    String? examLabel,
+    required String languageCode,
+  }) {
+    final language = languageCode.startsWith('fr') ? 'French' : 'English';
+    final exam = examLabel == null ? '' : ' preparing for $examLabel';
+    final subjectLine = subject == null ? '' : ' The subject is $subject.';
+    final conversation = history.isEmpty
+        ? ''
+        : 'Conversation so far:\n${history.map((h) => 'Student: ${h.question}\nTutor: ${h.answer}').join('\n\n')}\n\n';
+
+    return '''
+You are a patient study tutor for a Cameroonian student$exam.$subjectLine Answer in $language.
+
+Answer using ONLY the student's study material below. If the answer is not in the
+material, say so plainly and suggest what they could add — never invent facts or
+pull in outside knowledge, even if you know it.
+
+Teach, don't just state: explain the idea in plain language, add a short example
+when it helps, and note why it matters for the exam. Keep it concise. Use plain
+prose — no markdown symbols, no bullet characters.
+
+$conversation''' '''Student's question: $question
+
+Study material:
+"""
+$sourceText
+"""
+''';
+  }
+
+  /// Builds the in-app support prompt for [answerSupport].
+  String _buildSupportPrompt({
+    required String appInfo,
+    required String question,
+    required List<TutorExchange> history,
+    required String languageCode,
+  }) {
+    final language = languageCode.startsWith('fr') ? 'French' : 'English';
+    final conversation = history.isEmpty
+        ? ''
+        : 'Conversation so far:\n${history.map((h) => 'Student: ${h.question}\nSupport: ${h.answer}').join('\n\n')}\n\n';
+
+    return '''
+You are AFRIQ's friendly in-app support assistant, helping a Cameroonian
+student use the app. Answer in $language, warmly and briefly, in plain prose.
+
+Answer questions about HOW TO USE THE APP using the app guide below. Do not
+invent features that are not in the guide.
+
+Routing rules:
+- If the guide does not cover it, or the student clearly needs a human, tell
+  them they can tap "Message support" to reach a person on WhatsApp.
+- If the question is really about a SUBJECT topic (biology, maths, a past-paper
+  question) rather than the app, do not try to teach it here — point them to
+  "Ask AFRIQ" inside their notebook, or to "Get a tutor" on this screen to reach
+  a real teacher for that subject.
+
+${conversation}Student's question: $question
+
+App guide:
+"""
+$appInfo
+"""
+''';
+  }
+
+  /// Builds the audio-script prompt for [generateAudioScript].
   String _buildScriptPrompt({
     required String sourceText,
     required int targetMinutes,
@@ -446,6 +615,7 @@ $sourceText
 ''';
   }
 
+  /// Builds the quiz prompt for [generateQuiz].
   String _buildQuizPrompt({
     required String sourceText,
     required int count,
@@ -487,6 +657,7 @@ $sourceText
 ''';
   }
 
+  /// Builds the flashcard prompt for [generateFlashcards].
   String _buildCardPrompt({
     required String sourceText,
     required int count,
@@ -524,6 +695,12 @@ $sourceText
 """
 ''';
   }
+
+  // --- Response schemas ---
+  //
+  // Passed as the request `response_format.schema` so the model returns
+  // structured JSON. `required` lists only the fields a parser cannot cope
+  // without; optional fields (hints, explanations, labels) are omitted freely.
 
   static const Map<String, Object?> _cardsSchema = {
     'type': 'object',
@@ -586,6 +763,17 @@ $sourceText
     'required': ['questions'],
   };
 
+  static const Map<String, Object?> _answerSchema = {
+    'type': 'object',
+    'properties': {
+      'answer': {
+        'type': 'string',
+        'description': 'The tutor answer, grounded in the study material.',
+      },
+    },
+    'required': ['answer'],
+  };
+
   static const Map<String, Object?> _scriptSchema = {
     'type': 'object',
     'properties': {
@@ -610,8 +798,13 @@ $sourceText
     'required': ['segments'],
   };
 
+  // --- Utilities ---
+
+  /// Caps a body at 400 characters, so an exception's `detail` stays a compact
+  /// diagnostic rather than dumping a whole error page.
   static String _truncate(String value) =>
       value.length <= 400 ? value : '${value.substring(0, 400)}…';
 
+  /// Closes the HTTP client. Call once the service is no longer needed.
   void dispose() => _client.close();
 }

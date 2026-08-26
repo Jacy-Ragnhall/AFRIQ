@@ -81,6 +81,16 @@ class GeneratedSegment {
   }
 }
 
+/// One past turn of a tutor conversation, passed back so follow-up questions
+/// keep their thread.
+@immutable
+class TutorExchange {
+  const TutorExchange({required this.question, required this.answer});
+
+  final String question;
+  final String answer;
+}
+
 /// Raised when generation fails. The message is written for a student.
 class AiException implements Exception {
   const AiException(this.message, {this.isConfigError = false, this.detail});
@@ -149,6 +159,30 @@ abstract interface class AiService {
     required int targetMinutes,
     String? subject,
     String? examLabel,
+    String languageCode = 'en',
+  });
+
+  /// Answers a student's [question] using ONLY their [sourceText] — the tutor.
+  ///
+  /// Grounded on the notebook's own material so it stays on-syllabus and does
+  /// not hallucinate; when the material does not cover the question it says so.
+  /// [history] carries earlier turns so follow-ups keep context.
+  Future<String> answerFromSources({
+    required String sourceText,
+    required String question,
+    List<TutorExchange> history = const [],
+    String? subject,
+    String? examLabel,
+    String languageCode = 'en',
+  });
+
+  /// The in-app support bot: answers a [question] about how to use AFRIQ,
+  /// grounded in [appInfo] (a written guide to the app). Redirects study-content
+  /// questions and human requests rather than guessing.
+  Future<String> answerSupport({
+    required String appInfo,
+    required String question,
+    List<TutorExchange> history = const [],
     String languageCode = 'en',
   });
 }

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/parent_link.dart';
+import '../../domain/models/user_role.dart';
 import '../common/afriq_surfaces.dart';
 import 'child_progress_screen.dart';
 
@@ -19,14 +20,20 @@ class FamilyScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final children = ref.watch(myChildrenProvider);
     final requests = ref.watch(parentRequestsProvider);
+    // Only a parent, admin or super admin may follow a child; a student can
+    // only approve requests about themselves. The database enforces this too,
+    // so hiding the button is convenience, not the security boundary.
+    final canFollow = ref.watch(currentRoleProvider) != UserRole.student;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Family')),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _linkChild(context, ref),
-        icon: const Icon(Icons.person_add_alt_rounded),
-        label: const Text('Follow a child'),
-      ),
+      floatingActionButton: canFollow
+          ? FloatingActionButton.extended(
+              onPressed: () => _linkChild(context, ref),
+              icon: const Icon(Icons.person_add_alt_rounded),
+              label: const Text('Follow a child'),
+            )
+          : null,
       body: AfriqCanvas(
         child: RefreshIndicator(
           onRefresh: () async {
@@ -57,39 +64,44 @@ class FamilyScreen extends ConsumerWidget {
                 _ => const <Widget>[],
               },
 
-              const AfriqSectionHeader(title: 'Children you follow'),
-              const SizedBox(height: 12),
-              ...switch (children) {
-                AsyncData(:final value) when value.isEmpty => const [
-                    _NoChildren(),
-                  ],
-                AsyncData(:final value) => [
-                    for (final link in value) ...[
-                      _ChildCard(
-                        link: link,
-                        onTap: link.isApproved
-                            ? () => Navigator.of(context).push(
-                                  MaterialPageRoute<void>(
-                                    builder: (_) =>
-                                        ChildProgressScreen(link: link),
-                                  ),
-                                )
-                            : null,
-                        onRemove: () => _remove(context, ref, link),
-                      ),
-                      const SizedBox(height: 10),
+              // A student does not follow anyone; they only answer requests.
+              if (!canFollow)
+                const _StudentNote()
+              else ...[
+                const AfriqSectionHeader(title: 'Children you follow'),
+                const SizedBox(height: 12),
+                ...switch (children) {
+                  AsyncData(:final value) when value.isEmpty => const [
+                      _NoChildren(),
                     ],
-                  ],
-                AsyncError() => const [
-                    _LoadError(),
-                  ],
-                _ => const [
-                    Padding(
-                      padding: EdgeInsets.all(32),
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ],
-              },
+                  AsyncData(:final value) => [
+                      for (final link in value) ...[
+                        _ChildCard(
+                          link: link,
+                          onTap: link.isApproved
+                              ? () => Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) =>
+                                          ChildProgressScreen(link: link),
+                                    ),
+                                  )
+                              : null,
+                          onRemove: () => _remove(context, ref, link),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                    ],
+                  AsyncError() => const [
+                      _LoadError(),
+                    ],
+                  _ => const [
+                      Padding(
+                        padding: EdgeInsets.all(32),
+                        child: Center(child: CircularProgressIndicator()),
+                      ),
+                    ],
+                },
+              ],
             ],
           ),
         ),
@@ -381,6 +393,52 @@ class _ChildCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Shown to a student, who cannot follow anyone — they only approve requests.
+class _StudentNote extends StatelessWidget {
+  const _StudentNote();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: context.surfaceColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AfriqColors.softShadow,
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.family_restroom_rounded,
+            size: 36,
+            color: AfriqColors.purpleMid,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Parents can follow your progress',
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: context.inkColor,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'If a parent asks to follow you, their request appears here for you '
+            'to approve or decline. Only parents can send these — students '
+            'cannot follow anyone.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 13,
+              height: 1.45,
+              color: context.inkMutedColor,
+            ),
+          ),
+        ],
       ),
     );
   }

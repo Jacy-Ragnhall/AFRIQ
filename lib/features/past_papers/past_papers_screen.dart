@@ -3,8 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/study_pattern_background.dart';
-import '../../domain/models/exam_track.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/past_paper.dart';
 import '../../domain/repositories/past_paper_repository.dart';
 import 'paper_practice_screen.dart';
@@ -20,7 +21,7 @@ class PastPapersScreen extends ConsumerStatefulWidget {
 
 class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
   /// null means "all exams".
-  ExamTrack? _filter;
+  String? _filterWire;
 
   @override
   Widget build(BuildContext context) {
@@ -60,11 +61,11 @@ class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
 
   List<Widget> _buildContent(PaperResult<PastPaper> result) {
     final all = result.items;
-    final papers = _filter == null
+    final papers = _filterWire == null
         ? all
-        : all.where((p) => p.examTrack == _filter).toList();
+        : all.where((p) => p.examType == _filterWire).toList();
     // Only offer filters for exams that actually have papers.
-    final tracks = all.map((p) => p.examTrack).toSet().toList();
+    final wires = all.map((p) => p.examType).toSet().toList();
 
     return [
       if (result.isStale)
@@ -72,9 +73,9 @@ class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
       if (all.isNotEmpty)
         SliverToBoxAdapter(
           child: _FilterBar(
-            tracks: tracks,
-            selected: _filter,
-            onSelect: (t) => setState(() => _filter = t),
+            wires: wires,
+            selected: _filterWire,
+            onSelect: (w) => setState(() => _filterWire = w),
           ),
         ),
       if (papers.isEmpty)
@@ -106,6 +107,7 @@ class _OfflineBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       child: Container(
@@ -125,11 +127,10 @@ class _OfflineBanner extends StatelessWidget {
               color: AfriqColors.goldInk,
             ),
             const SizedBox(width: 10),
-            const Expanded(
+            Expanded(
               child: Text(
-                'Showing saved papers. Pull down to refresh when you are back '
-                'online.',
-                style: TextStyle(
+                l10n.ppOfflineBanner,
+                style: const TextStyle(
                   fontSize: 12.5,
                   height: 1.35,
                   fontWeight: FontWeight.w600,
@@ -151,6 +152,7 @@ class _PastPapersHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SliverAppBar(
       pinned: true,
       expandedHeight: 148,
@@ -158,9 +160,9 @@ class _PastPapersHeader extends StatelessWidget {
       foregroundColor: Colors.white,
       flexibleSpace: FlexibleSpaceBar(
         titlePadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        title: const Text(
-          'Past questions',
-          style: TextStyle(
+        title: Text(
+          l10n.ppTitle,
+          style: const TextStyle(
             fontWeight: FontWeight.w800,
             color: Colors.white,
             fontSize: 19,
@@ -170,31 +172,12 @@ class _PastPapersHeader extends StatelessWidget {
           decoration: const BoxDecoration(gradient: AfriqColors.purpleField),
           child: Stack(
             children: [
-              // Gold arc bleeding off the corner: the brand accent used as
-              // shape rather than another coloured block.
-              Positioned(
-                top: -50,
-                right: -40,
-                child: Container(
-                  height: 170,
-                  width: 170,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AfriqColors.gold.withValues(alpha: 0.42),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                ),
-              ),
               Positioned(
                 left: 20,
                 right: 20,
                 bottom: 46,
                 child: Text(
-                  'Real exam questions with worked answers',
+                  l10n.ppSubtitle,
                   style: TextStyle(
                     fontSize: 13,
                     height: 1.4,
@@ -212,17 +195,18 @@ class _PastPapersHeader extends StatelessWidget {
 
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
-    required this.tracks,
+    required this.wires,
     required this.selected,
     required this.onSelect,
   });
 
-  final List<ExamTrack> tracks;
-  final ExamTrack? selected;
-  final void Function(ExamTrack?) onSelect;
+  final List<String> wires;
+  final String? selected;
+  final void Function(String?) onSelect;
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SizedBox(
       height: 62,
       child: ListView(
@@ -230,16 +214,16 @@ class _FilterBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 10),
         children: [
           _Chip(
-            label: 'All',
+            label: l10n.ppAll,
             selected: selected == null,
             onTap: () => onSelect(null),
           ),
-          for (final track in tracks) ...[
+          for (final wire in wires) ...[
             const SizedBox(width: 8),
             _Chip(
-              label: track.shortLabel,
-              selected: selected == track,
-              onTap: () => onSelect(track),
+              label: ExamTypeRegistry.shortLabelFor(wire),
+              selected: selected == wire,
+              onTap: () => onSelect(wire),
             ),
           ],
         ],
@@ -297,6 +281,7 @@ class _PaperCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final count = paper.questionCount;
 
     return Container(
@@ -309,13 +294,14 @@ class _PaperCard extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          // A PDF-only paper opens straight to the document; a paper with
-          // questions opens practice (which itself offers the PDF if present).
+          // Open to the original paper (the PDF) when there is one; the in-app
+          // questions are reachable from a button in the viewer's top-right.
+          // A questions-only paper opens straight to practice.
           onTap: () => Navigator.of(context).push(
             MaterialPageRoute<void>(
-              builder: (_) => paper.hasQuestions
-                  ? PaperPracticeScreen(paper: paper)
-                  : PdfViewerScreen(paper: paper),
+              builder: (_) => paper.hasPdf
+                  ? PdfViewerScreen(paper: paper)
+                  : PaperPracticeScreen(paper: paper),
             ),
           ),
           child: Padding(
@@ -377,8 +363,8 @@ class _PaperCard extends StatelessWidget {
                         children: [
                           Text(
                             paper.hasQuestions
-                                ? '$count ${count == 1 ? 'question' : 'questions'} · with answers'
-                                : 'Full paper',
+                                ? l10n.ppQuestionsWithAnswers(count)
+                                : l10n.ppFullPaper,
                             style: const TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w600,
@@ -429,6 +415,7 @@ class _NoPapers extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -442,7 +429,7 @@ class _NoPapers extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              offline ? 'No connection' : 'No papers for this exam yet',
+              offline ? l10n.ppNoConnection : l10n.ppNoPapersYet,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -452,9 +439,7 @@ class _NoPapers extends StatelessWidget {
             if (offline) ...[
               const SizedBox(height: 8),
               Text(
-                'Past papers need to be downloaded once. Connect to the '
-                'internet and pull down to try again — after that they work '
-                'offline.',
+                l10n.ppNoConnectionMessage,
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 13,

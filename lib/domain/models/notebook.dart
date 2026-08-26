@@ -1,7 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-import 'exam_track.dart';
-
 /// A study container: the unit a student generates flashcards, a quiz or an
 /// audio overview *from*.
 ///
@@ -17,7 +15,7 @@ class Notebook {
     required this.updatedAt,
     this.description,
     this.subject,
-    this.examTrack = ExamTrack.other,
+    this.examType = 'other',
     this.languageCode = 'en',
     this.archived = false,
     this.sourceCount = 0,
@@ -33,7 +31,10 @@ class Notebook {
   /// their own subject.
   final String? subject;
 
-  final ExamTrack examTrack;
+  /// The examination type this notebook belongs to, stored as the type's wire
+  /// (`gce_o`, `ens`, or a custom one an admin added). Resolve its label via
+  /// [ExamTypeRegistry].
+  final String examType;
 
   /// BCP-47 tag for the notebook's content. v1 ships an English UI but tags
   /// content from day one so francophone concours need no migration.
@@ -59,7 +60,7 @@ class Notebook {
     String? title,
     String? description,
     String? subject,
-    ExamTrack? examTrack,
+    String? examType,
     String? languageCode,
     bool? archived,
     int? sourceCount,
@@ -71,7 +72,7 @@ class Notebook {
       title: title ?? this.title,
       description: description ?? this.description,
       subject: subject ?? this.subject,
-      examTrack: examTrack ?? this.examTrack,
+      examType: examType ?? this.examType,
       languageCode: languageCode ?? this.languageCode,
       archived: archived ?? this.archived,
       sourceCount: sourceCount ?? this.sourceCount,

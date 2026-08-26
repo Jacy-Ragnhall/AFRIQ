@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/notebook.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_logo.dart';
 import '../common/afriq_surfaces.dart';
 import '../common/empty_state.dart';
@@ -26,7 +28,7 @@ class _LibraryGreeting extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Your library',
+            AppLocalizations.of(context).libraryTitle,
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
@@ -36,9 +38,7 @@ class _LibraryGreeting extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            count == 1
-                ? '1 notebook'
-                : '$count notebooks',
+            AppLocalizations.of(context).notebookCount(count),
             style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
@@ -63,7 +63,7 @@ class _ResultCount extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(2, 8, 2, 6),
       child: Text(
-        count == 1 ? '1 match' : '$count matches',
+        AppLocalizations.of(context).matchCount(count),
         style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w700,
@@ -95,7 +95,7 @@ class _NoMatches extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              'No notebooks match',
+              AppLocalizations.of(context).noNotebooksMatch,
               style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
@@ -104,8 +104,7 @@ class _NoMatches extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Nothing found for "${query.trim()}". Try the subject or the '
-              'exam name.',
+              AppLocalizations.of(context).nothingFoundFor(query.trim()),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -130,6 +129,7 @@ class LibraryScreen extends ConsumerStatefulWidget {
 
 class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   final _searchController = TextEditingController();
+  // Whether the app bar shows the search field in place of the logo.
   bool _searching = false;
   String _query = '';
 
@@ -160,14 +160,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return items.where((n) {
       return n.title.toLowerCase().contains(q) ||
           (n.subject?.toLowerCase().contains(q) ?? false) ||
-          n.examTrack.label.toLowerCase().contains(q) ||
-          n.examTrack.shortLabel.toLowerCase().contains(q);
+          ExamTypeRegistry.labelFor(n.examType).toLowerCase().contains(q) ||
+          ExamTypeRegistry.shortLabelFor(n.examType).toLowerCase().contains(q);
     }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
     final notebooks = ref.watch(notebooksProvider);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -176,8 +177,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 controller: _searchController,
                 autofocus: true,
                 textInputAction: TextInputAction.search,
-                decoration: const InputDecoration(
-                  hintText: 'Search notebooks',
+                decoration: InputDecoration(
+                  hintText: l10n.searchNotebooks,
                   border: InputBorder.none,
                   filled: false,
                   contentPadding: EdgeInsets.zero,
@@ -193,7 +194,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         actions: [
           IconButton(
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded),
-            tooltip: _searching ? 'Close search' : 'Search',
+            tooltip: _searching ? l10n.closeSearch : l10n.searchAction,
             onPressed: _searching ? _closeSearch : _openSearch,
           ),
           const SizedBox(width: 4),
@@ -207,7 +208,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           : FloatingActionButton.extended(
               onPressed: () => _createNotebook(context),
               icon: const Icon(Icons.add_rounded),
-              label: const Text('New notebook'),
+              label: Text(l10n.newNotebook),
             ),
       body: AfriqCanvas(
         child: notebooks.when(
@@ -217,12 +218,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             if (items.isEmpty) {
               return EmptyState(
                 icon: Icons.auto_stories_rounded,
-                title: 'Start your first notebook',
-                message:
-                    'A notebook holds your notes, past papers and links for one '
-                    'subject. AFRIQ turns them into flashcards, quizzes and '
-                    'audio.',
-                actionLabel: 'New notebook',
+                title: l10n.startFirstNotebook,
+                message: l10n.firstNotebookMessage,
+                actionLabel: l10n.newNotebook,
                 onAction: () => _createNotebook(context),
               );
             }
@@ -266,6 +264,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 }
 
+/// Shown when the notebook stream itself fails to load, with the raw error
+/// underneath for support to act on.
 class _LoadFailure extends StatelessWidget {
   const _LoadFailure({required this.message});
 
@@ -286,7 +286,7 @@ class _LoadFailure extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Could not open your library',
+              AppLocalizations.of(context).couldNotOpenLibrary,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 6),

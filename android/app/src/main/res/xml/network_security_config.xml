@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  A release APK targeting Android 9+ blocks cleartext (http://) traffic by
+  default. AFRIQ has to allow it: many Cameroonian government, school and news
+  sites a student pastes as a source are http-only or serve https with a broken
+  certificate chain, and the link reader falls back from https:// to http://
+  for exactly those hosts. Without this, every such link fails to load.
+
+  This only permits the app to *read* cleartext pages. Sign-in and all app data
+  still go to Supabase over https.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

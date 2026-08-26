@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/services/ai_service.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/offline_notice.dart';
 import 'deck_actions.dart';
 import 'study_screen.dart';
@@ -38,6 +39,7 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
   String? _error;
 
   Future<void> _generate() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _generating = true;
       _error = null;
@@ -66,7 +68,7 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
       if (!mounted) return;
       setState(() {
         _generating = false;
-        _error = 'Something went wrong generating this deck.';
+        _error = l10n.deckgGenericError;
       });
     }
   }
@@ -75,6 +77,7 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ai = ref.watch(aiServiceProvider);
+    final l10n = AppLocalizations.of(context);
 
     return SafeArea(
       child: Padding(
@@ -83,10 +86,10 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Make flashcards', style: theme.textTheme.headlineSmall),
+            Text(l10n.deckgTitle, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              'Generated from every readable source in this notebook.',
+              l10n.deckgSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -94,16 +97,13 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
 
             if (!ai.isReal) ...[
               const SizedBox(height: 16),
-              const OfflineNotice(
-                message:
-                    'This build has no AI key, so cards are made offline by '
-                    'simple text rules. They work, but they are much weaker '
-                    'than AI-written cards.',
+              OfflineNotice(
+                message: l10n.deckgOfflineNotice,
               ),
             ],
 
             const SizedBox(height: 24),
-            Text('How many cards?', style: theme.textTheme.titleSmall),
+            Text(l10n.deckgHowMany, style: theme.textTheme.titleSmall),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -143,26 +143,26 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
               child: FilledButton(
                 onPressed: _generating ? null : _generate,
                 child: _generating
-                    ? const Row(
+                    ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             height: 18,
                             width: 18,
                             child:
                                 CircularProgressIndicator(strokeWidth: 2),
                           ),
-                          SizedBox(width: 12),
-                          Text('Writing your cards…'),
+                          const SizedBox(width: 12),
+                          Text(l10n.deckgWriting),
                         ],
                       )
-                    : Text('Generate $_count cards'),
+                    : Text(l10n.deckgGenerate(_count)),
               ),
             ),
             if (_generating) ...[
               const SizedBox(height: 10),
               Text(
-                'This can take up to a minute. Keep the app open.',
+                l10n.deckgTakesTime,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

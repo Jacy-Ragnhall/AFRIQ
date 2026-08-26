@@ -1,6 +1,5 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
 
 /// Write access to the past-paper bank, for admins.
@@ -42,9 +41,10 @@ class AdminPaperRepository {
     return 0;
   }
 
-  /// Creates a draft paper and returns its id.
+  /// Creates a draft paper and returns its id. [examTypeWire] is the exam
+  /// type's identifier — a built-in or a custom one an admin added.
   Future<String> createPaper({
-    required ExamTrack examTrack,
+    required String examTypeWire,
     required String subject,
     required int year,
     required int paperNumber,
@@ -52,7 +52,7 @@ class AdminPaperRepository {
     final row = await _client
         .from('past_papers')
         .insert({
-          'exam_track': examTrack.wireName,
+          'exam_track': examTypeWire,
           'subject': subject.trim(),
           'year': year,
           'paper_number': paperNumber,
@@ -61,6 +61,24 @@ class AdminPaperRepository {
         .select('id')
         .single();
     return row['id'] as String;
+  }
+
+  /// Edits a paper's metadata (exam, subject, year, paper number) after it was
+  /// created — for fixing a wrong year or retitling a subject.
+  Future<void> updateDetails({
+    required String paperId,
+    required String examTypeWire,
+    required String subject,
+    required int year,
+    required int paperNumber,
+  }) async {
+    await _client.from('past_papers').update({
+      'exam_track': examTypeWire,
+      'subject': subject.trim(),
+      'year': year,
+      'paper_number': paperNumber,
+      'updated_at': DateTime.now().toUtc().toIso8601String(),
+    }).eq('id', paperId);
   }
 
   /// Publishes or unpublishes a paper, stamping the publish time.
@@ -141,6 +159,26 @@ class AdminPaperRepository {
           ? null
           : explanation!.trim(),
     });
+  }
+
+  /// Edits an existing question in place — to fix a typo, a wrong option, or a
+  /// mis-marked correct answer. Keeps the question's number and position.
+  Future<void> updateQuestion({
+    required String questionId,
+    required String prompt,
+    required List<String> options,
+    required int correctIndex,
+    String? explanation,
+  }) async {
+    await _client.from('past_paper_questions').update({
+      'prompt': prompt.trim(),
+      'question_type': options.length == 2 ? 'true_false' : 'mcq',
+      'options': options.map((o) => o.trim()).toList(),
+      'correct_index': correctIndex,
+      'explanation': explanation?.trim().isEmpty ?? true
+          ? null
+          : explanation!.trim(),
+    }).eq('id', questionId);
   }
 
   Future<void> deleteQuestion(String questionId) async {

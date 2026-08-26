@@ -2,6 +2,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/models/source.dart';
+import '../../l10n/app_localizations.dart';
 import 'source_actions.dart';
 
 /// Shows the text AFRIQ extracted from a source.
@@ -16,6 +17,7 @@ class SourceTextScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(title: Text(source.title)),
@@ -26,9 +28,11 @@ class SourceTextScreen extends ConsumerWidget {
             return const Center(child: CircularProgressIndicator());
           }
 
+          // A failed read (null) and a genuinely empty extraction look the
+          // same to the student, so both land on the one fallback message.
           final text = snapshot.data;
           if (text == null || text.isEmpty) {
-            return const Center(child: Text('No text was extracted.'));
+            return Center(child: Text(l10n.srcNoText));
           }
 
           return ListView(
@@ -44,8 +48,7 @@ class SourceTextScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
-                  'This is what AFRIQ read from your source. Flashcards, '
-                  'quizzes and audio are generated from this text.',
+                  l10n.srcExtractHelp,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

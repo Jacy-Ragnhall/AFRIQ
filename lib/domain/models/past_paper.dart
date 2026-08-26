@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 
-import 'exam_track.dart';
+import 'exam_type.dart';
 
 /// An official past examination paper, curated by an admin.
 ///
@@ -13,7 +13,7 @@ import 'exam_track.dart';
 class PastPaper {
   const PastPaper({
     required this.id,
-    required this.examTrack,
+    required this.examType,
     required this.subject,
     required this.year,
     required this.paperNumber,
@@ -35,7 +35,7 @@ class PastPaper {
 
     return PastPaper(
       id: id,
-      examTrack: ExamTrack.fromWire(row['exam_track']?.toString() ?? 'other'),
+      examType: row['exam_track']?.toString() ?? 'other',
       subject: subject,
       year: year is int ? year : int.tryParse('$year') ?? 0,
       paperNumber: row['paper_number'] is int ? row['paper_number'] as int : 1,
@@ -51,7 +51,11 @@ class PastPaper {
   }
 
   final String id;
-  final ExamTrack examTrack;
+
+  /// The examination type, stored as its wire (`gce_o`, `ens`, or a custom one).
+  /// Resolve its label via [ExamTypeRegistry].
+  final String examType;
+
   final String subject;
   final int year;
 
@@ -81,9 +85,10 @@ class PastPaper {
 
   String get paperLabel => 'Paper $paperNumber';
 
-  /// "GCE O/L · Paper 1 · 2023"
+  /// "GCE O/L · Paper 1 · 2023" — the exam label resolves through the registry
+  /// so custom, admin-added exams show their real name.
   String get subtitle =>
-      '${examTrack.shortLabel} · $paperLabel · $year';
+      '${ExamTypeRegistry.shortLabelFor(examType)} · $paperLabel · $year';
 }
 
 /// A question within a past paper, with its official answer.

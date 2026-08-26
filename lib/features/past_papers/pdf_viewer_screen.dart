@@ -6,7 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../../domain/models/past_paper.dart';
+import 'paper_practice_screen.dart';
+import 'timed_mock_screen.dart';
 
 /// Shows a paper's PDF, downloading and caching it on first open.
 ///
@@ -62,6 +65,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(widget.paper.title),
@@ -69,7 +73,7 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
           if (_pages > 0)
             Center(
               child: Padding(
-                padding: const EdgeInsets.only(right: 16),
+                padding: const EdgeInsets.only(right: 4),
                 child: Text(
                   '${_current + 1} / $_pages',
                   style: TextStyle(
@@ -79,6 +83,31 @@ class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
                   ),
                 ),
               ),
+            ),
+          // The in-app questions for this paper: practise untimed, or sit a
+          // timed mock. Only when the paper actually has questions.
+          if (widget.paper.hasQuestions)
+            PopupMenuButton<String>(
+              icon: const Icon(Icons.quiz_rounded, size: 21),
+              tooltip: l10n.ppqPractiseQuestions,
+              onSelected: (value) {
+                final Widget screen = value == 'mock'
+                    ? TimedMockScreen(paper: widget.paper)
+                    : PaperPracticeScreen(paper: widget.paper);
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => screen),
+                );
+              },
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'practice',
+                  child: Text(l10n.ppqPractiseQuestions),
+                ),
+                PopupMenuItem(
+                  value: 'mock',
+                  child: Text(l10n.ppqTimedMock),
+                ),
+              ],
             ),
         ],
       ),
@@ -102,6 +131,7 @@ class _Loading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -109,7 +139,7 @@ class _Loading extends StatelessWidget {
           CircularProgressIndicator(),
           SizedBox(height: 16),
           Text(
-            'Loading the paper…',
+            l10n.ppqLoadingPaper,
             style: TextStyle(color: context.inkMutedColor),
           ),
         ],
@@ -125,6 +155,7 @@ class _DownloadFailed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -137,12 +168,11 @@ class _DownloadFailed extends StatelessWidget {
               color: context.inkMutedColor,
             ),
             const SizedBox(height: 14),
-            Text('Could not open the paper',
+            Text(l10n.ppqCouldNotOpenPaper,
                 style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'This paper needs to be downloaded once while you are online. '
-              'After that it opens offline.',
+              l10n.ppqPaperNeedsDownload,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
@@ -151,7 +181,7 @@ class _DownloadFailed extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            FilledButton(onPressed: onRetry, child: const Text('Try again')),
+            FilledButton(onPressed: onRetry, child: Text(l10n.ppqTryAgain)),
           ],
         ),
       ),

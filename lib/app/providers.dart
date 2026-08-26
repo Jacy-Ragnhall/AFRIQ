@@ -8,10 +8,13 @@ import '../data/repositories/drift_audio_repository.dart';
 import '../data/repositories/drift_deck_repository.dart';
 import '../data/repositories/drift_notebook_repository.dart';
 import '../data/repositories/admin_paper_repository.dart';
+import '../data/repositories/admin_user_repository.dart';
 import '../data/repositories/drift_quiz_repository.dart';
 import '../data/repositories/drift_source_repository.dart';
+import '../data/repositories/exam_type_repository.dart';
 import '../data/repositories/parent_link_repository.dart';
 import '../data/repositories/profile_repository.dart';
+import '../data/repositories/reward_repository.dart';
 import '../data/repositories/progress_repository.dart';
 import '../data/repositories/supabase_past_paper_repository.dart';
 import '../data/services/audio_generation_service.dart';
@@ -19,6 +22,8 @@ import '../data/services/auth_service.dart';
 import '../data/services/deck_generation_service.dart';
 import '../data/services/fake_ai_service.dart';
 import '../data/services/gemini_ai_service.dart';
+import '../data/services/notification_coordinator.dart';
+import '../data/services/notification_service.dart';
 import '../data/services/paper_pdf_service.dart';
 import '../data/services/progress_sync_service.dart';
 import '../data/services/quiz_generation_service.dart';
@@ -28,11 +33,15 @@ import '../data/services/text_extraction_service.dart';
 import '../data/services/tts_service.dart';
 import '../domain/models/audio_overview.dart';
 import '../domain/models/deck.dart';
+import '../domain/models/exam_type.dart';
 import '../domain/models/flashcard.dart';
+import '../domain/models/managed_user.dart';
 import '../domain/models/notebook.dart';
 import '../domain/models/parent_link.dart';
 import '../domain/models/past_paper.dart';
 import '../domain/models/quiz.dart';
+import '../domain/models/quiz_question.dart';
+import '../domain/models/reward_claim.dart';
 import '../domain/models/source.dart';
 import '../domain/models/study_progress.dart';
 import '../domain/models/user_profile.dart';
@@ -164,6 +173,19 @@ final quizzesProvider =
   return ref.watch(quizRepositoryProvider).watchQuizzes(notebookId);
 });
 
+/// Recent completed quiz attempts across all quizzes, for the progress screen's
+/// per-quiz list. Invalidated when a quiz is finished.
+final recentQuizAttemptsProvider =
+    FutureProvider<List<QuizAttemptSummary>>((ref) async {
+  return ref.watch(quizRepositoryProvider).recentAttempts(limit: 25);
+});
+
+/// Questions the student has missed, weakest first — the "review your mistakes"
+/// set. Invalidated after a review round so mastered questions drop out.
+final weakQuestionsProvider = FutureProvider<List<QuizQuestion>>((ref) async {
+  return ref.watch(quizRepositoryProvider).weakQuestions();
+});
+
 // --- Audio overviews -------------------------------------------------------
 
 final audioRepositoryProvider = Provider<AudioRepository>((ref) {
@@ -292,6 +314,19 @@ final currentProfileProvider = FutureProvider<UserProfile?>((ref) async {
   }
 });
 
+// --- Notifications ---------------------------------------------------------
+
+/// Sends streak and exam-countdown notifications (see [NotificationService]).
+final notificationServiceProvider = Provider<NotificationService>((ref) {
+  return NotificationService();
+});
+
+/// Turns study progress and the target exam into notifications.
+final notificationCoordinatorProvider =
+    Provider<NotificationCoordinator>((ref) {
+  return NotificationCoordinator(ref.watch(notificationServiceProvider));
+});
+
 // --- Study reminders -------------------------------------------------------
 
 final reminderServiceProvider = Provider<ReminderService>((ref) {
@@ -368,12 +403,73 @@ final currentRoleProvider = Provider<UserRole>((ref) {
   return ref.watch(currentProfileProvider).value?.role ?? UserRole.student;
 });
 
+// --- Exam types -------------------------------------------------------------
+
+final examTypeRepositoryProvider = Provider<ExamTypeRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return ExamTypeRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// The examination types for pickers and the admin console. Falls back to the
+/// built-ins when there is no backend or the fetch fails.
+final examTypesProvider = FutureProvider<List<ExamType>>((ref) async {
+  final repo = ref.watch(examTypeRepositoryProvider);
+  if (repo == null) return ExamType.builtIns;
+  return repo.fetch();
+});
+
+// --- Streak rewards ---------------------------------------------------------
+
+final rewardRepositoryProvider = Provider<RewardRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return RewardRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// The signed-in student's most recent reward claim, or null. Re-read after a
+/// claim is filed so the reward card reflects it.
+final myRewardClaimProvider = FutureProvider<RewardClaim?>((ref) async {
+  ref.watch(authStateProvider);
+  final repo = ref.watch(rewardRepositoryProvider);
+  if (repo == null) return null;
+  try {
+    return await repo.myLatestClaim();
+  } catch (_) {
+    return null;
+  }
+});
+
 /// The signed-in user's id, or the local sentinel when signed out. Progress is
 /// keyed on this so two accounts on one device never mix.
 final currentUserIdProvider = Provider<String>((ref) {
   ref.watch(authStateProvider);
   return ref.watch(authServiceProvider)?.currentUser?.id ??
       ProgressRepository.localUser;
+});
+
+// --- Super-admin user management --------------------------------------------
+
+final adminUserRepositoryProvider = Provider<AdminUserRepository?>((ref) {
+  if (!AfriqConfig.hasSupabase) return null;
+  try {
+    return AdminUserRepository(Supabase.instance.client);
+  } catch (_) {
+    return null;
+  }
+});
+
+/// Every account, for the super-admin console.
+final managedUsersProvider = FutureProvider<List<ManagedUser>>((ref) async {
+  final repo = ref.watch(adminUserRepositoryProvider);
+  if (repo == null) return const [];
+  return repo.listUsers();
 });
 
 // --- Admin content management ----------------------------------------------

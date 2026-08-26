@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
+import '../../l10n/app_localizations.dart';
 import 'quiz_session.dart';
 
 /// The score, and — more usefully — every question that was missed.
@@ -17,7 +18,7 @@ class QuizResultView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final mistakes = state.mistakes;
+    final l10n = AppLocalizations.of(context);
     final passed = state.scorePercent >= 50;
 
     return ListView(
@@ -48,15 +49,13 @@ class QuizResultView extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                '${state.correctCount} of ${state.answers.length} correct',
+                l10n.quizScoreSummary(
+                    state.correctCount, state.answers.length),
                 style: theme.textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
               Text(
-                mistakes.isEmpty
-                    ? 'Every question right. Move on to harder material.'
-                    : 'Go through what you missed — that is where the marks '
-                        'are.',
+                l10n.quizResultIntro,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
@@ -67,41 +66,45 @@ class QuizResultView extends StatelessWidget {
         ),
         const SizedBox(height: 28),
 
-        if (mistakes.isNotEmpty) ...[
-          Text(
-            'What you missed',
-            style: theme.textTheme.titleSmall,
-          ),
+        // The whole paper, in order, each question marked and explained. This
+        // is the only place answers are shown — deliberately, so the quiz
+        // itself stays like a real exam.
+        Text(l10n.quizEveryQuestion, style: theme.textTheme.titleSmall),
+        const SizedBox(height: 12),
+        for (var i = 0; i < state.answers.length; i++) ...[
+          _ReviewCard(number: i + 1, answer: state.answers[i]),
           const SizedBox(height: 12),
-          for (final answer in mistakes) ...[
-            _MistakeCard(answer: answer),
-            const SizedBox(height: 12),
-          ],
-          const SizedBox(height: 8),
         ],
+        const SizedBox(height: 8),
 
         FilledButton(
           onPressed: onRetry,
-          child: const Text('Try this quiz again'),
+          child: Text(l10n.quizTryAgain),
         ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Done'),
+          child: Text(l10n.quizDone),
         ),
       ],
     );
   }
 }
 
-class _MistakeCard extends StatelessWidget {
-  const _MistakeCard({required this.answer});
+/// One question on the results screen: the prompt, every option marked, and
+/// the explanation.
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({required this.number, required this.answer});
 
+  final int number;
   final AnsweredQuestion answer;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final q = answer.question;
+    final correct = answer.isCorrect;
 
     return Card(
       child: Padding(
@@ -109,34 +112,70 @@ class _MistakeCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  decoration: BoxDecoration(
+                    color: AfriqColors.purpleSoft,
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text(
+                    l10n.quizQuestionBadge(number),
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w900,
+                      color: AfriqColors.purple,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Icon(
+                  correct ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                  size: 18,
+                  color: correct ? AfriqColors.success : theme.colorScheme.error,
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  correct ? l10n.quizCorrect : l10n.quizWrong,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    color:
+                        correct ? AfriqColors.success : theme.colorScheme.error,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
             Text(
-              answer.question.prompt,
+              q.prompt,
               style: theme.textTheme.bodyLarge?.copyWith(
                 fontWeight: FontWeight.w600,
                 height: 1.35,
               ),
             ),
             const SizedBox(height: 12),
-            _AnswerRow(
-              icon: Icons.close_rounded,
-              color: theme.colorScheme.error,
-              label: 'You said',
-              value: answer.selectedAnswer,
-            ),
-            const SizedBox(height: 6),
-            _AnswerRow(
-              icon: Icons.check_rounded,
-              color: AfriqColors.success,
-              label: 'Correct',
-              value: answer.question.correctAnswer,
-            ),
-            if (answer.question.explanation != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                answer.question.explanation!,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  height: 1.45,
+            for (var i = 0; i < q.options.length; i++)
+              _OptionResult(
+                text: q.options[i],
+                isCorrect: i == q.correctIndex,
+                isChosen: i == answer.selectedIndex,
+              ),
+            if (q.explanation != null) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.surfaceContainerHigh,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  q.explanation!,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    height: 1.45,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ),
             ],
@@ -147,42 +186,63 @@ class _MistakeCard extends StatelessWidget {
   }
 }
 
-class _AnswerRow extends StatelessWidget {
-  const _AnswerRow({
-    required this.icon,
-    required this.color,
-    required this.label,
-    required this.value,
+/// A single option on the results screen, marked as the correct answer, the
+/// student's (wrong) pick, or neither.
+class _OptionResult extends StatelessWidget {
+  const _OptionResult({
+    required this.text,
+    required this.isCorrect,
+    required this.isChosen,
   });
 
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
+  final String text;
+  final bool isCorrect;
+  final bool isChosen;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 16, color: color),
-        const SizedBox(width: 8),
-        Text(
-          '$label: ',
-          style: theme.textTheme.bodySmall?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: theme.colorScheme.onSurfaceVariant,
+    final (IconData icon, Color color, FontWeight weight) = isCorrect
+        ? (Icons.check_circle_rounded, AfriqColors.success, FontWeight.w700)
+        : isChosen
+            ? (Icons.cancel_rounded, theme.colorScheme.error, FontWeight.w600)
+            : (Icons.circle_outlined, theme.colorScheme.onSurfaceVariant,
+                FontWeight.w400);
+
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 5),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 16, color: color),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              text,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                height: 1.3,
+                fontWeight: weight,
+                color: isCorrect
+                    ? AfriqColors.successInk
+                    : isChosen
+                        ? theme.colorScheme.error
+                        : theme.colorScheme.onSurface,
+              ),
+            ),
           ),
-        ),
-        Expanded(
-          child: Text(
-            value,
-            style: theme.textTheme.bodySmall?.copyWith(height: 1.35),
-          ),
-        ),
-      ],
+          if (isChosen && !isCorrect)
+            Text(
+              l10n.quizYourAnswer,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+                fontStyle: FontStyle.italic,
+              ),
+            ),
+        ],
+      ),
     );
   }
 }
+

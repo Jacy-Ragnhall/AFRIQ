@@ -54,7 +54,7 @@ void main() {
 
     expect(restored.id, original.id);
     expect(restored.title, original.title);
-    expect(restored.examTrack, original.examTrack);
+    expect(restored.examType, original.examType);
     expect(restored.languageCode, original.languageCode);
     expect(restored.archived, isFalse);
   });

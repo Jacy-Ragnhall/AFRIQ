@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../data/services/auth_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_widgets.dart';
 
 /// Creates a new student account.
@@ -23,38 +24,49 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _confirm = TextEditingController();
 
   bool _busy = false;
   String? _error;
   String? _notice;
+
+  /// 'student' or 'parent'. Admin roles are never offered here — they are
+  /// granted by a super admin, and the database rejects them at sign-up.
+  String _role = 'student';
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
     _password.dispose();
+    _confirm.dispose();
     super.dispose();
   }
 
   Future<void> _signUp() async {
+    final l10n = AppLocalizations.of(context);
     final auth = ref.read(authServiceProvider);
     if (auth == null) {
-      setState(() => _error = 'The server is unavailable right now.');
+      setState(() => _error = l10n.serverUnavailable);
       return;
     }
 
     final name = _name.text.trim();
     final email = _email.text.trim();
     if (name.isEmpty) {
-      setState(() => _error = 'What should we call you?');
+      setState(() => _error = l10n.askName);
       return;
     }
     if (email.isEmpty || !email.contains('@')) {
-      setState(() => _error = 'Enter a valid email address.');
+      setState(() => _error = l10n.enterValidEmail);
       return;
     }
     if (_password.text.length < 6) {
-      setState(() => _error = 'Use a password of at least 6 characters.');
+      setState(() => _error = l10n.passwordTooShort);
+      return;
+    }
+    if (_confirm.text != _password.text) {
+      setState(() => _error = l10n.passwordsDontMatch);
       return;
     }
 
@@ -69,16 +81,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         email: email,
         password: _password.text,
         displayName: name,
+        role: _role,
       );
       // Depending on the project's email-confirmation setting, sign-up either
       // signs the user straight in (router then redirects) or requires them to
       // confirm by email first. Cover the second case explicitly rather than
       // leaving them on a screen that looks like nothing happened.
       if (mounted && !auth.isSignedIn) {
-        setState(() {
-          _notice = 'Account created. Check your email to confirm it, then '
-              'sign in.';
-        });
+        setState(() => _notice = l10n.accountCreatedNotice);
       }
     } on AuthFailure catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -89,24 +99,31 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return AuthShell(
-      title: 'Create your account',
-      subtitle: 'Everything you study stays on your phone.',
+      title: l10n.signUpTitle,
+      subtitle: l10n.signUpSubtitle,
       children: [
         if (_error != null) AuthError(message: _error!),
         if (_notice != null) _Notice(message: _notice!),
+        _RoleChoice(
+          role: _role,
+          enabled: !_busy,
+          onChanged: (r) => setState(() => _role = r),
+        ),
+        const SizedBox(height: 20),
         AuthField(
           controller: _name,
-          label: 'Your name',
-          hint: 'First name is fine',
+          label: l10n.yourName,
+          hint: l10n.yourNameHint,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.name],
           enabled: !_busy,
         ),
         AuthField(
           controller: _email,
-          label: 'Email',
-          hint: 'you@example.com',
+          label: l10n.emailLabel,
+          hint: l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.email],
@@ -114,11 +131,21 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
         ),
         AuthField(
           controller: _password,
-          label: 'Password',
-          hint: 'At least 6 characters',
+          label: l10n.passwordLabel,
+          hint: l10n.passwordHint6,
+          obscure: true,
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.newPassword],
+          enabled: !_busy,
+        ),
+        AuthField(
+          controller: _confirm,
+          label: l10n.confirmPassword,
+          hint: l10n.confirmPasswordHint,
           obscure: true,
           textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.newPassword],
+          // Deliberately no autofill hint: a password manager offering to fill
+          // "confirm" from a saved login defeats the point of re-typing it.
           enabled: !_busy,
           onSubmitted: (_) => _signUp(),
         ),
@@ -134,23 +161,148 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                     color: Colors.white,
                   ),
                 )
-              : const Text('Create account'),
+              : Text(l10n.createAccount),
         ),
         const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'Already have an account?',
+              l10n.alreadyHaveAccount,
               style: TextStyle(fontSize: 13.5, color: context.inkMutedColor),
             ),
             TextButton(
               onPressed: _busy ? null : () => context.pop(),
-              child: const Text('Sign in'),
+              child: Text(l10n.signIn),
             ),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The student-or-parent choice at sign-up.
+///
+/// A parent account is for following a child's progress; a student account is
+/// for studying. Admin roles are deliberately absent — they are granted, not
+/// chosen.
+class _RoleChoice extends StatelessWidget {
+  const _RoleChoice({
+    required this.role,
+    required this.enabled,
+    required this.onChanged,
+  });
+
+  final String role;
+  final bool enabled;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l10n.iAmA,
+          style: const TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: AfriqColors.ink,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _RoleCard(
+                icon: Icons.school_rounded,
+                label: l10n.roleStudent,
+                subtitle: l10n.roleStudentTagline,
+                selected: role == 'student',
+                onTap: enabled ? () => onChanged('student') : null,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _RoleCard(
+                icon: Icons.family_restroom_rounded,
+                label: l10n.roleParent,
+                subtitle: l10n.roleParentTagline,
+                selected: role == 'parent',
+                onTap: enabled ? () => onChanged('parent') : null,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _RoleCard extends StatelessWidget {
+  const _RoleCard({
+    required this.icon,
+    required this.label,
+    required this.subtitle,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final String subtitle;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? AfriqColors.purpleSoft : Colors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: selected ? AfriqColors.purple : AfriqColors.hairline,
+              width: selected ? 2 : 1,
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                icon,
+                size: 22,
+                color: selected ? AfriqColors.purple : AfriqColors.inkMuted,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w800,
+                  color: selected ? AfriqColors.purple : AfriqColors.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  height: 1.3,
+                  color: AfriqColors.inkMuted,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

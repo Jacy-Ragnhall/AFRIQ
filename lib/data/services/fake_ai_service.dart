@@ -189,6 +189,40 @@ class FakeAiService implements AiService {
     return segments.where((s) => s.isUsable).toList();
   }
 
+  @override
+  Future<String> answerFromSources({
+    required String sourceText,
+    required String question,
+    List<TutorExchange> history = const [],
+    String? subject,
+    String? examLabel,
+    String languageCode = 'en',
+  }) async {
+    // The offline generator cannot reason over a question. The tutor is only
+    // offered when a real model is configured, so this is a guard, not a path
+    // a student normally reaches.
+    throw const AiException(
+      'The tutor needs an AI key, which this build does not have. Ask the app '
+      'owner to add one to unlock it.',
+      isConfigError: true,
+    );
+  }
+
+  @override
+  Future<String> answerSupport({
+    required String appInfo,
+    required String question,
+    List<TutorExchange> history = const [],
+    String languageCode = 'en',
+  }) async {
+    // No model, so the support bot is off; the Help screen falls back to the
+    // FAQ and the "Message support" / "Get a tutor" options instead.
+    throw const AiException(
+      'The support bot needs an AI key, which this build does not have.',
+      isConfigError: true,
+    );
+  }
+
   /// Removes things a text-to-speech voice reads badly.
   ///
   /// Extracted PDF text is full of artefacts — bracketed citations, bullet

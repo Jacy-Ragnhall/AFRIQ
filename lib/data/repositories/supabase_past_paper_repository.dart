@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../domain/models/exam_track.dart';
 import '../../domain/models/past_paper.dart';
 import '../../domain/repositories/past_paper_repository.dart';
 import '../local/database.dart';
@@ -102,7 +101,7 @@ class SupabasePastPaperRepository implements PastPaperRepository {
         papers.map(
           (p) => CachedPastPapersCompanion.insert(
             id: p.id,
-            examTrack: p.examTrack.wireName,
+            examTrack: p.examType,
             subject: p.subject,
             year: p.year,
             paperNumber: p.paperNumber,
@@ -167,7 +166,7 @@ class SupabasePastPaperRepository implements PastPaperRepository {
           .map(
             (r) => PastPaper(
               id: r.id,
-              examTrack: ExamTrack.fromWire(r.examTrack),
+              examType: r.examTrack,
               subject: r.subject,
               year: r.year,
               paperNumber: r.paperNumber,
@@ -197,6 +196,9 @@ class SupabasePastPaperRepository implements PastPaperRepository {
     return PaperResult(
       items: rows.map((r) {
         List<String> options;
+        // Options are cached as a JSON array. A corrupt or truncated value
+        // decodes to no options, and isWellFormed then drops the question
+        // below rather than showing an unanswerable one.
         try {
           final decoded = jsonDecode(r.optionsJson);
           options =

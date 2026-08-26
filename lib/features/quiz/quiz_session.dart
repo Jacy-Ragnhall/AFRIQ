@@ -26,6 +26,11 @@ class AnsweredQuestion {
 }
 
 /// State of one run through a quiz.
+///
+/// Answers are never revealed mid-quiz: the student picks an option and moves
+/// on with no hint of right or wrong, and every question is only marked and
+/// explained on the results screen once the whole quiz is done. That mirrors a
+/// real exam, where you do not learn each answer as you go.
 @immutable
 class QuizSessionState {
   const QuizSessionState({
@@ -33,7 +38,6 @@ class QuizSessionState {
     required this.index,
     required this.answers,
     this.selectedIndex,
-    this.checked = false,
     this.loading = false,
     this.startedAt,
   });
@@ -43,21 +47,18 @@ class QuizSessionState {
         index = 0,
         answers = const [],
         selectedIndex = null,
-        checked = false,
         loading = true,
         startedAt = null;
 
   final List<QuizQuestion> questions;
   final int index;
 
-  /// Answers given so far, in order.
+  /// Answers given so far, in order. Populated as the student advances, but
+  /// not shown until the quiz ends.
   final List<AnsweredQuestion> answers;
 
-  /// The option the student has tapped but not yet submitted.
+  /// The option currently tapped for this question, if any.
   final int? selectedIndex;
-
-  /// Whether the current answer has been submitted and feedback is showing.
-  final bool checked;
 
   final bool loading;
   final DateTime? startedAt;
@@ -76,7 +77,7 @@ class QuizSessionState {
   int get scorePercent =>
       answers.isEmpty ? 0 : ((correctCount / answers.length) * 100).round();
 
-  /// Only the wrong ones, which is what a student should review.
+  /// Only the wrong ones, for a shorter "focus on these" list.
   List<AnsweredQuestion> get mistakes =>
       answers.where((a) => !a.isCorrect).toList();
 
@@ -86,7 +87,6 @@ class QuizSessionState {
     List<AnsweredQuestion>? answers,
     int? selectedIndex,
     bool clearSelection = false,
-    bool? checked,
     bool? loading,
     DateTime? startedAt,
   }) {
@@ -96,7 +96,6 @@ class QuizSessionState {
       answers: answers ?? this.answers,
       selectedIndex:
           clearSelection ? null : (selectedIndex ?? this.selectedIndex),
-      checked: checked ?? this.checked,
       loading: loading ?? this.loading,
       startedAt: startedAt ?? this.startedAt,
     );
@@ -129,46 +128,37 @@ class QuizSessionNotifier extends Notifier<QuizSessionState> {
     );
   }
 
-  /// Taps an option. Ignored once the answer is submitted, so a student
-  /// cannot quietly change their answer after seeing the result.
+  /// Taps an option for the current question. Freely changeable until the
+  /// student advances — there is no reveal to lock it against.
   void select(int optionIndex) {
-    if (state.checked) return;
     state = state.copyWith(selectedIndex: optionIndex);
   }
 
-  /// Submits the selected option and reveals whether it was right.
-  void check() {
+  /// Records the current answer and moves on. Marking and explanations are
+  /// deferred to the results screen, so nothing is revealed here.
+  Future<void> next() async {
     final question = state.current;
     final selected = state.selectedIndex;
-    if (question == null || selected == null || state.checked) return;
+    if (question == null || selected == null) return;
 
-    state = state.copyWith(
-      checked: true,
-      answers: [
-        ...state.answers,
-        AnsweredQuestion(question: question, selectedIndex: selected),
-      ],
-    );
-  }
-
-  /// Moves to the next question, recording the attempt if this was the last.
-  Future<void> next() async {
-    if (!state.checked) return;
-
+    final answers = [
+      ...state.answers,
+      AnsweredQuestion(question: question, selectedIndex: selected),
+    ];
     final nextIndex = state.index + 1;
+
     state = state.copyWith(
       index: nextIndex,
-      checked: false,
+      answers: answers,
       clearSelection: true,
     );
 
     if (nextIndex >= state.questions.length) {
-      await _recordAttempt();
+      await _recordAttempt(answers);
     }
   }
 
-  Future<void> _recordAttempt() async {
-    final answers = state.answers;
+  Future<void> _recordAttempt(List<AnsweredQuestion> answers) async {
     if (answers.isEmpty) return;
 
     final now = DateTime.now();
@@ -194,6 +184,9 @@ class QuizSessionNotifier extends Notifier<QuizSessionState> {
           ref.read(currentUserIdProvider),
           attempt.scorePercent,
         );
+
+    // Refresh the per-quiz list on the progress screen so this attempt shows.
+    if (ref.mounted) ref.invalidate(recentQuizAttemptsProvider);
   }
 
   /// Starts the quiz over from the first question.

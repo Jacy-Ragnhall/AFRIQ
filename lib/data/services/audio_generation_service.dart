@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/audio_overview.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/repositories/audio_repository.dart';
 import '../../domain/repositories/source_repository.dart';
@@ -40,7 +41,7 @@ class AudioGenerationService {
       sourceText: text,
       targetMinutes: targetMinutes,
       subject: notebook.subject,
-      examLabel: notebook.examTrack.label,
+      examLabel: ExamTypeRegistry.labelFor(notebook.examType),
       languageCode: notebook.languageCode,
     );
 

@@ -162,6 +162,46 @@ class AuthError extends StatelessWidget {
   }
 }
 
+/// A success banner, styled to match [AuthError] but in the brand's success
+/// colours. Used to greet a user whose email was just confirmed.
+class AuthNotice extends StatelessWidget {
+  const AuthNotice({super.key, required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AfriqColors.successSoft,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.mark_email_read_outlined,
+            size: 18,
+            color: AfriqColors.successInk,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                fontSize: 13,
+                height: 1.35,
+                color: AfriqColors.successInk,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// The Google and phone options.
 ///
 /// Shown so the sign-in choices are visible, but each is disabled until the

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/source.dart';
+import '../../l10n/app_localizations.dart';
 
 /// One source row inside a notebook.
 class SourceTile extends StatelessWidget {
@@ -21,6 +22,7 @@ class SourceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final failed = source.status == SourceStatus.failed;
 
     return Card(
@@ -74,7 +76,7 @@ class SourceTile extends StatelessWidget {
                         child: TextButton.icon(
                           onPressed: onRetry,
                           icon: const Icon(Icons.refresh_rounded, size: 18),
-                          label: const Text('Try again'),
+                          label: Text(l10n.srcTryAgain),
                           style: TextButton.styleFrom(
                             padding: const EdgeInsets.symmetric(horizontal: 8),
                             visualDensity: VisualDensity.compact,
@@ -87,7 +89,7 @@ class SourceTile extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.more_vert_rounded, size: 20),
-                tooltip: 'Options',
+                tooltip: l10n.srcOptions,
                 onPressed: () => _showOptions(context),
               ),
             ],
@@ -98,6 +100,7 @@ class SourceTile extends StatelessWidget {
   }
 
   void _showOptions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -106,8 +109,8 @@ class SourceTile extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Remove source'),
-              subtitle: const Text('Deletes the copy stored in AFRIQ'),
+              title: Text(l10n.srcRemoveSource),
+              subtitle: Text(l10n.srcRemoveSourceSubtitle),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 onDelete();
@@ -190,21 +193,22 @@ class _Subtitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final style = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
 
     final text = switch (source.status) {
-      SourceStatus.pending => 'Waiting…',
-      SourceStatus.extracting => 'Reading the text…',
-      SourceStatus.failed => 'Could not be read',
-      SourceStatus.ready => _readySubtitle(),
+      SourceStatus.pending => l10n.srcWaiting,
+      SourceStatus.extracting => l10n.srcReadingText,
+      SourceStatus.failed => l10n.srcCouldNotRead,
+      SourceStatus.ready => _readySubtitle(l10n),
     };
 
     return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
   }
 
-  String _readySubtitle() {
+  String _readySubtitle(AppLocalizations l10n) {
     final parts = <String>[];
 
     if (source.kind == SourceKind.link && source.url != null) {
@@ -215,8 +219,9 @@ class _Subtitle extends StatelessWidget {
     // Words read more naturally than a character count for a student
     // judging whether a source is substantial.
     final words = (source.charCount / 5.5).round();
-    parts.add(words > 1200 ? '${(words / 1000).toStringAsFixed(1)}k words'
-        : '$words words');
+    parts.add(words > 1200
+        ? l10n.srcKiloWords((words / 1000).toStringAsFixed(1))
+        : l10n.srcWords(words));
 
     if (source.sizeBytes != null && source.kind == SourceKind.file) {
       parts.add(_formatBytes(source.sizeBytes!));

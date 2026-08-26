@@ -30,6 +30,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Localized Material/Cupertino widgets (date pickers, etc.) and the base for
+  # the app's own English/French strings generated from lib/l10n/*.arb.
+  flutter_localizations:
+    sdk: flutter
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -43,13 +47,21 @@ dependencies:
   syncfusion_flutter_pdf: ^34.1.32
   http: ^1.6.0
   html: ^0.15.6
-  intl: ^0.20.3
+  # Pinned to 0.20.2 by flutter_localizations from the SDK.
+  intl: ^0.20.2
   uuid: ^4.6.0
   shared_preferences: ^2.5.5
   collection: ^1.19.1
   archive: ^4.0.9
   flutter_tts: ^4.2.5
   supabase_flutter: ^2.16.0
+  # Receives the email-verification deep link that reopens the app after a user
+  # confirms their address. Already present transitively via supabase_flutter;
+  # declared here because the app imports it directly.
+  app_links: ^7.2.1
+  # Opens external links: the WhatsApp support chat and the hosted privacy
+  # policy. Uses the platform browser/apps, never an in-app webview.
+  url_launcher: ^6.3.2
   flutter_pdfview: ^1.4.4
   flutter_local_notifications: ^22.1.0
   timezone: ^0.11.1
@@ -113,6 +125,9 @@ flutter_native_splash:
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # Generates AppLocalizations from lib/l10n/*.arb (see l10n.yaml).
+  generate: true
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

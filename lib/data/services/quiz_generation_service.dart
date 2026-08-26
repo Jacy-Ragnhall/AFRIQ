@@ -1,5 +1,6 @@
 import 'package:uuid/uuid.dart';
 
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/models/quiz.dart';
 import '../../domain/models/quiz_difficulty.dart';
@@ -43,7 +44,7 @@ class QuizGenerationService {
       sourceText: text,
       count: count,
       subject: notebook.subject,
-      examLabel: notebook.examTrack.label,
+      examLabel: ExamTypeRegistry.labelFor(notebook.examType),
       languageCode: notebook.languageCode,
       difficulty: difficulty,
     );

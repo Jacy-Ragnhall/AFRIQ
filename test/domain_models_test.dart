@@ -1,4 +1,4 @@
-﻿import 'package:afriq/domain/models/exam_track.dart';
+﻿import 'package:afriq/domain/models/exam_type.dart';
 import 'package:afriq/domain/models/notebook.dart';
 import 'package:afriq/domain/models/source.dart';
 import 'package:afriq/domain/models/user_role.dart';
@@ -28,18 +28,23 @@ void main() {
     });
   });
 
-  group('ExamTrack', () {
-    test('wire names round-trip', () {
-      for (final track in ExamTrack.values) {
-        expect(ExamTrack.fromWire(track.wireName), track);
-      }
+  group('ExamType', () {
+    test('built-ins include the core Cameroon exams', () {
+      final wires = ExamType.builtIns.map((t) => t.wire).toSet();
+      expect(wires, containsAll(['gce_o', 'gce_a', 'ens', 'enam', 'other']));
     });
 
-    test('GCE tracks default to English, concours do not', () {
-      expect(ExamTrack.gceOrdinary.isAnglophoneByDefault, isTrue);
-      expect(ExamTrack.gceAdvanced.isAnglophoneByDefault, isTrue);
-      expect(ExamTrack.enam.isAnglophoneByDefault, isFalse);
-      expect(ExamTrack.polytechnique.isAnglophoneByDefault, isFalse);
+    test('GCE exams default to English, concours do not', () {
+      expect(ExamType.isAnglophone('gce_o'), isTrue);
+      expect(ExamType.isAnglophone('gce_a'), isTrue);
+      expect(ExamType.isAnglophone('enam'), isFalse);
+      expect(ExamType.isAnglophone('ensp'), isFalse);
+    });
+
+    test('registry resolves built-in labels and tidies unknown wires', () {
+      expect(ExamTypeRegistry.shortLabelFor('gce_o'), 'GCE O/L');
+      // A custom wire not yet loaded from the server tidies to a readable form.
+      expect(ExamTypeRegistry.shortLabelFor('new_concours'), 'new concours');
     });
   });
 

@@ -6,6 +6,7 @@ import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/models/quiz_difficulty.dart';
 import '../../domain/services/ai_service.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/offline_notice.dart';
 import 'quiz_actions.dart';
 import 'quiz_screen.dart';
@@ -32,12 +33,23 @@ class _GenerateQuizSheet extends ConsumerStatefulWidget {
 }
 
 class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
+  // How many questions to ask for; one of the fixed chip values.
   int _count = 10;
   QuizDifficulty _difficulty = QuizDifficulty.medium;
+  // Latches the sheet into its busy state: disables the controls and swaps the
+  // button for a spinner while a quiz is being written.
   bool _generating = false;
+  // Last failure message to show inline, or null when there is nothing wrong.
   String? _error;
 
+  /// Generates the quiz, then replaces this sheet with the quiz screen.
+  ///
+  /// An [AiException] carries a message written for the student, so it is shown
+  /// verbatim; anything else falls back to a generic string, since a raw error
+  /// is no help to them. Every early return is guarded by [mounted] because the
+  /// await points can outlive the sheet if it is dismissed mid-generation.
   Future<void> _generate() async {
+    final l10n = AppLocalizations.of(context);
     setState(() {
       _generating = true;
       _error = null;
@@ -65,7 +77,7 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
       if (!mounted) return;
       setState(() {
         _generating = false;
-        _error = 'Something went wrong generating this quiz.';
+        _error = l10n.quizgGenerateError;
       });
     }
   }
@@ -74,6 +86,7 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final ai = ref.watch(aiServiceProvider);
+    final l10n = AppLocalizations.of(context);
 
     return SafeArea(
       child: Padding(
@@ -82,10 +95,10 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Make a quiz', style: theme.textTheme.headlineSmall),
+            Text(l10n.quizgMakeQuiz, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 4),
             Text(
-              'Multiple choice, like the concours papers.',
+              l10n.quizgSubtitle,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -93,16 +106,13 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
 
             if (!ai.isReal) ...[
               const SizedBox(height: 16),
-              const OfflineNotice(
-                message:
-                    'This build has no AI key, so questions are built offline '
-                    'by simple text rules. They are fill-in-the-blank only and '
-                    'much weaker than AI-written questions.',
+              OfflineNotice(
+                message: l10n.quizgOfflineNotice,
               ),
             ],
 
             const SizedBox(height: 24),
-            Text('How many questions?', style: theme.textTheme.titleSmall),
+            Text(l10n.quizgHowMany, style: theme.textTheme.titleSmall),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -121,7 +131,7 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
             // it is only offered when a real model is in use.
             if (ai.isReal) ...[
               const SizedBox(height: 20),
-              Text('How hard?', style: theme.textTheme.titleSmall),
+              Text(l10n.quizgHowHard, style: theme.textTheme.titleSmall),
               const SizedBox(height: 10),
               Column(
                 children: [
@@ -165,25 +175,25 @@ class _GenerateQuizSheetState extends ConsumerState<_GenerateQuizSheet> {
               child: FilledButton(
                 onPressed: _generating ? null : _generate,
                 child: _generating
-                    ? const Row(
+                    ? Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          SizedBox(
+                          const SizedBox(
                             height: 18,
                             width: 18,
                             child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                          SizedBox(width: 12),
-                          Text('Writing your questions…'),
+                          const SizedBox(width: 12),
+                          Text(l10n.quizgWriting),
                         ],
                       )
-                    : Text('Generate $_count questions'),
+                    : Text(l10n.quizgGenerateButton(_count)),
               ),
             ),
             if (_generating) ...[
               const SizedBox(height: 10),
               Text(
-                'This can take up to a minute. Keep the app open.',
+                l10n.quizgTakesTime,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,

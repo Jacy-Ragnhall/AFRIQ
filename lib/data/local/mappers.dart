@@ -4,7 +4,6 @@ import 'package:drift/drift.dart' show Value;
 
 import '../../domain/models/audio_overview.dart';
 import '../../domain/models/deck.dart';
-import '../../domain/models/exam_track.dart';
 import '../../domain/models/flashcard.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/models/quiz.dart';
@@ -24,7 +23,8 @@ extension NotebookRowMapper on NotebookRow {
       title: title,
       description: description,
       subject: subject,
-      examTrack: ExamTrack.fromWire(examTrack),
+      // The Drift `exam_track` column holds the exam type's wire.
+      examType: examTrack,
       languageCode: languageCode,
       archived: archived,
       sourceCount: sourceCount,
@@ -42,7 +42,9 @@ extension NotebookDomainMapper on Notebook {
       title: title,
       description: Value(description),
       subject: Value(subject),
-      examTrack: Value(examTrack.wireName),
+      // Persist the raw wire (a custom type's id, or the enum's wire) so custom
+      // exams are not flattened to the enum on save.
+      examTrack: Value(examType),
       languageCode: Value(languageCode),
       archived: Value(archived),
       createdAt: createdAt,

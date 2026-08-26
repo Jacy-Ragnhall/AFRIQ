@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../domain/models/exam_track.dart';
+import '../../app/providers.dart';
+import '../../domain/models/exam_type.dart';
+import '../../l10n/app_localizations.dart';
 import 'notebook_actions.dart';
 
 /// Shows the new-notebook sheet. Resolves to the new notebook's id, or null
@@ -25,7 +27,7 @@ class _CreateNotebookSheet extends ConsumerStatefulWidget {
 class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
   final _titleController = TextEditingController();
   final _subjectController = TextEditingController();
-  ExamTrack _track = ExamTrack.gceAdvanced;
+  String _examWire = 'gce_a';
   bool _saving = false;
 
   @override
@@ -42,7 +44,7 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
     final notebook = await ref.read(notebookActionsProvider).create(
           title: _titleController.text,
           subject: _subjectController.text,
-          examTrack: _track,
+          examType: _examWire,
         );
 
     if (mounted) Navigator.of(context).pop(notebook.id);
@@ -51,6 +53,10 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final examTypes = (ref.watch(examTypesProvider).value ?? ExamType.builtIns)
+        .where((t) => t.active)
+        .toList();
     // Lift the sheet above the keyboard so the action button stays reachable.
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -63,10 +69,10 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('New notebook', style: theme.textTheme.headlineSmall),
+              Text(l10n.newNotebook, style: theme.textTheme.headlineSmall),
               const SizedBox(height: 4),
               Text(
-                'One notebook per subject works best.',
+                l10n.nbcOneNotebookPerSubject,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
@@ -77,9 +83,9 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
                 autofocus: true,
                 textCapitalization: TextCapitalization.sentences,
                 textInputAction: TextInputAction.next,
-                decoration: const InputDecoration(
-                  labelText: 'Title',
-                  hintText: 'e.g. Pure Maths with Mechanics',
+                decoration: InputDecoration(
+                  labelText: l10n.nbcTitleLabel,
+                  hintText: l10n.nbcTitleHint,
                 ),
                 onChanged: (_) => setState(() {}),
               ),
@@ -88,24 +94,24 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
                 controller: _subjectController,
                 textCapitalization: TextCapitalization.words,
                 textInputAction: TextInputAction.done,
-                decoration: const InputDecoration(
-                  labelText: 'Subject (optional)',
-                  hintText: 'e.g. Mathematics',
+                decoration: InputDecoration(
+                  labelText: l10n.nbcSubjectLabel,
+                  hintText: l10n.nbcSubjectHint,
                 ),
                 onSubmitted: (_) => _submit(),
               ),
               const SizedBox(height: 20),
-              Text('Exam', style: theme.textTheme.titleSmall),
+              Text(l10n.nbcExam, style: theme.textTheme.titleSmall),
               const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final track in ExamTrack.values)
+                  for (final type in examTypes)
                     ChoiceChip(
-                      label: Text(track.shortLabel),
-                      selected: _track == track,
-                      onSelected: (_) => setState(() => _track = track),
+                      label: Text(type.shortLabel),
+                      selected: _examWire == type.wire,
+                      onSelected: (_) => setState(() => _examWire = type.wire),
                     ),
                 ],
               ),
@@ -122,7 +128,7 @@ class _CreateNotebookSheetState extends ConsumerState<_CreateNotebookSheet> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Create notebook'),
+                      : Text(l10n.nbcCreateNotebook),
                 ),
               ),
             ],

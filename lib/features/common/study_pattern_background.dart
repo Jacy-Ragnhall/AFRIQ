@@ -92,8 +92,9 @@ class _StudyPatternPainter extends CustomPainter {
 
         final angle = (((hash >> 9) % 45) - 22) * math.pi / 180.0;
         final iconSize = 22.0 + (hash >> 3) % 9; // 22–30
-        // Slight opacity variance keeps it from looking mechanically uniform.
-        final alpha = 0.045 + ((hash >> 7) % 3) * 0.009; // ~0.045–0.063
+        // Bold, visible doodles (about 30% opacity — 70% transparent) with a
+        // slight variance so the scatter does not look mechanically uniform.
+        final alpha = 0.28 + ((hash >> 7) % 3) * 0.02; // ~0.28–0.32
 
         final painter = TextPainter(
           textDirection: TextDirection.ltr,

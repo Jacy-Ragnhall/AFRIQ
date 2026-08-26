@@ -74,39 +74,31 @@ abstract final class AfriqColors {
   // purple gradient, for instance. Anywhere the surface follows the theme,
   // use the context accessors below instead, or the text turns dark-on-dark.
 
-  // --- Brand gradients -------------------------------------------------
-  // Gradients are how purple and gold meet without fighting: purple carries
-  // the surface, gold enters as a warm edge rather than a competing block.
+  // --- Brand fills -----------------------------------------------------
+  // Deliberately FLAT: the app uses plain, solid colour with no gradients, for
+  // a cleaner, less "designed" look. These are kept typed as LinearGradient —
+  // each a single flat colour — only so the many call sites that pass them to a
+  // BoxDecoration's `gradient` need no change.
 
-  /// Deep purple field for hero headers and the flashcard face.
+  /// Deep purple fill for hero headers and the flashcard face.
   static const LinearGradient purpleField = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFF503087), purple, purpleDark],
-    stops: [0, 0.55, 1],
+    colors: [purple, purple],
   );
 
-  /// Gold used as a highlight sweep, for progress and celebratory moments.
+  /// Solid gold fill, for progress and celebratory moments.
   static const LinearGradient goldSweep = LinearGradient(
-    begin: Alignment.centerLeft,
-    end: Alignment.centerRight,
-    colors: [Color(0xFFDDB964), gold, Color(0xFFA8842F)],
+    colors: [gold, gold],
   );
 
-  /// The answer face of a flashcard: warm, clearly distinct from the
-  /// question face, so a glance tells you which side you are on.
+  /// The answer face of a flashcard: a flat warm cream, clearly distinct from
+  /// the purple question face.
   static const LinearGradient goldField = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [Color(0xFFFFFDF7), goldSoft, Color(0xFFF3E3BE)],
-    stops: [0, 0.5, 1],
+    colors: [goldSoft, goldSoft],
   );
 
-  /// Barely-there purple wash for page backgrounds behind white cards.
+  /// Flat page background behind the white cards.
   static const LinearGradient canvasWash = LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [Color(0xFFF6F3FB), canvas],
+    colors: [canvas, canvas],
   );
 
   // --- Elevation -------------------------------------------------------

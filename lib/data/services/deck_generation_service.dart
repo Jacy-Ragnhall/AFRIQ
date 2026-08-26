@@ -1,6 +1,7 @@
 import 'package:uuid/uuid.dart';
 
 import '../../domain/models/deck.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/flashcard.dart';
 import '../../domain/models/notebook.dart';
 import '../../domain/repositories/deck_repository.dart';
@@ -47,7 +48,7 @@ class DeckGenerationService {
       sourceText: text,
       count: count,
       subject: notebook.subject,
-      examLabel: notebook.examTrack.label,
+      examLabel: ExamTypeRegistry.labelFor(notebook.examType),
       languageCode: notebook.languageCode,
     );
 

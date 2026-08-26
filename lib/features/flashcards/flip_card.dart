@@ -143,32 +143,9 @@ class FlashcardFace extends StatelessWidget {
             ? Border.all(color: AfriqColors.goldLight.withValues(alpha: 0.6))
             : null,
       ),
-      child: Stack(
-        children: [
-          // A soft radial highlight in the top-left corner, which is what
-          // stops a large flat gradient looking like dead plastic.
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(-0.7, -0.9),
-                    radius: 1.2,
-                    colors: [
-                      Colors.white.withValues(alpha: isAnswer ? 0.5 : 0.14),
-                      Colors.transparent,
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(28),
-            child: child,
-          ),
-        ],
+      child: Padding(
+        padding: const EdgeInsets.all(28),
+        child: child,
       ),
     );
   }

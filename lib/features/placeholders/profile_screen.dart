@@ -1,14 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/locale_controller.dart';
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/user_profile.dart';
 import '../../domain/models/user_role.dart';
+import '../../data/services/auth_service.dart';
+import '../../l10n/app_localizations.dart';
+import '../admin/admin_exams_screen.dart';
 import '../admin/admin_papers_screen.dart';
+import '../admin/admin_users_screen.dart';
 import '../common/afriq_surfaces.dart';
+import '../legal/privacy_policy_screen.dart';
 import '../parent/family_screen.dart';
 import '../settings/reminders_screen.dart';
+import '../support/help_support_screen.dart';
 
 /// The signed-in account: who you are, your role, and sign out.
 class ProfileScreen extends ConsumerWidget {
@@ -19,7 +26,7 @@ class ProfileScreen extends ConsumerWidget {
     final profileAsync = ref.watch(currentProfileProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).profileTitle)),
       body: AfriqCanvas(
         child: switch (profileAsync) {
           AsyncData(:final value?) =>
@@ -41,6 +48,8 @@ class _ProfileBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
+    final locale = ref.watch(localeControllerProvider);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
@@ -95,23 +104,61 @@ class _ProfileBody extends ConsumerWidget {
         ),
         const SizedBox(height: 28),
 
-        // Admins get an entry point to the content tools. The screen behind it
-        // is still to build; the door is shown only to those who will use it.
+        // Admins get the content tools; a super admin also gets the user
+        // console. The doors are shown only to those who can use them.
         if (profile.canManageContent) ...[
           Card(
-            child: ListTile(
-              leading: const AfriqIconTile(
-                icon: Icons.admin_panel_settings_rounded,
-                size: 40,
-              ),
-              title: const Text('Manage past papers'),
-              subtitle: const Text('Publish and edit the question bank'),
-              trailing: const Icon(Icons.chevron_right_rounded),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const AdminPapersScreen(),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const AfriqIconTile(
+                    icon: Icons.admin_panel_settings_rounded,
+                    size: 40,
+                  ),
+                  title: Text(l10n.managePastPapers),
+                  subtitle: Text(l10n.managePastPapersSub),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const AdminPapersScreen(),
+                    ),
+                  ),
                 ),
-              ),
+                if (profile.canManageUsers) ...[
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const AfriqIconTile(
+                      icon: Icons.manage_accounts_rounded,
+                      tone: TileTone.gold,
+                      size: 40,
+                    ),
+                    title: Text(l10n.manageUsers),
+                    subtitle: Text(l10n.manageUsersSub),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AdminUsersScreen(),
+                      ),
+                    ),
+                  ),
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const AfriqIconTile(
+                      icon: Icons.school_rounded,
+                      tone: TileTone.gold,
+                      size: 40,
+                    ),
+                    title: Text(l10n.manageExams),
+                    subtitle: Text(l10n.manageExamsSub),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const AdminExamsScreen(),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           const SizedBox(height: 16),
@@ -126,8 +173,8 @@ class _ProfileBody extends ConsumerWidget {
               icon: Icons.family_restroom_rounded,
               size: 40,
             ),
-            title: const Text('Family'),
-            subtitle: const Text('Follow a child, or approve a request'),
+            title: Text(l10n.family),
+            subtitle: Text(l10n.familySub),
             trailing: const Icon(Icons.chevron_right_rounded),
             onTap: () => Navigator.of(context).push(
               MaterialPageRoute<void>(builder: (_) => const FamilyScreen()),
@@ -141,8 +188,8 @@ class _ProfileBody extends ConsumerWidget {
             children: [
               ListTile(
                 leading: const Icon(Icons.notifications_active_outlined),
-                title: const Text('Study reminders'),
-                subtitle: const Text('Get nudged when cards are due'),
+                title: Text(l10n.studyReminders),
+                subtitle: Text(l10n.studyRemindersSub),
                 trailing: const Icon(Icons.chevron_right_rounded),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(
@@ -153,7 +200,7 @@ class _ProfileBody extends ConsumerWidget {
               const Divider(height: 1),
               ListTile(
                 leading: const Icon(Icons.badge_outlined),
-                title: const Text('Account type'),
+                title: Text(l10n.accountType),
                 trailing: Text(
                   profile.role.label,
                   style: theme.textTheme.bodyMedium?.copyWith(
@@ -162,10 +209,49 @@ class _ProfileBody extends ConsumerWidget {
                 ),
               ),
               const Divider(height: 1),
-              const ListTile(
-                leading: Icon(Icons.language_rounded),
-                title: Text('Language'),
-                trailing: Text('English'),
+              ListTile(
+                leading: const Icon(Icons.language_rounded),
+                title: Text(l10n.language),
+                trailing: Text(
+                  locale.languageCode == 'fr'
+                      ? l10n.languageFrench
+                      : l10n.languageEnglish,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                onTap: () => _chooseLanguage(context, ref, l10n),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+
+        // Support and the legal pages Google Play looks for.
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.support_agent_rounded),
+                title: Text(l10n.helpAndSupport),
+                subtitle: Text(l10n.helpAndSupportSub),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const HelpSupportScreen(),
+                  ),
+                ),
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.privacy_tip_outlined),
+                title: Text(l10n.privacyPolicy),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                ),
               ),
             ],
           ),
@@ -175,10 +261,119 @@ class _ProfileBody extends ConsumerWidget {
         OutlinedButton.icon(
           onPressed: () => _confirmSignOut(context, ref),
           icon: const Icon(Icons.logout_rounded, size: 18),
-          label: const Text('Sign out'),
+          label: Text(l10n.signOut),
+        ),
+        const SizedBox(height: 8),
+
+        // Destructive and irreversible, so it is set apart from sign-out and
+        // wears the error colour rather than sitting as an equal option.
+        TextButton.icon(
+          onPressed: () => _confirmDeleteAccount(context, ref),
+          icon: Icon(
+            Icons.delete_forever_rounded,
+            size: 18,
+            color: theme.colorScheme.error,
+          ),
+          label: Text(
+            l10n.deleteAccount,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
         ),
       ],
     );
+  }
+
+  /// Language picker: switches the whole app between English and French and
+  /// remembers the choice.
+  Future<void> _chooseLanguage(
+    BuildContext context,
+    WidgetRef ref,
+    AppLocalizations l10n,
+  ) async {
+    final current = ref.read(localeControllerProvider);
+    final chosen = await showModalBottomSheet<Locale>(
+      context: context,
+      builder: (sheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  l10n.chooseLanguage,
+                  style: Theme.of(sheetContext).textTheme.titleMedium,
+                ),
+              ),
+            ),
+            for (final locale in LocaleController.supported)
+              RadioListTile<Locale>(
+                value: locale,
+                // ignore: deprecated_member_use
+                groupValue: current,
+                // ignore: deprecated_member_use
+                onChanged: (l) => Navigator.of(sheetContext).pop(l),
+                title: Text(
+                  locale.languageCode == 'fr'
+                      ? l10n.languageFrench
+                      : l10n.languageEnglish,
+                ),
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+
+    if (chosen != null) {
+      await ref.read(localeControllerProvider.notifier).setLocale(chosen);
+    }
+  }
+
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.deleteAccountQuestion),
+        content: Text(l10n.deleteAccountBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.deleteAccount),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !context.mounted) return;
+
+    final auth = ref.read(authServiceProvider);
+    if (auth == null) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.deletingAccount)),
+    );
+
+    try {
+      // On success the session clears and the router returns to sign-in; this
+      // screen unmounts, so there is nothing to navigate here.
+      await auth.deleteAccount();
+    } on AuthFailure catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.message)),
+        );
+      }
+    }
   }
 
   Future<void> _editName(
@@ -186,26 +381,27 @@ class _ProfileBody extends ConsumerWidget {
     WidgetRef ref,
     UserProfile profile,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: profile.displayName ?? '');
     final newName = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Your name'),
+        title: Text(l10n.yourName),
         content: TextField(
           controller: controller,
           autofocus: true,
           textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(hintText: 'First name is fine'),
+          decoration: InputDecoration(hintText: l10n.yourNameDialogHint),
           onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('Save'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -230,22 +426,20 @@ class _ProfileBody extends ConsumerWidget {
   }
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Sign out?'),
-        content: const Text(
-          'Your notebooks and study material stay on this device. You can sign '
-          'back in any time.',
-        ),
+        title: Text(l10n.signOutQuestion),
+        content: Text(l10n.signOutBody),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Sign out'),
+            child: Text(l10n.signOut),
           ),
         ],
       ),
@@ -340,7 +534,10 @@ class _SignedOutNote extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 14),
-            Text('Not signed in', style: theme.textTheme.titleMedium),
+            Text(
+              AppLocalizations.of(context).notSignedIn,
+              style: theme.textTheme.titleMedium,
+            ),
           ],
         ),
       ),

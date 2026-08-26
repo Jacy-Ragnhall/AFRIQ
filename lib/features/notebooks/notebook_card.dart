@@ -1,7 +1,9 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../core/theme/afriq_colors.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/notebook.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_surfaces.dart';
 
 /// One notebook in the library list.
@@ -66,7 +68,7 @@ class NotebookCard extends StatelessWidget {
               Row(
                 children: [
                   _Tag(
-                    label: notebook.examTrack.shortLabel,
+                    label: ExamTypeRegistry.shortLabelFor(notebook.examType),
                     background: theme.colorScheme.secondaryContainer,
                     foreground: theme.colorScheme.onSecondaryContainer,
                   ),
@@ -90,12 +92,13 @@ class _SourceSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
 
     if (notebook.isEmpty) {
-      return Text('No sources yet', style: muted, textAlign: TextAlign.end);
+      return Text(l10n.nbcNoSourcesYet, style: muted, textAlign: TextAlign.end);
     }
 
     final total = notebook.sourceCount;
@@ -110,7 +113,7 @@ class _SourceSummary extends StatelessWidget {
           color: theme.colorScheme.onSurfaceVariant,
         ),
         const SizedBox(width: 4),
-        Text('$total ${total == 1 ? 'source' : 'sources'}', style: muted),
+        Text(l10n.nbcSourceCount(total), style: muted),
         if (pending > 0) ...[
           const SizedBox(width: 8),
           Container(
@@ -120,7 +123,7 @@ class _SourceSummary extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
             child: Text(
-              '$pending pending',
+              l10n.nbcPendingCount(pending),
               style: const TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,

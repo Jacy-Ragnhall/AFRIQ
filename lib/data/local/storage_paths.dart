@@ -12,6 +12,10 @@ import 'package:path_provider/path_provider.dart';
 class StoragePaths {
   StoragePaths._(this._root);
 
+  /// Builds an instance rooted at [root], for tests that need real file paths
+  /// without the platform's documents directory. Mirrors [AppDatabase.forTesting].
+  StoragePaths.forTesting(this._root);
+
   final Directory _root;
 
   static StoragePaths? _instance;

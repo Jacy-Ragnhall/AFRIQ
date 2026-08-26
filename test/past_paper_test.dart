@@ -1,4 +1,3 @@
-import 'package:afriq/domain/models/exam_track.dart';
 import 'package:afriq/domain/models/past_paper.dart';
 import 'package:afriq/domain/repositories/past_paper_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +24,7 @@ void main() {
       expect(paper, isNotNull);
       expect(paper!.subject, 'Biology');
       expect(paper.year, 2023);
-      expect(paper.examTrack, ExamTrack.gceOrdinary);
+      expect(paper.examType, 'gce_o');
       expect(paper.questionCount, 5);
     });
 
@@ -41,9 +40,14 @@ void main() {
       expect(paper?.year, 2019);
     });
 
-    test('falls back to "other" for an unknown exam track', () {
-      final paper = PastPaper.fromRow(row(examTrack: 'not_a_real_exam'));
-      expect(paper?.examTrack, ExamTrack.other);
+    test('keeps the stored exam wire, defaulting to "other" when missing', () {
+      // A custom exam type added by an admin is preserved as-is…
+      expect(
+        PastPaper.fromRow(row(examTrack: 'new_concours'))?.examType,
+        'new_concours',
+      );
+      // …and a missing exam type falls back to the default.
+      expect(PastPaper.fromRow(row(examTrack: null))?.examType, 'other');
     });
 
     test('builds a readable subtitle and title', () {

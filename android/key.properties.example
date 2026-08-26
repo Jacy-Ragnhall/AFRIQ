@@ -1,0 +1,17 @@
+# Release signing for Google Play.
+#
+# Copy this file to android/key.properties and fill in your real values.
+# key.properties and *.jks/*.keystore are gitignored — NEVER commit them, and
+# keep a safe backup of the keystore: if you lose it you can't update the app.
+#
+# 1. Generate an upload keystore ONCE (keep the .jks OUTSIDE the repo):
+#      keytool -genkey -v -keystore C:/keys/afriq-upload.jks \
+#        -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#    (On Windows, keytool ships with the JDK / Android Studio's JBR.)
+#
+# 2. Fill these in and save as android/key.properties:
+
+storePassword=YOUR_KEYSTORE_PASSWORD
+keyPassword=YOUR_KEY_PASSWORD
+keyAlias=upload
+storeFile=C:/keys/afriq-upload.jks

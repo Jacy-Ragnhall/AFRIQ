@@ -14,6 +14,10 @@ enum LinkStatus {
   const LinkStatus(this.wireName);
   final String wireName;
 
+  /// Parses a stored/wire status.
+  ///
+  /// Fail-safe by design: an unknown or future value maps to [pending], which
+  /// grants no access, rather than risk defaulting to [approved].
   static LinkStatus fromWire(String value) => LinkStatus.values.firstWhere(
         (s) => s.wireName == value,
         orElse: () => LinkStatus.pending,
@@ -93,7 +97,8 @@ class ChildProgress {
 
   bool get hasActivity => cardsReviewed > 0 || quizzesTaken > 0;
 
-  /// Whether the child has studied recently enough to count as keeping up.
+  /// Whether the child has studied within the last three days — recent enough
+  /// to count as keeping up.
   bool get isActive {
     final last = lastActive;
     if (last == null) return false;

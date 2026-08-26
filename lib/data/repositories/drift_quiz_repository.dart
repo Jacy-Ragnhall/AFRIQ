@@ -191,4 +191,88 @@ class DriftQuizRepository implements QuizRepository {
     final rows = await query.get();
     return rows.map((r) => r.toDomain()).toList();
   }
+
+  @override
+  Future<List<QuizQuestion>> weakQuestions({int limit = 30}) async {
+    // Every answered question; the "missed" filter and the weakest-first sort
+    // are done in Dart because ordering by the accuracy ratio is awkward in the
+    // typed query builder and the set is small.
+    final rows = await (_db.select(_db.quizQuestions)
+          ..where((t) => t.timesAsked.isBiggerThanValue(0)))
+        .get();
+
+    final missed = rows
+        .map((r) => r.toDomain())
+        // Auto-graded only: the review marks itself, so short-answer (which is
+        // self-marked) is out of scope here.
+        .where((q) =>
+            q.isWellFormed &&
+            q.type.isAutoGraded &&
+            q.timesCorrect < q.timesAsked)
+        .toList()
+      ..sort((a, b) {
+        final byAccuracy = (a.timesCorrect / a.timesAsked)
+            .compareTo(b.timesCorrect / b.timesAsked);
+        // Tie-break on the most-attempted, so a persistent miss ranks above a
+        // one-off slip.
+        return byAccuracy != 0
+            ? byAccuracy
+            : b.timesAsked.compareTo(a.timesAsked);
+      });
+
+    return missed.take(limit).toList();
+  }
+
+  @override
+  Future<void> recordReview(Map<String, bool> resultsByQuestionId) async {
+    if (resultsByQuestionId.isEmpty) return;
+    await _db.transaction(() async {
+      for (final entry in resultsByQuestionId.entries) {
+        await _db.customUpdate(
+          'UPDATE quiz_questions SET times_asked = times_asked + 1, '
+          'times_correct = times_correct + ? WHERE id = ?',
+          variables: [
+            Variable<int>(entry.value ? 1 : 0),
+            Variable<String>(entry.key),
+          ],
+          updates: {_db.quizQuestions},
+        );
+      }
+    });
+  }
+
+  @override
+  Future<List<QuizAttemptSummary>> recentAttempts({int limit = 20}) async {
+    // Attempts joined to their quiz (for the title) and the quiz's notebook
+    // (for the subject). A quiz whose notebook was deleted still shows, with a
+    // null subject, rather than vanishing from history.
+    final query = _db.select(_db.quizAttempts).join([
+      innerJoin(
+        _db.quizzes,
+        _db.quizzes.id.equalsExp(_db.quizAttempts.quizId),
+      ),
+      leftOuterJoin(
+        _db.notebooks,
+        _db.notebooks.id.equalsExp(_db.quizzes.notebookId),
+      ),
+    ])
+      ..where(_db.quizAttempts.completedAt.isNotNull())
+      ..orderBy([OrderingTerm.desc(_db.quizAttempts.startedAt)])
+      ..limit(limit);
+
+    final rows = await query.get();
+    return rows.map((row) {
+      final attempt = row.readTable(_db.quizAttempts);
+      final quiz = row.readTable(_db.quizzes);
+      final notebook = row.readTableOrNull(_db.notebooks);
+      return QuizAttemptSummary(
+        quizId: attempt.quizId,
+        quizTitle: quiz.title,
+        subject: notebook?.subject,
+        correctCount: attempt.correctCount,
+        totalCount: attempt.totalCount,
+        takenAt: attempt.completedAt ?? attempt.startedAt,
+      );
+    }).toList();
+  }
 }

@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../data/services/tts_service.dart';
 import '../../domain/models/audio_overview.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_surfaces.dart';
 import 'audio_player_controller.dart';
 
@@ -66,6 +67,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
     final state = ref.watch(audioPlayerProvider(widget.overviewId));
     final controller =
         ref.read(audioPlayerProvider(widget.overviewId).notifier);
+    final l10n = AppLocalizations.of(context);
 
     return Scaffold(
       appBar: AppBar(
@@ -74,7 +76,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
           if (state.voices.length > 1)
             IconButton(
               icon: const Icon(Icons.record_voice_over_rounded, size: 20),
-              tooltip: 'Change voice',
+              tooltip: l10n.audioChangeVoice,
               onPressed: () => _showVoicePicker(context, state, controller),
             ),
         ],
@@ -109,6 +111,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
     AudioPlayerState state,
     AudioPlayerController controller,
   ) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -118,14 +121,14 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
               child: Text(
-                'Narration voice',
+                l10n.audioNarrationVoice,
                 style: Theme.of(sheetContext).textTheme.titleMedium,
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: Text(
-                'All American English. Voices differ by device.',
+                l10n.audioVoicesInfo,
                 style: Theme.of(sheetContext).textTheme.bodySmall?.copyWith(
                       color:
                           Theme.of(sheetContext).colorScheme.onSurfaceVariant,
@@ -264,6 +267,7 @@ class _PlayerControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
     final disabled = state.error != null;
 
     return Container(
@@ -289,7 +293,7 @@ class _PlayerControls extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    '${state.index + 1} of ${state.total}',
+                    l10n.audioSegmentPosition(state.index + 1, state.total),
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.onSurfaceVariant,
                     ),
@@ -307,14 +311,14 @@ class _PlayerControls extends StatelessWidget {
                   IconButton(
                     iconSize: 30,
                     icon: const Icon(Icons.replay_rounded),
-                    tooltip: 'Start over',
+                    tooltip: l10n.audioStartOver,
                     onPressed: disabled ? null : controller.restart,
                   ),
                   const SizedBox(width: 8),
                   IconButton(
                     iconSize: 34,
                     icon: const Icon(Icons.skip_previous_rounded),
-                    tooltip: 'Previous',
+                    tooltip: l10n.audioPrevious,
                     onPressed: disabled || !state.hasPrevious
                         ? null
                         : controller.previous,
@@ -328,7 +332,7 @@ class _PlayerControls extends StatelessWidget {
                   IconButton(
                     iconSize: 34,
                     icon: const Icon(Icons.skip_next_rounded),
-                    tooltip: 'Next',
+                    tooltip: l10n.audioNext,
                     onPressed:
                         disabled || !state.hasNext ? null : controller.next,
                   ),
@@ -391,6 +395,7 @@ class _SpeedButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return TextButton(
       onPressed: onChanged == null
@@ -404,7 +409,9 @@ class _SpeedButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
       ),
       child: Text(
-        '${speed == speed.roundToDouble() ? speed.toInt() : speed}x speed',
+        l10n.audioSpeed(
+          '${speed == speed.roundToDouble() ? speed.toInt() : speed}',
+        ),
         style: theme.textTheme.bodySmall?.copyWith(
           fontWeight: FontWeight.w700,
         ),
@@ -457,6 +464,7 @@ class _EmptyScript extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Center(
       child: Padding(
@@ -470,10 +478,10 @@ class _EmptyScript extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
             const SizedBox(height: 14),
-            Text('This overview is empty', style: theme.textTheme.titleMedium),
+            Text(l10n.audioEmptyTitle, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'Generate it again from the notebook.',
+              l10n.audioEmptyMessage,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,

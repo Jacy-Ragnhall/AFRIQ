@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../domain/models/audio_overview.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_surfaces.dart';
 
 /// One audio overview in a notebook's list.
@@ -19,6 +20,7 @@ class AudioCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -47,7 +49,7 @@ class AudioCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _subtitle(),
+                      _subtitle(l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -57,7 +59,7 @@ class AudioCard extends StatelessWidget {
               ),
               IconButton(
                 icon: const Icon(Icons.more_vert_rounded, size: 20),
-                tooltip: 'Options',
+                tooltip: l10n.audioOptions,
                 onPressed: () => _showOptions(context),
               ),
             ],
@@ -67,17 +69,17 @@ class AudioCard extends StatelessWidget {
     );
   }
 
-  String _subtitle() {
+  String _subtitle(AppLocalizations l10n) {
     final parts = <String>[
       overview.durationLabel,
-      '${overview.segmentCount} '
-          '${overview.segmentCount == 1 ? 'part' : 'parts'}',
+      l10n.audioParts(overview.segmentCount),
     ];
-    if (overview.isOfflineGenerated) parts.add('offline');
+    if (overview.isOfflineGenerated) parts.add(l10n.audioOffline);
     return parts.join(' Â· ');
   }
 
   void _showOptions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -86,7 +88,7 @@ class AudioCard extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete overview'),
+              title: Text(l10n.audioDeleteOverview),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 onDelete();

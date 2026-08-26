@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/study_pattern_background.dart';
 import '../../domain/models/past_paper.dart';
 import 'pdf_viewer_screen.dart';
@@ -79,6 +80,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final async = ref.watch(paperQuestionsProvider(widget.paper.id));
 
     // Adopt the loaded questions once, without clobbering answers in progress
@@ -97,9 +99,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
             _ => Padding(
                 padding: EdgeInsets.all(32),
                 child: Text(
-                  'These questions could not be loaded. Connect to the '
-                  'internet and open this paper once — after that it works '
-                  'offline.',
+                  l10n.ppqQuestionsLoadError,
                   textAlign: TextAlign.center,
                   style: TextStyle(height: 1.45, color: context.inkMutedColor),
                 ),
@@ -141,7 +141,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
           if (widget.paper.hasPdf)
             IconButton(
               icon: const Icon(Icons.picture_as_pdf_rounded, size: 21),
-              tooltip: 'View the original paper',
+              tooltip: l10n.ppqViewOriginalPaper,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (_) => PdfViewerScreen(paper: widget.paper),
@@ -191,7 +191,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
-                          'Q${_question.number}',
+                          l10n.ppqQuestionNumber(_question.number),
                           style: const TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w900,
@@ -201,7 +201,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                       ),
                       const Spacer(),
                       Text(
-                        '${_index + 1} of ${_questions.length}',
+                        l10n.ppqQuestionIndex(_index + 1, _questions.length),
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -255,7 +255,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                           ? FilledButton(
                               onPressed: isLast ? null : _next,
                               child: Text(
-                                isLast ? 'End of paper' : 'Next question',
+                                isLast ? l10n.ppqEndOfPaper : l10n.ppqNextQuestion,
                               ),
                             )
                           : FilledButton(
@@ -263,7 +263,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
                               // a student must choose an option before it, and
                               // the explanation, are revealed.
                               onPressed: _selected == null ? null : _reveal,
-                              child: const Text('Check answer'),
+                              child: Text(l10n.ppqCheckAnswer),
                             ),
                     ),
                   ],
@@ -406,6 +406,7 @@ class _ExaminerNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -427,7 +428,7 @@ class _ExaminerNote extends StatelessWidget {
               ),
               const SizedBox(width: 7),
               Text(
-                'WHY THIS ANSWER',
+                l10n.ppqWhyThisAnswer,
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w900,

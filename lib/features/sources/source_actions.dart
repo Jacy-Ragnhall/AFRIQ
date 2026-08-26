@@ -45,6 +45,9 @@ class SourceActions {
     return _ref.read(sourceIngestionServiceProvider).retry(source);
   }
 
+  // delete and readText skip the ingestion service and go straight to the
+  // repository: there is nothing to parse or extract, only a stored row to
+  // remove or read back.
   Future<void> delete(String sourceId) {
     return _ref.read(sourceRepositoryProvider).delete(sourceId);
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -66,6 +67,12 @@ class TextExtractionService {
   /// photocopied Cameroonian past papers.
   static const int _minUsefulChars = 40;
 
+  /// Reads a picked file and returns its cleaned-up text.
+  ///
+  /// Dispatches on the extension, not the bytes: the picker only offers
+  /// [supportedExtensions], so the extension is trustworthy here and cheaper
+  /// than sniffing. PDF and DOCX go to a background isolate; the lighter text
+  /// and HTML formats are handled inline.
   Future<ExtractionResult> extractFromFile(String absolutePath) async {
     final file = File(absolutePath);
     if (!await file.exists()) {
@@ -118,41 +125,45 @@ class TextExtractionService {
     );
   }
 
+  /// A plain, non-browser User-Agent.
+  ///
+  /// Counter-intuitively this fetches *more* pages than a browser string: many
+  /// sites (Britannica, Investopedia, several Cameroonian news sites) answer a
+  /// simple agent with 200 but greet a browser UA with a 402/403 anti-scraping
+  /// or paywall gate. A study app wants the readable text, so it asks plainly.
+  static const String _userAgent = 'AFRIQ/1.0 (+study app; offline reader)';
+
   /// Fetches a URL and reduces the page to readable article text.
+  ///
+  /// Written for the links a Cameroonian student actually pastes: many local
+  /// resources are http-only or served with a broken TLS chain, so a plain
+  /// https GET is only the first attempt — see [_fetch].
   Future<ExtractionResult> extractFromUrl(String rawUrl) async {
     final uri = _normalizeUrl(rawUrl);
-
-    final http.Response response;
-    try {
-      response = await http
-          .get(uri, headers: {'User-Agent': 'AFRIQ/1.0 (study app)'})
-          .timeout(const Duration(seconds: 25));
-    } on SocketException {
-      throw const ExtractionException(
-        'Could not reach that link. Check your internet connection.',
-      );
-    } catch (_) {
-      throw const ExtractionException('That link took too long to respond.');
-    }
+    final response = await _fetch(uri);
 
     if (response.statusCode != 200) {
-      throw ExtractionException(
-        'That link returned an error (HTTP ${response.statusCode}).',
-      );
+      throw ExtractionException(_httpStatusMessage(response.statusCode));
     }
 
-    final contentType = response.headers['content-type'] ?? '';
-    if (contentType.contains('application/pdf')) {
+    final contentType =
+        (response.headers['content-type'] ?? '').toLowerCase();
+    if (contentType.contains('application/pdf') ||
+        _looksLikePdf(response.bodyBytes)) {
       throw const ExtractionException(
-        'That link points to a PDF. Download it first, then add it as a file.',
+        'That link points to a PDF. Download it, then add it here with '
+        '"Upload files".',
       );
     }
 
-    final parsed = _readableTextFromHtml(response.body);
+    final html = _decodeBody(response.bodyBytes, contentType);
+    final parsed = _readableTextFromHtml(html);
     final cleaned = _normalizeWhitespace(parsed.text);
     if (cleaned.length < _minUsefulChars) {
       throw const ExtractionException(
-        'There was no readable article text on that page.',
+        'This page had almost no text to read. It probably needs a web browser '
+        'to load, or is mostly images or video. Try opening it, copying the '
+        'text, and using "Type or paste text" instead.',
       );
     }
 
@@ -163,19 +174,188 @@ class TextExtractionService {
     );
   }
 
+  /// Performs the GET, transparently retrying over http:// when an https://
+  /// attempt fails to connect.
+  ///
+  /// Broken or self-signed certificates and https-less hosting are common on
+  /// Cameroonian government and school sites; falling back to cleartext (which
+  /// the app's network-security config permits) turns many "could not reach"
+  /// failures into a successful read. The fallback only triggers on a *connect*
+  /// failure, never on a real HTTP error response.
+  Future<http.Response> _fetch(Uri uri) async {
+    try {
+      return await _get(uri);
+    } on TimeoutException {
+      throw const ExtractionException(
+        'That link took too long to respond. Try again on a better connection.',
+      );
+    } on HandshakeException {
+      if (uri.scheme == 'https') {
+        final cleartext = await _tryGet(uri.replace(scheme: 'http'));
+        if (cleartext != null) return cleartext;
+      }
+      throw const ExtractionException(
+        'That site has a security problem and could not be opened safely. '
+        'Open it in your browser, copy the text, and paste it here instead.',
+      );
+    } on SocketException {
+      if (uri.scheme == 'https') {
+        final cleartext = await _tryGet(uri.replace(scheme: 'http'));
+        if (cleartext != null) return cleartext;
+      }
+      throw const ExtractionException(
+        'Could not reach that link. Check your internet connection, or make '
+        'sure the address is right.',
+      );
+    } on http.ClientException {
+      throw const ExtractionException(
+        'Could not read that link. Check the address and try again.',
+      );
+    }
+  }
+
+  Future<http.Response> _get(Uri uri) {
+    return http.get(uri, headers: {
+      'User-Agent': _userAgent,
+      'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,'
+          'text/plain;q=0.8,*/*;q=0.5',
+      'Accept-Language': 'en,fr;q=0.9',
+    }).timeout(const Duration(seconds: 25));
+  }
+
+  /// A best-effort GET that swallows connect-level failures, for the cleartext
+  /// retry. Returns null when the fallback itself could not connect.
+  Future<http.Response?> _tryGet(Uri uri) async {
+    try {
+      return await _get(uri);
+    } on TimeoutException {
+      return null;
+    } on SocketException {
+      return null;
+    } on HandshakeException {
+      return null;
+    } on http.ClientException {
+      return null;
+    }
+  }
+
+  String _httpStatusMessage(int status) {
+    return switch (status) {
+      401 || 402 || 403 =>
+        'That site would not let the app in (HTTP $status). It may require a '
+            'login or block automated reading. Copy the text and use "Type or '
+            'paste text" instead.',
+      404 || 410 =>
+        'That page was not found (HTTP $status). Check that the link is '
+            'complete and correct.',
+      >= 500 =>
+        'That site is having problems right now (HTTP $status). Try again '
+            'later.',
+      _ => 'That link returned an error (HTTP $status).',
+    };
+  }
+
   Uri _normalizeUrl(String rawUrl) {
     var value = rawUrl.trim();
     if (value.isEmpty) {
       throw const ExtractionException('Enter a link first.');
     }
+    // Strip a leading "URL:"/"link:" and any surrounding angle brackets or
+    // quotes that come along when text is pasted from a chat message.
+    value = value
+        .replaceFirst(RegExp(r'^\s*(url|link)\s*:\s*', caseSensitive: false), '')
+        .replaceAll(RegExp(r'''^[<"']+|[>"']+$'''), '')
+        .trim();
     if (!value.startsWith('http://') && !value.startsWith('https://')) {
       value = 'https://$value';
     }
     final uri = Uri.tryParse(value);
     if (uri == null || uri.host.isEmpty || !uri.host.contains('.')) {
-      throw const ExtractionException('That does not look like a valid link.');
+      throw const ExtractionException(
+        'That does not look like a valid link. It should look like '
+        'example.com/page.',
+      );
     }
     return uri;
+  }
+
+  /// True when the bytes begin with the PDF magic number, so a link that
+  /// serves a PDF without the right content-type is still caught.
+  bool _looksLikePdf(List<int> bytes) {
+    return bytes.length >= 4 &&
+        bytes[0] == 0x25 && // %
+        bytes[1] == 0x50 && // P
+        bytes[2] == 0x44 && // D
+        bytes[3] == 0x46; // F
+  }
+
+  /// Decodes a fetched page to a string, honouring its real character set.
+  ///
+  /// [http.Response.body] decodes as latin1 whenever the HTTP header omits a
+  /// charset, which quietly mangles the accented French of much concours
+  /// material. This reads the charset from the header, then from the page's own
+  /// `<meta>` tag, and only then falls back to UTF-8 (then latin1).
+  String _decodeBody(List<int> bytes, String contentType) {
+    final charset = _charsetFromContentType(contentType) ?? _charsetFromMeta(bytes);
+    final codec = charset == null ? null : _codecForCharset(charset);
+    if (codec != null) {
+      try {
+        return codec.decode(bytes);
+      } catch (_) {
+        // Declared charset lied; fall through to sniffing.
+      }
+    }
+    try {
+      return utf8.decode(bytes);
+    } on FormatException {
+      return const Latin1Codec(allowInvalid: true).decode(bytes);
+    }
+  }
+
+  String? _charsetFromContentType(String contentType) {
+    final match =
+        RegExp(r'charset=["\x27]?([\w-]+)', caseSensitive: false)
+            .firstMatch(contentType);
+    return match?.group(1);
+  }
+
+  /// Reads a `<meta charset>` from the first part of the document, which many
+  /// pages declare there instead of in the HTTP header. The head is decoded as
+  /// latin1 first, which never throws and preserves the ASCII the tag is in.
+  String? _charsetFromMeta(List<int> bytes) {
+    final head = latin1.decode(
+      bytes.length > 4096 ? bytes.sublist(0, 4096) : bytes,
+      allowInvalid: true,
+    );
+    final direct =
+        RegExp(r'''<meta[^>]+charset=["\x27]?([\w-]+)''', caseSensitive: false)
+            .firstMatch(head);
+    if (direct != null) return direct.group(1);
+    final httpEquiv = RegExp(
+      r'''content=["\x27][^"\x27]*charset=([\w-]+)''',
+      caseSensitive: false,
+    ).firstMatch(head);
+    return httpEquiv?.group(1);
+  }
+
+  Codec<String, List<int>>? _codecForCharset(String charset) {
+    switch (charset.toLowerCase().trim()) {
+      case 'utf-8':
+      case 'utf8':
+        return const Utf8Codec(allowMalformed: true);
+      case 'iso-8859-1':
+      case 'latin1':
+      case 'latin-1':
+      case 'windows-1252':
+      case 'cp1252':
+      case 'us-ascii':
+      case 'ascii':
+        // Windows-1252 is a superset of latin1; latin1 with invalid bytes
+        // allowed is a safe, dependency-free approximation.
+        return const Latin1Codec(allowInvalid: true);
+      default:
+        return null; // unknown; let the caller sniff UTF-8
+    }
   }
 
   /// Reads a text file even when it is not valid UTF-8.

@@ -43,19 +43,29 @@ class AuthService {
 
   /// Creates an account and signs it in.
   ///
-  /// The display name is passed as metadata; a database trigger reads it when
-  /// it creates the matching profile row. New accounts are always students —
-  /// the role cannot be chosen at sign-up.
+  /// The display name and chosen role are passed as metadata; a database
+  /// trigger reads them when it creates the profile row. [role] may only be
+  /// 'student' or 'parent' — the trigger clamps anything else to student, so
+  /// admin roles can never be self-assigned here.
   Future<void> signUpWithEmail({
     required String email,
     required String password,
     required String displayName,
+    String role = 'student',
   }) async {
     try {
       await _client.auth.signUp(
         email: email.trim(),
         password: password,
-        data: {'display_name': displayName.trim()},
+        // After the address is confirmed, Supabase reopens the app on the
+        // sign-in screen via this deep link rather than a dead Supabase web
+        // page. The email is already verified server-side by the time the link
+        // fires, so the app just needs to route there — see main.dart.
+        emailRedirectTo: AfriqConfig.emailRedirectUrl,
+        data: {
+          'display_name': displayName.trim(),
+          'role': role == 'parent' ? 'parent' : 'student',
+        },
       );
     } on AuthException catch (e) {
       throw AuthFailure(_friendly(e));
@@ -197,6 +207,28 @@ class AuthService {
     } on AuthException catch (e) {
       throw AuthFailure(_friendly(e));
     }
+  }
+
+  /// Permanently deletes the signed-in user's own account and all their data,
+  /// then signs out. Backed by the `delete_own_account` SECURITY DEFINER
+  /// function, which only ever deletes the caller. Required by Google Play for
+  /// any app that lets users create an account.
+  Future<void> deleteAccount() async {
+    try {
+      await _client.rpc('delete_own_account');
+    } on PostgrestException catch (e) {
+      throw AuthFailure(
+        'Could not delete your account right now. Please try again.',
+        detail: e.message,
+      );
+    } catch (_) {
+      throw const AuthFailure(
+        'Could not reach the server. Check your connection and try again.',
+      );
+    }
+    // The session's user no longer exists; clear it locally so the app returns
+    // to the sign-in screen.
+    await _client.auth.signOut();
   }
 
   Future<void> signOut() => _client.auth.signOut();

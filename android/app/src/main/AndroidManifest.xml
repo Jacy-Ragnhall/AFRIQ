@@ -26,7 +26,8 @@
     <application
         android:label="AFRIQ"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:networkSecurityConfig="@xml/network_security_config">
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -47,6 +48,18 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+
+            <!-- Email-verification deep link. Supabase confirms the address,
+                 then redirects the browser to afriq://verify-callback, which
+                 reopens the app (singleTop, so onNewIntent reuses this activity)
+                 on the sign-in screen. Keep in sync with
+                 AfriqConfig.emailRedirectUrl and the Supabase redirect list. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="afriq" android:host="verify-callback"/>
             </intent-filter>
         </activity>
 
@@ -81,6 +94,13 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Lets url_launcher resolve a handler for https links (WhatsApp
+             support chat, hosted privacy policy) on Android 11+, which
+             otherwise hides other apps from package visibility. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

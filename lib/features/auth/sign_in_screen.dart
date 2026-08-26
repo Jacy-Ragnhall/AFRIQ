@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../../data/services/auth_service.dart';
+import '../../l10n/app_localizations.dart';
 import 'auth_widgets.dart';
 
 /// Signs an existing student in. The login wall's landing screen.
@@ -30,13 +31,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _signIn() async {
+    final l10n = AppLocalizations.of(context);
     final auth = ref.read(authServiceProvider);
     if (auth == null) {
-      setState(() => _error = 'The server is unavailable right now.');
+      setState(() => _error = l10n.serverUnavailable);
       return;
     }
     if (_email.text.trim().isEmpty || _password.text.isEmpty) {
-      setState(() => _error = 'Enter your email and password.');
+      setState(() => _error = l10n.enterEmailAndPassword);
       return;
     }
 
@@ -66,7 +68,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   Future<void> _signInWithGoogle() async {
     final auth = ref.read(authServiceProvider);
     if (auth == null) {
-      setState(() => _error = 'The server is unavailable right now.');
+      setState(() => _error = AppLocalizations.of(context).serverUnavailable);
       return;
     }
 
@@ -87,15 +89,22 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Set by the email-verification deep link (see main.dart), so a user who
+    // just confirmed their address is told it worked and invited to sign in.
+    final justVerified =
+        GoRouterState.of(context).uri.queryParameters['verified'] == '1';
+    final l10n = AppLocalizations.of(context);
+
     return AuthShell(
-      title: 'Welcome back',
-      subtitle: 'Sign in to keep studying.',
+      title: l10n.signInTitle,
+      subtitle: l10n.signInSubtitle,
       children: [
+        if (justVerified) AuthNotice(message: l10n.emailConfirmedBanner),
         if (_error != null) AuthError(message: _error!),
         AuthField(
           controller: _email,
-          label: 'Email',
-          hint: 'you@example.com',
+          label: l10n.emailLabel,
+          hint: l10n.emailHint,
           keyboardType: TextInputType.emailAddress,
           textInputAction: TextInputAction.next,
           autofillHints: const [AutofillHints.email],
@@ -103,7 +112,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         ),
         AuthField(
           controller: _password,
-          label: 'Password',
+          label: l10n.passwordLabel,
           obscure: true,
           textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.password],
@@ -114,15 +123,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: _busy ? null : _forgotPassword,
-            child: const Text('Forgot password?'),
+            child: Text(l10n.forgotPassword),
           ),
         ),
         const SizedBox(height: 8),
         FilledButton(
           onPressed: _busy ? null : _signIn,
-          child: _busy
-              ? const _ButtonSpinner()
-              : const Text('Sign in'),
+          child: _busy ? const _ButtonSpinner() : Text(l10n.signIn),
         ),
         const SizedBox(height: 20),
         SecondaryAuthOptions(
@@ -134,12 +141,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'New to AFRIQ?',
+              l10n.newToAfriq,
               style: TextStyle(fontSize: 13.5, color: context.inkMutedColor),
             ),
             TextButton(
               onPressed: _busy ? null : () => context.push('/sign-up'),
-              child: const Text('Create an account'),
+              child: Text(l10n.createAnAccount),
             ),
           ],
         ),
@@ -148,9 +155,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 
   Future<void> _forgotPassword() async {
+    final l10n = AppLocalizations.of(context);
     final email = _email.text.trim();
     if (email.isEmpty) {
-      setState(() => _error = 'Enter your email first, then tap this again.');
+      setState(() => _error = l10n.enterEmailFirst);
       return;
     }
     final auth = ref.read(authServiceProvider);
@@ -160,7 +168,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
       await auth.sendPasswordReset(email);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Password reset link sent to $email.')),
+          SnackBar(content: Text(l10n.resetLinkSentTo(email))),
         );
       }
     } on AuthFailure catch (e) {

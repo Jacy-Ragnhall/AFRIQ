@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
 import '../../core/theme/afriq_colors.dart';
-import '../../domain/models/exam_track.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/past_paper.dart';
 import '../common/afriq_surfaces.dart';
 
@@ -45,6 +45,7 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
           PopupMenuButton<String>(
             onSelected: _onMenu,
             itemBuilder: (_) => const [
+              PopupMenuItem(value: 'edit', child: Text('Edit details')),
               PopupMenuItem(value: 'delete', child: Text('Delete paper')),
             ],
           ),
@@ -65,11 +66,7 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
               onToggle: _setPublished,
             ),
             const SizedBox(height: 16),
-            _PdfCard(
-              paper: _paper,
-              busy: _uploadingPdf,
-              onUpload: _uploadPdf,
-            ),
+            _PdfCard(paper: _paper, busy: _uploadingPdf, onUpload: _uploadPdf),
             const SizedBox(height: 20),
             AfriqSectionHeader(title: 'Questions', count: questions.length),
             const SizedBox(height: 12),
@@ -85,6 +82,7 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
                 _QuestionCard(
                   number: i + 1,
                   question: questions[i],
+                  onEdit: () => _editQuestion(questions[i]),
                   onDelete: () => _deleteQuestion(questions[i].id),
                 ),
                 const SizedBox(height: 10),
@@ -116,9 +114,9 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
       await _refreshPaper();
       ref.invalidate(adminPapersProvider);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('PDF attached.')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('PDF attached.')));
       }
     } catch (e) {
       if (mounted) _showError(e);
@@ -137,9 +135,11 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(value
-                ? 'Published — students can see it now.'
-                : 'Unpublished — hidden from students.'),
+            content: Text(
+              value
+                  ? 'Published — students can see it now.'
+                  : 'Unpublished — hidden from students.',
+            ),
           ),
         );
       }
@@ -165,7 +165,35 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
   }
 
   Future<void> _onMenu(String value) async {
-    if (value != 'delete') return;
+    switch (value) {
+      case 'edit':
+        await _editDetails();
+      case 'delete':
+        await _deletePaper();
+    }
+  }
+
+  Future<void> _editDetails() async {
+    final saved = await showEditPaperSheet(context, ref, _paper);
+    if (saved == true) {
+      await _refreshPaper();
+      ref.invalidate(adminPapersProvider);
+    }
+  }
+
+  Future<void> _editQuestion(PastPaperQuestion question) async {
+    final saved = await showQuestionEditorSheet(
+      context,
+      ref,
+      _paper.id,
+      question: question,
+    );
+    if (saved == true) {
+      ref.invalidate(adminPaperQuestionsProvider(_paper.id));
+    }
+  }
+
+  Future<void> _deletePaper() async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -203,9 +231,9 @@ class _PaperEditorScreenState extends ConsumerState<PaperEditorScreen> {
   }
 
   void _showError(Object error) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Something went wrong: $error')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Something went wrong: $error')));
   }
 }
 
@@ -303,7 +331,7 @@ class _PublishCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${paper.examTrack.shortLabel} · ${paper.paperLabel} · ${paper.year}',
+            '${ExamTypeRegistry.shortLabelFor(paper.examType)} · ${paper.paperLabel} · ${paper.year}',
             style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w700,
@@ -329,8 +357,8 @@ class _PublishCard extends StatelessWidget {
                     Text(
                       canPublish
                           ? (paper.published
-                              ? 'Visible to students.'
-                              : 'Hidden until you publish.')
+                                ? 'Visible to students.'
+                                : 'Hidden until you publish.')
                           : 'Add a question or a PDF to publish.',
                       style: TextStyle(
                         fontSize: 12.5,
@@ -357,93 +385,108 @@ class _QuestionCard extends StatelessWidget {
   const _QuestionCard({
     required this.number,
     required this.question,
+    required this.onEdit,
     required this.onDelete,
   });
 
   final int number;
   final PastPaperQuestion question;
+  final VoidCallback onEdit;
   final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AfriqColors.purpleSoft,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: Text(
-                    'Q$number',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w900,
-                      color: AfriqColors.purple,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onEdit,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
                     ),
-                  ),
-                ),
-                const Spacer(),
-                IconButton(
-                  icon: const Icon(Icons.delete_outline_rounded, size: 20),
-                  color: Theme.of(context).colorScheme.error,
-                  onPressed: onDelete,
-                ),
-              ],
-            ),
-            const SizedBox(height: 4),
-            Text(
-              question.prompt,
-              style: TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w600,
-                height: 1.35,
-                color: context.inkColor,
-              ),
-            ),
-            const SizedBox(height: 10),
-            for (var i = 0; i < question.options.length; i++)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 4),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      i == question.correctIndex
-                          ? Icons.check_circle_rounded
-                          : Icons.circle_outlined,
-                      size: 16,
-                      color: i == question.correctIndex
-                          ? AfriqColors.success
-                          : context.inkMutedColor,
+                    decoration: BoxDecoration(
+                      color: AfriqColors.purpleSoft,
+                      borderRadius: BorderRadius.circular(6),
                     ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        question.options[i],
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          height: 1.3,
-                          color: i == question.correctIndex
-                              ? AfriqColors.successInk
-                              : context.inkColor,
-                          fontWeight: i == question.correctIndex
-                              ? FontWeight.w700
-                              : FontWeight.w400,
-                        ),
+                    child: Text(
+                      'Q$number',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w900,
+                        color: AfriqColors.purple,
                       ),
                     ),
-                  ],
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined, size: 19),
+                    color: context.inkMutedColor,
+                    tooltip: 'Edit',
+                    onPressed: onEdit,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline_rounded, size: 20),
+                    color: Theme.of(context).colorScheme.error,
+                    tooltip: 'Delete',
+                    onPressed: onDelete,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                question.prompt,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  height: 1.35,
+                  color: context.inkColor,
                 ),
               ),
-          ],
+              const SizedBox(height: 10),
+              for (var i = 0; i < question.options.length; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        i == question.correctIndex
+                            ? Icons.check_circle_rounded
+                            : Icons.circle_outlined,
+                        size: 16,
+                        color: i == question.correctIndex
+                            ? AfriqColors.success
+                            : context.inkMutedColor,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          question.options[i],
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            height: 1.3,
+                            color: i == question.correctIndex
+                                ? AfriqColors.successInk
+                                : context.inkColor,
+                            fontWeight: i == question.correctIndex
+                                ? FontWeight.w700
+                                : FontWeight.w400,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -467,22 +510,32 @@ class _NoQuestions extends StatelessWidget {
       ),
       child: Column(
         children: [
-          Icon(Icons.help_outline_rounded, size: 36, color: context.inkMutedColor),
+          Icon(
+            Icons.help_outline_rounded,
+            size: 36,
+            color: context.inkMutedColor,
+          ),
           const SizedBox(height: 12),
           Text(
             'No questions yet',
-            style: TextStyle(fontWeight: FontWeight.w700, color: context.inkColor),
+            style: TextStyle(
+              fontWeight: FontWeight.w700,
+              color: context.inkColor,
+            ),
           ),
           const SizedBox(height: 4),
           Text(
             hasPdf
                 ? 'This paper has a PDF, so you can publish it as is. Add '
-                    'multiple-choice questions too if you want in-app practice.'
+                      'multiple-choice questions too if you want in-app practice.'
                 : 'Add questions below, or attach a PDF above. Either one lets '
-                    'you publish the paper.',
+                      'you publish the paper.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 13, height: 1.4, color: context.inkMutedColor),
+              fontSize: 13,
+              height: 1.4,
+              color: context.inkMutedColor,
+            ),
           ),
         ],
       ),
@@ -499,24 +552,47 @@ Future<PastPaper?> showNewPaperSheet(BuildContext context, WidgetRef ref) {
   return showModalBottomSheet<PastPaper>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => const _NewPaperSheet(),
+    builder: (_) => const _PaperDetailsSheet(),
   );
 }
 
-class _NewPaperSheet extends ConsumerStatefulWidget {
-  const _NewPaperSheet();
-
-  @override
-  ConsumerState<_NewPaperSheet> createState() => _NewPaperSheetState();
+/// Edits an existing paper's details. Returns true if changes were saved.
+Future<bool?> showEditPaperSheet(
+  BuildContext context,
+  WidgetRef ref,
+  PastPaper paper,
+) {
+  return showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    builder: (_) => _PaperDetailsSheet(paper: paper),
+  );
 }
 
-class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
-  ExamTrack _track = ExamTrack.gceOrdinary;
-  final _subject = TextEditingController();
-  final _year = TextEditingController(text: '2024');
-  int _paperNumber = 1;
+/// Create-or-edit sheet for a paper's metadata (exam, subject, year, paper).
+class _PaperDetailsSheet extends ConsumerStatefulWidget {
+  const _PaperDetailsSheet({this.paper});
+
+  /// Non-null when editing an existing paper; null when creating one.
+  final PastPaper? paper;
+
+  @override
+  ConsumerState<_PaperDetailsSheet> createState() => _PaperDetailsSheetState();
+}
+
+class _PaperDetailsSheetState extends ConsumerState<_PaperDetailsSheet> {
+  late String _examWire = widget.paper?.examType ?? 'gce_o';
+  late final _subject = TextEditingController(
+    text: widget.paper?.subject ?? '',
+  );
+  late final _year = TextEditingController(
+    text: '${widget.paper?.year ?? 2024}',
+  );
+  late int _paperNumber = widget.paper?.paperNumber ?? 1;
   bool _busy = false;
   String? _error;
+
+  bool get _editing => widget.paper != null;
 
   @override
   void dispose() {
@@ -525,7 +601,7 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
     super.dispose();
   }
 
-  Future<void> _create() async {
+  Future<void> _submit() async {
     final subject = _subject.text.trim();
     final year = int.tryParse(_year.text.trim());
     if (subject.isEmpty) {
@@ -552,29 +628,40 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
     }
 
     try {
-      final id = await repo.createPaper(
-        examTrack: _track,
-        subject: subject,
-        year: year,
-        paperNumber: _paperNumber,
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop(
-        PastPaper(
-          id: id,
-          examTrack: _track,
+      if (_editing) {
+        await repo.updateDetails(
+          paperId: widget.paper!.id,
+          examTypeWire: _examWire,
           subject: subject,
           year: year,
           paperNumber: _paperNumber,
-          questionCount: 0,
-          published: false,
-        ),
-      );
+        );
+        if (mounted) Navigator.of(context).pop(true);
+      } else {
+        final id = await repo.createPaper(
+          examTypeWire: _examWire,
+          subject: subject,
+          year: year,
+          paperNumber: _paperNumber,
+        );
+        if (!mounted) return;
+        Navigator.of(context).pop(
+          PastPaper(
+            id: id,
+            examType: _examWire,
+            subject: subject,
+            year: year,
+            paperNumber: _paperNumber,
+            questionCount: 0,
+            published: false,
+          ),
+        );
+      }
     } catch (e) {
       if (mounted) {
         setState(() {
           _busy = false;
-          _error = 'Could not create the paper: $e';
+          _error = 'Could not save the paper: $e';
         });
       }
     }
@@ -590,7 +677,10 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('New paper', style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              _editing ? 'Edit paper' : 'New paper',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const SizedBox(height: 18),
             Text('Exam', style: _labelStyle(context)),
             const SizedBox(height: 8),
@@ -598,11 +688,15 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final t in ExamTrack.values)
+                for (final t in (ref.watch(examTypesProvider).value ??
+                        ExamType.builtIns)
+                    .where((t) => t.active))
                   ChoiceChip(
                     label: Text(t.shortLabel),
-                    selected: _track == t,
-                    onSelected: _busy ? null : (_) => setState(() => _track = t),
+                    selected: _examWire == t.wire,
+                    onSelected: _busy
+                        ? null
+                        : (_) => setState(() => _examWire = t.wire),
                   ),
               ],
             ),
@@ -668,10 +762,10 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
             SizedBox(
               width: double.infinity,
               child: FilledButton(
-                onPressed: _busy ? null : _create,
+                onPressed: _busy ? null : _submit,
                 child: _busy
                     ? const _Spinner()
-                    : const Text('Create draft'),
+                    : Text(_editing ? 'Save changes' : 'Create draft'),
               ),
             ),
           ],
@@ -685,23 +779,27 @@ class _NewPaperSheetState extends ConsumerState<_NewPaperSheet> {
 // Question editor sheet
 // ===========================================================================
 
-/// Collects a new question. Returns true if one was added.
+/// Adds a new question, or edits [question] when given. Returns true if saved.
 Future<bool?> showQuestionEditorSheet(
   BuildContext context,
   WidgetRef ref,
-  String paperId,
-) {
+  String paperId, {
+  PastPaperQuestion? question,
+}) {
   return showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
-    builder: (_) => _QuestionEditorSheet(paperId: paperId),
+    builder: (_) => _QuestionEditorSheet(paperId: paperId, question: question),
   );
 }
 
 class _QuestionEditorSheet extends ConsumerStatefulWidget {
-  const _QuestionEditorSheet({required this.paperId});
+  const _QuestionEditorSheet({required this.paperId, this.question});
 
   final String paperId;
+
+  /// Non-null when editing an existing question; null when adding one.
+  final PastPaperQuestion? question;
 
   @override
   ConsumerState<_QuestionEditorSheet> createState() =>
@@ -709,12 +807,26 @@ class _QuestionEditorSheet extends ConsumerStatefulWidget {
 }
 
 class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
-  final _prompt = TextEditingController();
-  final _options = List.generate(4, (_) => TextEditingController());
-  final _explanation = TextEditingController();
-  int _correct = 0;
+  late final _prompt = TextEditingController(
+    text: widget.question?.prompt ?? '',
+  );
+  // Always four slots; prefill the ones the question has.
+  late final List<TextEditingController> _options = List.generate(
+    4,
+    (i) => TextEditingController(
+      text: i < (widget.question?.options.length ?? 0)
+          ? widget.question!.options[i]
+          : '',
+    ),
+  );
+  late final _explanation = TextEditingController(
+    text: widget.question?.explanation ?? '',
+  );
+  late int _correct = widget.question?.correctIndex ?? 0;
   bool _busy = false;
   String? _error;
+
+  bool get _editing => widget.question != null;
 
   @override
   void dispose() {
@@ -772,13 +884,23 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
     }
 
     try {
-      await repo.addQuestion(
-        paperId: widget.paperId,
-        prompt: prompt,
-        options: options,
-        correctIndex: correctIndex,
-        explanation: _explanation.text,
-      );
+      if (_editing) {
+        await repo.updateQuestion(
+          questionId: widget.question!.id,
+          prompt: prompt,
+          options: options,
+          correctIndex: correctIndex,
+          explanation: _explanation.text,
+        );
+      } else {
+        await repo.addQuestion(
+          paperId: widget.paperId,
+          prompt: prompt,
+          options: options,
+          correctIndex: correctIndex,
+          explanation: _explanation.text,
+        );
+      }
       if (mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) {
@@ -800,8 +922,10 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('Add question',
-                style: Theme.of(context).textTheme.headlineSmall),
+            Text(
+              _editing ? 'Edit question' : 'Add question',
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
             const SizedBox(height: 4),
             Text(
               'Tap the circle to mark the correct answer.',
@@ -835,15 +959,17 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
                             ? AfriqColors.success
                             : context.inkMutedColor,
                       ),
-                      onPressed:
-                          _busy ? null : () => setState(() => _correct = i),
+                      onPressed: _busy
+                          ? null
+                          : () => setState(() => _correct = i),
                     ),
                     Expanded(
                       child: TextField(
                         controller: _options[i],
                         enabled: !_busy,
                         decoration: InputDecoration(
-                          hintText: 'Option ${String.fromCharCode(65 + i)}'
+                          hintText:
+                              'Option ${String.fromCharCode(65 + i)}'
                               '${i >= 2 ? ' (optional)' : ''}',
                         ),
                       ),
@@ -877,7 +1003,9 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
               width: double.infinity,
               child: FilledButton(
                 onPressed: _busy ? null : _save,
-                child: _busy ? const _Spinner() : const Text('Add question'),
+                child: _busy
+                    ? const _Spinner()
+                    : Text(_editing ? 'Save changes' : 'Add question'),
               ),
             ),
           ],
@@ -890,10 +1018,10 @@ class _QuestionEditorSheetState extends ConsumerState<_QuestionEditorSheet> {
 /// Field label style. A function rather than a constant because its colour
 /// follows the theme, which is only knowable from a context.
 TextStyle _labelStyle(BuildContext context) => TextStyle(
-      fontSize: 13,
-      fontWeight: FontWeight.w700,
-      color: context.inkColor,
-    );
+  fontSize: 13,
+  fontWeight: FontWeight.w700,
+  color: context.inkColor,
+);
 
 class _Spinner extends StatelessWidget {
   const _Spinner();

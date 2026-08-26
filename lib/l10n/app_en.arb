@@ -1,0 +1,487 @@
+{
+  "@@locale": "en",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "add": "Add",
+  "navLibrary": "Library",
+  "navProgress": "Progress",
+  "navPastPapers": "Past papers",
+  "navProfile": "Profile",
+  "signInTitle": "Welcome back",
+  "signInSubtitle": "Sign in to keep studying.",
+  "emailLabel": "Email",
+  "emailHint": "you@example.com",
+  "passwordLabel": "Password",
+  "forgotPassword": "Forgot password?",
+  "signIn": "Sign in",
+  "newToAfriq": "New to AFRIQ?",
+  "createAnAccount": "Create an account",
+  "enterEmailAndPassword": "Enter your email and password.",
+  "serverUnavailable": "The server is unavailable right now.",
+  "emailConfirmedBanner": "Your email is confirmed. Sign in to start studying.",
+  "enterEmailFirst": "Enter your email first, then tap this again.",
+  "resetLinkSentTo": "Password reset link sent to {email}.",
+  "@resetLinkSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signUpTitle": "Create your account",
+  "signUpSubtitle": "Everything you study stays on your phone.",
+  "iAmA": "I am a",
+  "roleStudent": "Student",
+  "roleStudentTagline": "Study and revise",
+  "roleParent": "Parent",
+  "roleParentTagline": "Follow a child's progress",
+  "yourName": "Your name",
+  "yourNameHint": "First name is fine",
+  "passwordHint6": "At least 6 characters",
+  "confirmPassword": "Confirm password",
+  "confirmPasswordHint": "Type it again",
+  "createAccount": "Create account",
+  "alreadyHaveAccount": "Already have an account?",
+  "askName": "What should we call you?",
+  "enterValidEmail": "Enter a valid email address.",
+  "passwordTooShort": "Use a password of at least 6 characters.",
+  "passwordsDontMatch": "Those passwords do not match.",
+  "accountCreatedNotice": "Account created. Check your email and tap the link to confirm — it opens the app back here so you can sign in.",
+  "profileTitle": "Profile",
+  "yourNameDialogHint": "First name is fine",
+  "managePastPapers": "Manage past papers",
+  "managePastPapersSub": "Publish and edit the question bank",
+  "manageUsers": "Manage users",
+  "manageUsersSub": "Change roles and rename accounts",
+  "manageExams": "Manage exams",
+  "manageExamsSub": "Add or hide examination types",
+  "family": "Family",
+  "familySub": "Follow a child, or approve a request",
+  "studyReminders": "Notifications",
+  "studyRemindersSub": "Streaks, exam countdown, and study reminders",
+  "accountType": "Account type",
+  "language": "Language",
+  "contactSupport": "Contact support",
+  "helpAndSupport": "Help & support",
+  "helpAndSupportSub": "Support bot, chat and subject tutors",
+  "contactSupportSub": "Chat with us on WhatsApp",
+  "privacyPolicy": "Privacy policy",
+  "signOut": "Sign out",
+  "signOutQuestion": "Sign out?",
+  "signOutBody": "Your notebooks and study material stay on this device. You can sign back in any time.",
+  "deleteAccount": "Delete account",
+  "deleteAccountQuestion": "Delete your account?",
+  "deleteAccountBody": "This permanently deletes your account and your synced data. It cannot be undone. Study material saved only on this device stays until you uninstall the app.",
+  "deletingAccount": "Deleting your account…",
+  "couldNotOpenWhatsApp": "Could not open WhatsApp. Reach us at +{number}.",
+  "@couldNotOpenWhatsApp": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
+  "notSignedIn": "Not signed in",
+  "chooseLanguage": "Choose language",
+  "languageEnglish": "English",
+  "languageFrench": "Français",
+  "libraryTitle": "Your library",
+  "notebookCount": "{count, plural, =1{1 notebook} other{{count} notebooks}}",
+  "@notebookCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matchCount": "{count, plural, =1{1 match} other{{count} matches}}",
+  "@matchCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noNotebooksMatch": "No notebooks match",
+  "nothingFoundFor": "Nothing found for \"{query}\". Try the subject or the exam name.",
+  "@nothingFoundFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchNotebooks": "Search notebooks",
+  "closeSearch": "Close search",
+  "searchAction": "Search",
+  "newNotebook": "New notebook",
+  "startFirstNotebook": "Start your first notebook",
+  "firstNotebookMessage": "A notebook holds your notes, past papers and links for one subject. AFRIQ turns them into flashcards, quizzes and audio.",
+  "couldNotOpenLibrary": "Could not open your library",
+  "audioSheetTitle": "Make an audio overview",
+  "audioSheetDescription": "AFRIQ writes a spoken explainer and reads it to you. It works offline and costs no data to replay.",
+  "audioOfflineNotice": "This build has no AI key, so the script is assembled offline straight from your sources. It is readable but much flatter than an AI-written explainer.",
+  "audioHowLong": "Roughly how long?",
+  "audioMinutesShort": "{minutes} min",
+  "@audioMinutesShort": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "audioWritingScript": "Writing your script…",
+  "audioGenerateOverview": "Generate overview",
+  "audioGenerateHint": "This can take up to a minute. Keep the app open.",
+  "audioGenerateError": "Something went wrong generating this overview.",
+  "audioOptions": "Options",
+  "audioParts": "{count, plural, =1{1 part} other{{count} parts}}",
+  "@audioParts": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "audioOffline": "offline",
+  "audioDeleteOverview": "Delete overview",
+  "audioChangeVoice": "Change voice",
+  "audioNarrationVoice": "Narration voice",
+  "audioVoicesInfo": "All American English. Voices differ by device.",
+  "audioSegmentPosition": "{current} of {total}",
+  "@audioSegmentPosition": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "audioStartOver": "Start over",
+  "audioPrevious": "Previous",
+  "audioNext": "Next",
+  "audioSpeed": "{speed}x speed",
+  "@audioSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "audioEmptyTitle": "This overview is empty",
+  "audioEmptyMessage": "Generate it again from the notebook.",
+  "deckCountProgress": "{current} of {total}",
+  "@deckCountProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "deckForgot": "Forgot",
+  "deckGotIt": "Got it",
+  "deckQuestion": "QUESTION",
+  "deckAnswer": "ANSWER",
+  "deckFromSource": "From {source}",
+  "@deckFromSource": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "deckTricky": "TRICKY",
+  "deckTapToReveal": "Tap the card to see the answer",
+  "deckHowWell": "How well did you know it?",
+  "deckNothingDue": "Nothing due right now",
+  "deckNothingDueMessage": "Spaced repetition works by spreading reviews out. Come back when these cards are due and you will remember more for less work.",
+  "deckSessionComplete": "Session complete",
+  "deckSessionSummary": "You reviewed {count, plural, =1{1 card} other{{count} cards}} and knew {percent}% of them.",
+  "@deckSessionSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "deckDone": "Done",
+  "deckStudyAgain": "Study again",
+  "deckOptions": "Options",
+  "deckCards": "{count, plural, =1{1 card} other{{count} cards}}",
+  "@deckCards": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckDueCount": "{count} due",
+  "@deckDueCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckNewCount": "{count} new",
+  "@deckNewCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckAllCaughtUp": "all caught up",
+  "deckOffline": "offline",
+  "deckDeleteDeck": "Delete deck",
+  "deckDeleteDeckSubtitle": "Removes its cards and your progress",
+  "deckgGenericError": "Something went wrong generating this deck.",
+  "deckgTitle": "Make flashcards",
+  "deckgSubtitle": "Generated from every readable source in this notebook.",
+  "deckgOfflineNotice": "This build has no AI key, so cards are made offline by simple text rules. They work, but they are much weaker than AI-written cards.",
+  "deckgHowMany": "How many cards?",
+  "deckgWriting": "Writing your cards…",
+  "deckgGenerate": "{count, plural, =1{Generate 1 card} other{Generate {count} cards}}",
+  "@deckgGenerate": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deckgTakesTime": "This can take up to a minute. Keep the app open.",
+  "nbNotebook": "Notebook",
+  "nbRename": "Rename",
+  "nbDeleteNotebook": "Delete notebook",
+  "nbAddSource": "Add source",
+  "nbNoSourcesTitle": "No sources yet",
+  "nbNoSourcesMessage": "Add your notes, a past paper or a link. Everything you add stays on this phone.",
+  "nbSources": "Sources",
+  "nbRenameNotebook": "Rename notebook",
+  "nbDeleteConfirmTitle": "Delete this notebook?",
+  "nbDeleteConfirmMessage": "This removes \"{title}\" and its {count, plural, =1{1 source} other{{count} sources}} from this device. This cannot be undone.",
+  "@nbDeleteConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nbFlashcards": "Flashcards",
+  "nbAskTutor": "Ask AFRIQ",
+  "nbAskTutorSub": "Your AI tutor, answering from this notebook",
+  "nbQuiz": "Quiz",
+  "nbAudio": "Audio",
+  "nbUnlockHint": "Add a source to unlock these.",
+  "nbWaitingHint": "Waiting for a source to finish reading.",
+  "nbFlashcardDecks": "Flashcard decks",
+  "nbAudioOverviews": "Audio overviews",
+  "nbQuizzes": "Quizzes",
+  "nbcOneNotebookPerSubject": "One notebook per subject works best.",
+  "nbcTitleLabel": "Title",
+  "nbcTitleHint": "e.g. Pure Maths with Mechanics",
+  "nbcSubjectLabel": "Subject (optional)",
+  "nbcSubjectHint": "e.g. Mathematics",
+  "nbcExam": "Exam",
+  "nbcCreateNotebook": "Create notebook",
+  "nbcNoSourcesYet": "No sources yet",
+  "nbcSourceCount": "{count, plural, =1{1 source} other{{count} sources}}",
+  "@nbcSourceCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nbcPendingCount": "{count} pending",
+  "@nbcPendingCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ppOfflineBanner": "Showing saved papers. Pull down to refresh when you are back online.",
+  "ppTitle": "Past questions",
+  "ppSubtitle": "Real exam questions with worked answers",
+  "ppAll": "All",
+  "ppQuestionsWithAnswers": "{count, plural, =1{1 question · with answers} other{{count} questions · with answers}}",
+  "@ppQuestionsWithAnswers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "ppFullPaper": "Full paper",
+  "ppNoConnection": "No connection",
+  "ppNoPapersYet": "No papers for this exam yet",
+  "ppNoConnectionMessage": "Past papers need to be downloaded once. Connect to the internet and pull down to try again — after that they work offline.",
+  "ppqQuestionsLoadError": "These questions could not be loaded. Connect to the internet and open this paper once — after that it works offline.",
+  "ppqViewOriginalPaper": "View the original paper",
+  "ppqQuestionNumber": "Q{number}",
+  "@ppqQuestionNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "ppqQuestionIndex": "{current} of {total}",
+  "@ppqQuestionIndex": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "ppqEndOfPaper": "End of paper",
+  "ppqNextQuestion": "Next question",
+  "ppqCheckAnswer": "Check answer",
+  "ppqWhyThisAnswer": "WHY THIS ANSWER",
+  "ppqPractiseQuestions": "Practise the questions",
+  "ppqTimedMock": "Timed mock",
+  "ppqLoadingPaper": "Loading the paper…",
+  "ppqCouldNotOpenPaper": "Could not open the paper",
+  "ppqPaperNeedsDownload": "This paper needs to be downloaded once while you are online. After that it opens offline.",
+  "ppqTryAgain": "Try again",
+  "quizFinishAndSeeResults": "Finish and see results",
+  "quizNextQuestion": "Next question",
+  "quizNoUsableQuestions": "No usable questions",
+  "quizNoQuestionsMessage": "The questions in this quiz could not be read. Generate it again.",
+  "quizScoreSummary": "{correct} of {total} correct",
+  "@quizScoreSummary": {
+    "placeholders": {
+      "correct": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "quizResultIntro": "Here is the whole paper with the answers. Read the ones you got wrong — that is where the marks are.",
+  "quizEveryQuestion": "Every question",
+  "quizTryAgain": "Try this quiz again",
+  "quizDone": "Done",
+  "quizQuestionBadge": "Q{number}",
+  "@quizQuestionBadge": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "quizCorrect": "Correct",
+  "quizWrong": "Wrong",
+  "quizYourAnswer": "your answer",
+  "quizgGenerateError": "Something went wrong generating this quiz.",
+  "quizgMakeQuiz": "Make a quiz",
+  "quizgSubtitle": "Multiple choice, like the concours papers.",
+  "quizgOfflineNotice": "This build has no AI key, so questions are built offline by simple text rules. They are fill-in-the-blank only and much weaker than AI-written questions.",
+  "quizgHowMany": "How many questions?",
+  "quizgHowHard": "How hard?",
+  "quizgWriting": "Writing your questions…",
+  "quizgGenerateButton": "{count, plural, =1{Generate 1 question} other{Generate {count} questions}}",
+  "@quizgGenerateButton": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizgTakesTime": "This can take up to a minute. Keep the app open.",
+  "quizgOptions": "Options",
+  "quizgQuestionCount": "{count, plural, =1{1 question} other{{count} questions}}",
+  "@quizgQuestionCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizgAttemptCount": "{count, plural, =1{1 attempt} other{{count} attempts}}",
+  "@quizgAttemptCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "quizgNotTried": "not tried yet",
+  "quizgOffline": "offline",
+  "quizgDeleteQuiz": "Delete quiz",
+  "quizgDeleteSubtitle": "Removes its questions and your scores",
+  "srcAddedFiles": "{count, plural, =1{Added 1 file} other{Added {count} files}}",
+  "@srcAddedFiles": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcReadingLink": "Reading link… it will appear below.",
+  "srcAddLinkTitle": "Add a link",
+  "srcLinkHint": "example.com/article",
+  "srcPaste": "Paste",
+  "srcLinkHelp": "AFRIQ reads the page text. Pages that need to log in, and most PDFs and videos, will not work — upload those as a file instead.",
+  "srcPasteNotesTitle": "Paste your notes",
+  "srcTitleLabel": "Title",
+  "srcNotesHint": "Paste or type your notes here…",
+  "srcAddSourceTitle": "Add a source",
+  "srcAddSourceSubtitle": "AFRIQ reads it once and keeps it on this device.",
+  "srcUploadFilesTitle": "Upload files",
+  "srcUploadFilesSubtitle": "PDF, Word, text or markdown",
+  "srcPasteLinkTitle": "Paste a link",
+  "srcPasteLinkSubtitle": "A web page or article",
+  "srcTypeTextTitle": "Type or paste text",
+  "srcTypeTextSubtitle": "Your own notes",
+  "srcSupportedFiles": "Supported files: {extensions}",
+  "@srcSupportedFiles": {
+    "placeholders": {
+      "extensions": {
+        "type": "String"
+      }
+    }
+  },
+  "srcTryAgain": "Try again",
+  "srcOptions": "Options",
+  "srcRemoveSource": "Remove source",
+  "srcRemoveSourceSubtitle": "Deletes the copy stored in AFRIQ",
+  "srcWaiting": "Waiting…",
+  "srcReadingText": "Reading the text…",
+  "srcCouldNotRead": "Could not be read",
+  "srcWords": "{count, plural, =1{1 word} other{{count} words}}",
+  "@srcWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "srcKiloWords": "{value}k words",
+  "@srcKiloWords": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "srcNoText": "No text was extracted.",
+  "srcExtractHelp": "This is what AFRIQ read from your source. Flashcards, quizzes and audio are generated from this text."
+}

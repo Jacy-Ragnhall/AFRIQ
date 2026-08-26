@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../app/providers.dart';
-import '../../domain/models/exam_track.dart';
+import '../../domain/models/exam_type.dart';
 import '../../domain/models/notebook.dart';
 
 /// Write-side operations for notebooks.
@@ -19,7 +19,7 @@ class NotebookActions {
   Future<Notebook> create({
     required String title,
     String? subject,
-    ExamTrack examTrack = ExamTrack.other,
+    String examType = 'other',
     String? description,
   }) async {
     final now = DateTime.now();
@@ -28,10 +28,10 @@ class NotebookActions {
       title: title.trim().isEmpty ? 'Untitled notebook' : title.trim(),
       description: description?.trim(),
       subject: subject?.trim().isEmpty ?? true ? null : subject!.trim(),
-      examTrack: examTrack,
+      examType: examType,
       // Content language follows the exam by default: GCE papers are English,
       // most concours are francophone.
-      languageCode: examTrack.isAnglophoneByDefault ? 'en' : 'fr',
+      languageCode: ExamType.isAnglophone(examType) ? 'en' : 'fr',
       createdAt: now,
       updatedAt: now,
     );

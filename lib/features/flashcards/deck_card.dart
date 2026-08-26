@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 
 import '../../domain/models/deck.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_surfaces.dart';
 
 /// One deck in a notebook's deck list.
@@ -19,6 +20,7 @@ class DeckCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -49,7 +51,7 @@ class DeckCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _subtitle(),
+                      _subtitle(l10n),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -78,7 +80,7 @@ class DeckCard extends StatelessWidget {
                 ),
               IconButton(
                 icon: const Icon(Icons.more_vert_rounded, size: 20),
-                tooltip: 'Options',
+                tooltip: l10n.deckOptions,
                 onPressed: () => _showOptions(context),
               ),
             ],
@@ -88,22 +90,23 @@ class DeckCard extends StatelessWidget {
     );
   }
 
-  String _subtitle() {
+  String _subtitle(AppLocalizations l10n) {
     final parts = <String>[
-      '${deck.cardCount} ${deck.cardCount == 1 ? 'card' : 'cards'}',
+      l10n.deckCards(deck.cardCount),
     ];
 
-    if (deck.dueCount > 0) parts.add('${deck.dueCount} due');
-    if (deck.newCount > 0) parts.add('${deck.newCount} new');
-    if (!deck.hasWork) parts.add('all caught up');
+    if (deck.dueCount > 0) parts.add(l10n.deckDueCount(deck.dueCount));
+    if (deck.newCount > 0) parts.add(l10n.deckNewCount(deck.newCount));
+    if (!deck.hasWork) parts.add(l10n.deckAllCaughtUp);
 
     // Naming the offline generator keeps expectations honest about quality.
-    if (deck.isOfflineGenerated) parts.add('offline');
+    if (deck.isOfflineGenerated) parts.add(l10n.deckOffline);
 
     return parts.join(' Â· ');
   }
 
   void _showOptions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -112,8 +115,8 @@ class DeckCard extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete deck'),
-              subtitle: const Text('Removes its cards and your progress'),
+              title: Text(l10n.deckDeleteDeck),
+              subtitle: Text(l10n.deckDeleteDeckSubtitle),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 onDelete();

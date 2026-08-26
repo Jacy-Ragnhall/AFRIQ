@@ -53,6 +53,9 @@ class UserProfile {
   bool get canManageContent => role.canManageContent;
   bool get canManageUsers => role.canManageUsers;
 
+  /// Copies with the only two fields that change after sign-up: an admin can
+  /// reassign the role, and the user can rename themselves. Identity (id,
+  /// email, languageCode) is carried through unchanged.
   UserProfile copyWith({UserRole? role, String? displayName}) {
     return UserProfile(
       id: id,

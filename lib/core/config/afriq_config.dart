@@ -44,6 +44,14 @@ abstract final class AfriqConfig {
   static bool get hasSupabase =>
       supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty;
 
+  /// Deep link the email-confirmation message redirects back to.
+  ///
+  /// Supabase verifies the address server-side, then sends the browser here,
+  /// which reopens AFRIQ on the sign-in screen. Must be added verbatim to
+  /// Supabase → Authentication → URL Configuration → Redirect URLs, and is
+  /// registered as an intent filter in the Android manifest.
+  static const String emailRedirectUrl = 'afriq://verify-callback';
+
   // --- Sign-in methods --------------------------------------------------
   //
   // Email/password works out of the box. The other two need external setup

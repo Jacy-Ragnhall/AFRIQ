@@ -2,6 +2,7 @@
 
 import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/quiz.dart';
+import '../../l10n/app_localizations.dart';
 import '../common/afriq_surfaces.dart';
 
 /// One quiz in a notebook's quiz list.
@@ -20,6 +21,7 @@ class QuizCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -45,7 +47,7 @@ class QuizCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _subtitle(),
+                      _subtitle(context),
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
@@ -56,7 +58,7 @@ class QuizCard extends StatelessWidget {
               if (quiz.bestScorePercent != null) _ScoreBadge(quiz: quiz),
               IconButton(
                 icon: const Icon(Icons.more_vert_rounded, size: 20),
-                tooltip: 'Options',
+                tooltip: l10n.quizgOptions,
                 onPressed: () => _showOptions(context),
               ),
             ],
@@ -66,27 +68,25 @@ class QuizCard extends StatelessWidget {
     );
   }
 
-  String _subtitle() {
+  String _subtitle(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final parts = <String>[
-      '${quiz.questionCount} '
-          '${quiz.questionCount == 1 ? 'question' : 'questions'}',
+      l10n.quizgQuestionCount(quiz.questionCount),
     ];
 
     if (quiz.hasBeenAttempted) {
-      parts.add(
-        '${quiz.attemptCount} '
-        '${quiz.attemptCount == 1 ? 'attempt' : 'attempts'}',
-      );
+      parts.add(l10n.quizgAttemptCount(quiz.attemptCount));
     } else {
-      parts.add('not tried yet');
+      parts.add(l10n.quizgNotTried);
     }
 
-    if (quiz.isOfflineGenerated) parts.add('offline');
+    if (quiz.isOfflineGenerated) parts.add(l10n.quizgOffline);
 
     return parts.join(' Â· ');
   }
 
   void _showOptions(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
@@ -95,8 +95,8 @@ class QuizCard extends StatelessWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded),
-              title: const Text('Delete quiz'),
-              subtitle: const Text('Removes its questions and your scores'),
+              title: Text(l10n.quizgDeleteQuiz),
+              subtitle: Text(l10n.quizgDeleteSubtitle),
               onTap: () {
                 Navigator.of(sheetContext).pop();
                 onDelete();

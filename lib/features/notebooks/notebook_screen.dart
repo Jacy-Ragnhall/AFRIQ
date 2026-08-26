@@ -2,7 +2,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../app/providers.dart';
+import '../../core/theme/afriq_colors.dart';
 import '../../domain/models/notebook.dart';
 import '../common/empty_state.dart';
 import '../common/afriq_surfaces.dart';
@@ -22,6 +24,7 @@ import '../sources/add_source_sheet.dart';
 import '../sources/source_actions.dart';
 import '../sources/source_tile.dart';
 import '../sources/source_text_screen.dart';
+import '../tutor/tutor_screen.dart';
 import 'notebook_actions.dart';
 
 /// A single notebook: its sources, and the actions that consume them.
@@ -32,6 +35,7 @@ class NotebookScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final notebookAsync = ref.watch(notebookProvider(notebookId));
     final sourcesAsync = ref.watch(sourcesProvider(notebookId));
 
@@ -39,14 +43,17 @@ class NotebookScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(notebook?.title ?? 'Notebook'),
+        title: Text(notebook?.title ?? l10n.nbNotebook),
         actions: [
           if (notebook != null)
             PopupMenuButton<String>(
               onSelected: (value) => _onMenu(context, ref, notebook, value),
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'rename', child: Text('Rename')),
-                PopupMenuItem(value: 'delete', child: Text('Delete notebook')),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'rename', child: Text(l10n.nbRename)),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.nbDeleteNotebook),
+                ),
               ],
             ),
         ],
@@ -54,7 +61,7 @@ class NotebookScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showAddSourceSheet(context, ref, notebookId),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Add source'),
+        label: Text(l10n.nbAddSource),
       ),
       body: AfriqCanvas(
         child: sourcesAsync.when(
@@ -64,11 +71,9 @@ class NotebookScreen extends ConsumerWidget {
           if (sources.isEmpty) {
             return EmptyState(
               icon: Icons.note_add_outlined,
-              title: 'No sources yet',
-              message:
-                  'Add your notes, a past paper or a link. Everything you add '
-                  'stays on this phone.',
-              actionLabel: 'Add source',
+              title: l10n.nbNoSourcesTitle,
+              message: l10n.nbNoSourcesMessage,
+              actionLabel: l10n.nbAddSource,
               onAction: () => showAddSourceSheet(context, ref, notebookId),
             );
           }
@@ -81,7 +86,7 @@ class NotebookScreen extends ConsumerWidget {
               if (notebook != null) _QuizSection(notebook: notebook),
               if (notebook != null) _AudioSection(notebook: notebook),
               const SizedBox(height: 20),
-              AfriqSectionHeader(title: 'Sources', count: sources.length),
+              AfriqSectionHeader(title: l10n.nbSources, count: sources.length),
               const SizedBox(height: 10),
               for (final source in sources) ...[
                 SourceTile(
@@ -112,23 +117,24 @@ class NotebookScreen extends ConsumerWidget {
     Notebook notebook,
     String value,
   ) async {
+    final l10n = AppLocalizations.of(context);
     switch (value) {
       case 'rename':
         final controller = TextEditingController(text: notebook.title);
         final newTitle = await showDialog<String>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Rename notebook'),
+            title: Text(l10n.nbRenameNotebook),
             content: TextField(controller: controller, autofocus: true),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
               FilledButton(
                 onPressed: () =>
                     Navigator.of(dialogContext).pop(controller.text),
-                child: const Text('Save'),
+                child: Text(l10n.save),
               ),
             ],
           ),
@@ -141,24 +147,24 @@ class NotebookScreen extends ConsumerWidget {
         final confirmed = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('Delete this notebook?'),
+            title: Text(l10n.nbDeleteConfirmTitle),
             content: Text(
-              'This removes "${notebook.title}" and its '
-              '${notebook.sourceCount} '
-              '${notebook.sourceCount == 1 ? 'source' : 'sources'} from this '
-              'device. This cannot be undone.',
+              l10n.nbDeleteConfirmMessage(
+                notebook.title,
+                notebook.sourceCount,
+              ),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.of(dialogContext).pop(false),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(
                   backgroundColor: Theme.of(context).colorScheme.error,
                 ),
                 onPressed: () => Navigator.of(dialogContext).pop(true),
-                child: const Text('Delete'),
+                child: Text(l10n.delete),
               ),
             ],
           ),
@@ -180,6 +186,7 @@ class _StudyActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final enabled = notebook.canGenerate;
 
     return Column(
@@ -190,7 +197,7 @@ class _StudyActions extends StatelessWidget {
             Expanded(
               child: _ActionCard(
                 icon: Icons.style_rounded,
-                label: 'Flashcards',
+                label: l10n.nbFlashcards,
                 enabled: enabled,
                 onTap: () => showGenerateDeckSheet(context, notebook),
               ),
@@ -199,7 +206,7 @@ class _StudyActions extends StatelessWidget {
             Expanded(
               child: _ActionCard(
                 icon: Icons.quiz_rounded,
-                label: 'Quiz',
+                label: l10n.nbQuiz,
                 enabled: enabled,
                 onTap: () => showGenerateQuizSheet(context, notebook),
               ),
@@ -208,19 +215,23 @@ class _StudyActions extends StatelessWidget {
             Expanded(
               child: _ActionCard(
                 icon: Icons.headphones_rounded,
-                label: 'Audio',
+                label: l10n.nbAudio,
                 enabled: enabled,
                 onTap: () => showGenerateAudioSheet(context, notebook),
               ),
             ),
           ],
         ),
+        if (enabled) ...[
+          const SizedBox(height: 10),
+          _AskTutorButton(notebook: notebook),
+        ],
         if (!enabled) ...[
           const SizedBox(height: 10),
           Text(
             notebook.isEmpty
-                ? 'Add a source to unlock these.'
-                : 'Waiting for a source to finish reading.',
+                ? l10n.nbUnlockHint
+                : l10n.nbWaitingHint,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -229,7 +240,67 @@ class _StudyActions extends StatelessWidget {
       ],
     );
   }
+}
 
+/// The AI tutor entry point: a distinct full-width button under the generate
+/// row, because asking questions is a different action from generating study
+/// material and deserves its own affordance.
+class _AskTutorButton extends StatelessWidget {
+  const _AskTutorButton({required this.notebook});
+
+  final Notebook notebook;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Material(
+      color: AfriqColors.purpleSoft,
+      borderRadius: BorderRadius.circular(14),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => TutorScreen(notebook: notebook),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Row(
+            children: [
+              const Icon(Icons.auto_awesome_rounded,
+                  color: AfriqColors.purple, size: 22),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.nbAskTutor,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w800,
+                        color: AfriqColors.purple,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      l10n.nbAskTutorSub,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: AfriqColors.purple.withValues(alpha: 0.8),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded,
+                  color: AfriqColors.purple),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The notebook's decks, shown only once at least one exists.
@@ -240,6 +311,7 @@ class _DeckSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final decks = ref.watch(decksProvider(notebook.id)).value ?? const [];
     if (decks.isEmpty) return const SizedBox.shrink();
 
@@ -247,7 +319,8 @@ class _DeckSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 22),
-        Text('Flashcard decks', style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.nbFlashcardDecks,
+            style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 10),
         for (final deck in decks) ...[
           DeckCard(
@@ -277,6 +350,7 @@ class _AudioSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final overviews =
         ref.watch(audioOverviewsProvider(notebook.id)).value ?? const [];
     if (overviews.isEmpty) return const SizedBox.shrink();
@@ -285,7 +359,8 @@ class _AudioSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 22),
-        Text('Audio overviews', style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.nbAudioOverviews,
+            style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 10),
         for (final overview in overviews) ...[
           AudioCard(
@@ -316,6 +391,7 @@ class _QuizSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final quizzes = ref.watch(quizzesProvider(notebook.id)).value ?? const [];
     if (quizzes.isEmpty) return const SizedBox.shrink();
 
@@ -323,7 +399,7 @@ class _QuizSection extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: 22),
-        Text('Quizzes', style: Theme.of(context).textTheme.titleSmall),
+        Text(l10n.nbQuizzes, style: Theme.of(context).textTheme.titleSmall),
         const SizedBox(height: 10),
         for (final quiz in quizzes) ...[
           QuizCard(

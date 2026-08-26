@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/theme/afriq_colors.dart';
 import '../common/study_pattern_background.dart';
 import '../../domain/models/flashcard.dart';
+import '../../l10n/app_localizations.dart';
 import 'flip_card.dart';
 import 'study_session.dart';
 
@@ -60,6 +61,7 @@ class _CountPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
@@ -67,7 +69,7 @@ class _CountPill extends StatelessWidget {
         borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
-        '$current of $total',
+        l10n.deckCountProgress(current, total),
         style: const TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w800,
@@ -151,6 +153,7 @@ class _CardStageState extends State<_CardStage>
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = widget.state;
     final card = state.current!;
     final revealed = state.answerRevealed;
@@ -176,7 +179,7 @@ class _CardStageState extends State<_CardStage>
                     left: 8,
                     child: _SwipeHint(
                       icon: Icons.refresh_rounded,
-                      label: 'Forgot',
+                      label: l10n.deckForgot,
                       color: Theme.of(context).colorScheme.error,
                       opacity: _dragX < 0 ? swipeProgress : 0,
                     ),
@@ -185,7 +188,7 @@ class _CardStageState extends State<_CardStage>
                     right: 8,
                     child: _SwipeHint(
                       icon: Icons.check_circle_rounded,
-                      label: 'Got it',
+                      label: l10n.deckGotIt,
                       color: AfriqColors.success,
                       opacity: _dragX > 0 ? swipeProgress : 0,
                     ),
@@ -240,6 +243,7 @@ class _QuestionFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return FlashcardFace(
       isAnswer: false,
       child: Column(
@@ -248,7 +252,7 @@ class _QuestionFace extends StatelessWidget {
         children: [
           Row(
             children: [
-              const _FaceLabel(text: 'QUESTION', onDark: true),
+              _FaceLabel(text: l10n.deckQuestion, onDark: true),
               const Spacer(),
               if (card.isLeech) const _LeechChip(),
             ],
@@ -307,13 +311,14 @@ class _AnswerFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return FlashcardFace(
       isAnswer: true,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _FaceLabel(text: 'ANSWER', onDark: false),
+          _FaceLabel(text: l10n.deckAnswer, onDark: false),
           const Spacer(),
           Flexible(
             flex: 6,
@@ -332,7 +337,7 @@ class _AnswerFace extends StatelessWidget {
           if (card.sourceTitle != null) ...[
             const SizedBox(height: 16),
             Text(
-              'From ${card.sourceTitle}',
+              l10n.deckFromSource(card.sourceTitle!),
               style: const TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
@@ -382,15 +387,16 @@ class _LeechChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: AfriqColors.goldLight.withValues(alpha: 0.25),
         borderRadius: BorderRadius.circular(999),
       ),
-      child: const Text(
-        'TRICKY',
-        style: TextStyle(
+      child: Text(
+        l10n.deckTricky,
+        style: const TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w900,
           letterSpacing: 0.9,
@@ -407,6 +413,7 @@ class _RevealHint extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -420,7 +427,7 @@ class _RevealHint extends StatelessWidget {
             ),
             const SizedBox(width: 7),
             Text(
-              'Tap the card to see the answer',
+              l10n.deckTapToReveal,
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
@@ -492,11 +499,12 @@ class _GradeButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          'How well did you know it?',
+          l10n.deckHowWell,
           style: TextStyle(
             fontSize: 12.5,
             fontWeight: FontWeight.w600,
@@ -571,6 +579,7 @@ class _NothingDue extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Center(
       child: Padding(
@@ -592,12 +601,10 @@ class _NothingDue extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 20),
-            Text('Nothing due right now', style: theme.textTheme.titleMedium),
+            Text(l10n.deckNothingDue, style: theme.textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              'Spaced repetition works by spreading reviews out. Come back '
-              'when these cards are due and you will remember more for less '
-              'work.',
+              l10n.deckNothingDueMessage,
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -619,6 +626,7 @@ class _SessionComplete extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context);
 
     return Center(
       child: SingleChildScrollView(
@@ -641,12 +649,10 @@ class _SessionComplete extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Session complete', style: theme.textTheme.headlineSmall),
+            Text(l10n.deckSessionComplete, style: theme.textTheme.headlineSmall),
             const SizedBox(height: 10),
             Text(
-              'You reviewed ${state.reviewed} '
-              '${state.reviewed == 1 ? 'card' : 'cards'} and knew '
-              '${state.accuracyPercent}% of them.',
+              l10n.deckSessionSummary(state.reviewed, state.accuracyPercent),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
@@ -657,13 +663,13 @@ class _SessionComplete extends StatelessWidget {
               width: double.infinity,
               child: FilledButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Done'),
+                child: Text(l10n.deckDone),
               ),
             ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: onRestart,
-              child: const Text('Study again'),
+              child: Text(l10n.deckStudyAgain),
             ),
           ],
         ),
