@@ -17,6 +17,7 @@ class PaperPdfService {
 
   static const String bucket = 'paper-pdfs';
 
+  /// The on-device folder that holds cached paper PDFs, created on first use.
   Future<Directory> _dir() async {
     final base = await getApplicationDocumentsDirectory();
     final dir = Directory(p.join(base.path, 'paper_pdfs'));
@@ -24,6 +25,7 @@ class PaperPdfService {
     return dir;
   }
 
+  /// The cache path a paper's PDF lives at, named by its paper id.
   Future<File> _cacheFile(String paperId) async {
     final dir = await _dir();
     return File(p.join(dir.path, '$paperId.pdf'));
@@ -46,6 +48,8 @@ class PaperPdfService {
       final bytes = await _client.storage
           .from(bucket)
           .download(storagePath)
+          // Generous, because paper PDFs are large and rural connections slow,
+          // but bounded so a stalled request still fails into the offline path.
           .timeout(const Duration(seconds: 45));
       final file = await _cacheFile(paperId);
       await file.writeAsBytes(bytes, flush: true);

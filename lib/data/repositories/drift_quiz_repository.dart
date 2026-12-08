@@ -51,6 +51,9 @@ class DriftQuizRepository implements QuizRepository {
     });
   }
 
+  /// Question count per quiz, as one grouped COUNT keyed by quiz id.
+  ///
+  /// Narrowed to a single quiz or a single notebook by whichever id is passed.
   Future<Map<String, int>> _questionCounts({
     String? notebookId,
     String? quizId,
@@ -75,14 +78,16 @@ class DriftQuizRepository implements QuizRepository {
 
   /// Attempt count, best score and most recent score per quiz.
   ///
-  /// Best score is computed in SQL. The most recent score cannot be expressed
-  /// as a plain aggregate, so it is read from a small second query rather than
-  /// pulling every attempt row into memory.
+  /// Completed attempts are pulled once, newest first, then folded in Dart:
+  /// best is the highest score and last is simply the first (newest) row.
+  /// Keeping it in Dart lets the "most recent score" — awkward to express as a
+  /// SQL aggregate — ride along in the same pass as the count and the best.
   Future<Map<String, ({int attempts, int? best, int? last})>> _attemptStats({
     String? notebookId,
     String? quizId,
   }) async {
-    // Scores are stored as counts, so the percentage is computed here.
+    // Completed attempts only, newest first. Loaded in full rather than
+    // aggregated because the most-recent score is needed alongside the best.
     final attempts = await (() {
       final q = _db.select(_db.quizAttempts)
         ..where((t) => t.completedAt.isNotNull())

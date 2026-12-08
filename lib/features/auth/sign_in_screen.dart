@@ -30,6 +30,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     super.dispose();
   }
 
+  /// Validates the fields locally, then attempts an email/password sign-in.
+  /// Failures land in the [_error] slot; success is handled by the router.
   Future<void> _signIn() async {
     final l10n = AppLocalizations.of(context);
     final auth = ref.read(authServiceProvider);
@@ -61,10 +63,13 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     }
   }
 
+  /// Surfaces a message in the error slot. Handed to child widgets (e.g. the
+  /// secondary sign-in options) so they can report a problem up on this screen.
   void _showMessage(String message) {
     setState(() => _error = message);
   }
 
+  /// Runs the Google OAuth flow. Same error/success handling as [_signIn].
   Future<void> _signInWithGoogle() async {
     final auth = ref.read(authServiceProvider);
     if (auth == null) {
@@ -154,6 +159,11 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     );
   }
 
+  /// Sends a reset link to whatever address is in the email field.
+  ///
+  /// Reuses the sign-in email box rather than prompting separately, so the
+  /// field has to be filled first. Success is a snackbar; the flow stays on
+  /// this screen either way.
   Future<void> _forgotPassword() async {
     final l10n = AppLocalizations.of(context);
     final email = _email.text.trim();
@@ -177,6 +187,8 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   }
 }
 
+/// Small white spinner sized to sit inside a filled button while a request
+/// is in flight, standing in for the button's label.
 class _ButtonSpinner extends StatelessWidget {
   const _ButtonSpinner();
 

@@ -151,6 +151,8 @@ class DriftDeckRepository implements DeckRepository {
     await (_db.delete(_db.flashcards)..where((t) => t.id.equals(cardId))).go();
   }
 
+  /// How many cards are due by the end of today, and when the next card after
+  /// that falls due. Feeds the home-screen nudge and its reminder scheduling.
   @override
   Future<({int dueNow, DateTime? nextDue})> dueSummary() async {
     final now = DateTime.now();

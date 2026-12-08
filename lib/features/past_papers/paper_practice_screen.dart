@@ -43,6 +43,8 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
 
   PastPaperQuestion get _question => _questions[_index];
 
+  // --- Answer flow ---
+
   void _select(int i) {
     if (_revealed) return;
     setState(() => _selected = i);
@@ -276,6 +278,12 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
     );
   }
 
+  /// The colour/icon state a given option should show right now.
+  ///
+  /// Before revealing, an option is just idle or highlighted as the pick.
+  /// After revealing, the correct option always shows correct, and only the
+  /// student's own wrong pick is marked wrong — untouched options stay idle so
+  /// the eye lands on the two that matter.
   _OptionState _stateFor(int index) {
     if (!_revealed) {
       return _selected == index ? _OptionState.selected : _OptionState.idle;
@@ -286,6 +294,7 @@ class _PaperPracticeScreenState extends ConsumerState<PaperPracticeScreen> {
   }
 }
 
+/// Visual state of a single answer tile, driving its colour and badge.
 enum _OptionState { idle, selected, correct, wrong }
 
 class _OptionTile extends StatelessWidget {

@@ -46,8 +46,8 @@ class _FlipCardState extends State<FlipCard>
       duration: const Duration(milliseconds: 520),
       value: widget.showBack ? 1 : 0,
     );
-    // easeOutBack overshoots slightly at the end, which gives the card a
-    // small settle instead of stopping dead.
+    // easeInOutCubic accelerates into the turn and eases out of it, so the
+    // flip starts and finishes gently rather than snapping at either end.
     _turn = CurvedAnimation(
       parent: _controller,
       curve: Curves.easeInOutCubic,
@@ -57,6 +57,8 @@ class _FlipCardState extends State<FlipCard>
   @override
   void didUpdateWidget(FlipCard oldWidget) {
     super.didUpdateWidget(oldWidget);
+    // The parent flips the card declaratively by toggling showBack; translate
+    // that prop change into the matching animation direction.
     if (widget.showBack != oldWidget.showBack) {
       if (widget.showBack) {
         _controller.forward();

@@ -10,6 +10,11 @@ class ProfileRepository {
 
   final SupabaseClient _client;
 
+  /// Sets — or clears — the signed-in user's display name.
+  ///
+  /// A name that trims to empty is written as null rather than "", so the app
+  /// falls back to a default instead of rendering a blank. The updated_at
+  /// stamp lets other devices tell which write is the newer one.
   Future<void> updateDisplayName(String displayName) async {
     final user = _client.auth.currentUser;
     if (user == null) throw StateError('Not signed in');

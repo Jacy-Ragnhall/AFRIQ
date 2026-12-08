@@ -24,6 +24,8 @@ enum ReviewGrade {
 
   final String label;
 
+  /// Parses a stored/wire value back to a grade, defaulting to [good] for
+  /// anything unrecognised so a stale or corrupt value never blocks a review.
   static ReviewGrade fromWire(String value) => ReviewGrade.values.firstWhere(
         (g) => g.wireName == value,
         orElse: () => ReviewGrade.good,
@@ -114,6 +116,11 @@ class Flashcard {
   /// genuinely hard — surfaced in the UI so the student can edit or delete it.
   bool get isLeech => lapses >= 4;
 
+  /// Returns a copy with the given fields replaced.
+  ///
+  /// Identity and provenance — id, deck, notebook, source, createdAt — are
+  /// held fixed and cannot be passed in: a review or an edit changes a card's
+  /// content and schedule, never which card it is or where it came from.
   Flashcard copyWith({
     String? question,
     String? answer,
@@ -147,6 +154,10 @@ class Flashcard {
     );
   }
 
+  // Equality covers only the fields a rebuilt list cares about: content,
+  // schedule position (dueAt/repetitions), and suspension. The finer SM-2
+  // bookkeeping (easeFactor, lapses, timestamps) is left out on purpose so
+  // lists do not churn on changes the student cannot see.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

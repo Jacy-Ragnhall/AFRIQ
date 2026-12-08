@@ -19,9 +19,12 @@ class AudioActions {
         );
   }
 
+  /// Removes an overview and its generated audio.
   Future<void> delete(String overviewId) =>
       _ref.read(audioRepositoryProvider).deleteOverview(overviewId);
 }
 
+/// The write-side entry point for audio; read-side data comes from
+/// [audioRepositoryProvider]'s streams instead.
 final audioActionsProvider =
     Provider<AudioActions>((ref) => AudioActions(ref));

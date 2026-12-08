@@ -163,6 +163,7 @@ class AfriqSectionHeader extends StatelessWidget {
           AfriqPill(label: '$count'),
         ],
         const Spacer(),
+        // Null-aware element: the trailing action is included only when set.
         ?action,
       ],
     );

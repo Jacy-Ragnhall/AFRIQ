@@ -165,6 +165,7 @@ class _AudioPlayerScreenState extends ConsumerState<AudioPlayerScreen>
   }
 }
 
+/// The scrolling transcript. Each segment is tappable to seek playback to it.
 class _ScriptList extends StatelessWidget {
   const _ScriptList({required this.state, required this.onTapSegment});
 
@@ -188,6 +189,9 @@ class _ScriptList extends StatelessWidget {
   }
 }
 
+/// One line of the transcript, styled by where playback has reached: the
+/// current segment is highlighted, already-spoken ones fade, upcoming ones sit
+/// at full contrast.
 class _SegmentTile extends StatelessWidget {
   const _SegmentTile({
     required this.segment,
@@ -258,6 +262,8 @@ class _SegmentTile extends StatelessWidget {
   }
 }
 
+/// The pinned bottom transport bar: progress, position readout, speed, and the
+/// skip/play buttons. All of it disables together when the engine has errored.
 class _PlayerControls extends StatelessWidget {
   const _PlayerControls({required this.state, required this.controller});
 

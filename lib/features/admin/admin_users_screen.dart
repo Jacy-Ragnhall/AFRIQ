@@ -168,6 +168,8 @@ class _UserCard extends ConsumerWidget {
     }
   }
 
+  /// Opens a role picker and, on a real change, writes the new role. The
+  /// database re-checks super-admin, so a rejected write surfaces an error.
   Future<void> _changeRole(BuildContext context, WidgetRef ref) async {
     final chosen = await showModalBottomSheet<UserRole>(
       context: context,
@@ -186,6 +188,9 @@ class _UserCard extends ConsumerWidget {
                 ],
               ),
             ),
+            // The sheet returns the chosen role by popping on tap, so it uses
+            // the per-tile groupValue/onChanged (now deprecated in favour of a
+            // wrapping RadioGroup) rather than tracking selection in state.
             for (final role in UserRole.values)
               RadioListTile<UserRole>(
                 value: role,
@@ -218,6 +223,8 @@ class _UserCard extends ConsumerWidget {
     }
   }
 
+  /// Edits the user's display name. An empty box is a valid answer (clears the
+  /// name); only dismissing the dialog, which returns null, cancels.
   Future<void> _rename(BuildContext context, WidgetRef ref) async {
     final controller = TextEditingController(text: user.displayName ?? '');
     final name = await showDialog<String>(

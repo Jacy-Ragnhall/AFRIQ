@@ -104,6 +104,9 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
 
   QuizQuestion get _question => _questions[_index];
 
+  /// Locks in the chosen answer and scores it against the correct index.
+  /// Idempotent: a second call after the reveal, or with nothing selected,
+  /// is a no-op.
   void _reveal() {
     if (_revealed || _selected == null) return;
     setState(() {
@@ -112,6 +115,7 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
     });
   }
 
+  /// Moves to the next question, or ends the round on the last one.
   void _next() {
     if (_index >= _questions.length - 1) {
       _finish();
@@ -124,6 +128,8 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
     });
   }
 
+  /// Folds this round's results back into the store exactly once, then flips
+  /// to the summary. Guarded by [_recorded] so a rebuild can't double-count.
   Future<void> _finish() async {
     if (!_recorded) {
       _recorded = true;
@@ -138,6 +144,10 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
   Widget build(BuildContext context) {
     final async = ref.watch(weakQuestionsProvider);
     final loaded = async.value ?? const <QuizQuestion>[];
+    // Snapshot the weak set once, on first arrival, then work from our own
+    // copy. Finishing a round records results and invalidates the provider,
+    // which shrinks the weak set — we must not let that reshuffle the list
+    // out from under a session the student is still working through.
     if (_questions.isEmpty && loaded.isNotEmpty) {
       _questions = loaded;
     }
@@ -262,6 +272,8 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
     );
   }
 
+  /// The visual state for option [i]. Before the reveal only the chosen option
+  /// stands out; after it, the correct answer and any wrong pick are marked.
   _OptionState _stateFor(int i) {
     if (!_revealed) {
       return _selected == i ? _OptionState.selected : _OptionState.idle;
@@ -272,8 +284,10 @@ class _WeakReviewScreenState extends ConsumerState<WeakReviewScreen> {
   }
 }
 
+/// Visual state of an answer option, driving its border, fill, and badge.
 enum _OptionState { idle, selected, correct, wrong }
 
+/// A single tappable answer row, coloured by its [_OptionState].
 class _Option extends StatelessWidget {
   const _Option({
     required this.letter,
@@ -360,6 +374,8 @@ class _Option extends StatelessWidget {
   }
 }
 
+/// End-of-round score screen, with a reminder that the ones answered right
+/// this time will drop out of the weak set.
 class _ReviewSummary extends StatelessWidget {
   const _ReviewSummary({required this.correct, required this.total});
 

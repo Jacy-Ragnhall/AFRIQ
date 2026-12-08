@@ -18,7 +18,10 @@ Future<void> showGenerateDeckSheet(
   await showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
-    // Generation can take a while; dismissing mid-flight would strand it.
+    // Kept dismissible: generation can take a while, and a student who
+    // changes their mind should not be trapped waiting. If they leave
+    // mid-flight the request keeps running; the `mounted` guards in
+    // _generate simply skip navigating into the finished deck.
     isDismissible: true,
     builder: (_) => _GenerateDeckSheet(notebook: notebook),
   );
@@ -38,6 +41,11 @@ class _GenerateDeckSheetState extends ConsumerState<_GenerateDeckSheet> {
   bool _generating = false;
   String? _error;
 
+  /// Runs generation, then pushes straight into studying the new deck.
+  ///
+  /// Two failure paths: an [AiException] carries a message written for the
+  /// student and is shown as-is, while anything unexpected falls back to a
+  /// generic error. Either way the sheet stays open so they can retry.
   Future<void> _generate() async {
     final l10n = AppLocalizations.of(context);
     setState(() {

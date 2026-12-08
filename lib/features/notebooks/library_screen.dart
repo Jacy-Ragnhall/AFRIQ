@@ -238,6 +238,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               itemCount: visible.length + 1,
               separatorBuilder: (_, _) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
+                // Row 0 is the header (greeting, or match count while
+                // searching), baked into the list so it scrolls with cards.
                 if (index == 0) {
                   return _searching && _query.trim().isNotEmpty
                       ? _ResultCount(count: visible.length)

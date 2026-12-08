@@ -32,6 +32,11 @@ class AdminPaperRepository {
     return papers;
   }
 
+  /// Pulls the question count out of Supabase's aggregate embed.
+  ///
+  /// `past_paper_questions(count)` comes back as a one-element list wrapping a
+  /// `{count: n}` map; anything unexpected falls back to zero rather than
+  /// throwing, since a missing count should not break the paper list.
   int _count(Map<String, dynamic> row) {
     final embedded = row['past_paper_questions'];
     if (embedded is List && embedded.isNotEmpty) {

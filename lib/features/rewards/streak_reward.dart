@@ -64,6 +64,8 @@ class StreakRewardCard extends ConsumerWidget {
     );
   }
 
+  /// Runs the claim flow: collect the phone and network, file the claim, then
+  /// notify both the fulfilment team and the student.
   Future<void> _claim(BuildContext context, WidgetRef ref, int streak) async {
     final result = await showModalBottomSheet<({String phone, MobileNetwork net})>(
       context: context,
@@ -112,8 +114,14 @@ class StreakRewardCard extends ConsumerWidget {
   }
 }
 
+/// The mood a reward card wears, mapped to a colour trio inside [_Card].
 enum _Tone { gold, calm, soft }
 
+/// The shared presentation for every reward-card state.
+///
+/// One widget serves the teaser, the claim prompt and the "on the way"
+/// confirmation so they stay visually identical apart from colour, icon, and
+/// the optional progress bar or action button.
 class _Card extends StatelessWidget {
   const _Card({
     required this.tone,

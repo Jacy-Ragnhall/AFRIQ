@@ -90,6 +90,9 @@ class DeckCard extends StatelessWidget {
     );
   }
 
+  /// The dot-separated status line: card total first, then due and new counts,
+  /// "all caught up" when there is nothing to study, and an offline tag for
+  /// locally generated decks.
   String _subtitle(AppLocalizations l10n) {
     final parts = <String>[
       l10n.deckCards(deck.cardCount),
@@ -105,6 +108,7 @@ class DeckCard extends StatelessWidget {
     return parts.join(' Â· ');
   }
 
+  /// The overflow-menu sheet. Delete is the only action for now.
   void _showOptions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(

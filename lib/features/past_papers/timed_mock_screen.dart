@@ -29,11 +29,15 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
   final Map<int, int> _answers = {};
   int _index = 0;
 
+  // Countdown state. `_started` guards the one-time kick-off in build; once
+  // `_submitted` flips, the whole screen switches to the results view.
   Timer? _timer;
   late Duration _total;
   Duration _remaining = Duration.zero;
   bool _started = false;
   bool _submitted = false;
+
+  // --- Lifecycle ---
 
   @override
   void dispose() {
@@ -41,6 +45,13 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
     super.dispose();
   }
 
+  // --- Timer & submission ---
+
+  /// Starts the countdown once the questions are in.
+  ///
+  /// The clock is sized to the paper and ticks once a second; when a single
+  /// second is left it auto-submits, so an unfinished paper is still scored
+  /// rather than left hanging.
   void _start() {
     _started = true;
     // A minute per question, with a five-minute floor so a short paper still
@@ -58,11 +69,13 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
     });
   }
 
+  /// Stops the clock and flips to the results view.
   void _submit() {
     _timer?.cancel();
     if (mounted) setState(() => _submitted = true);
   }
 
+  /// Asks before scoring, warning about any questions still left blank.
   Future<void> _confirmSubmit() async {
     final unanswered = _questions.length - _answers.length;
     final confirmed = await showDialog<bool>(
@@ -91,6 +104,9 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
     if (confirmed ?? false) _submit();
   }
 
+  /// Guards the back gesture. Leaving mid-sitting discards the attempt, so
+  /// confirm first; once submitted there is nothing left to lose, so it
+  /// returns true straight away.
   Future<bool> _confirmLeave() async {
     if (_submitted) return true;
     final leave = await showDialog<bool>(
@@ -117,6 +133,8 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
     );
     return leave ?? false;
   }
+
+  // --- Build ---
 
   @override
   Widget build(BuildContext context) {
@@ -188,6 +206,7 @@ class _TimedMockScreenState extends ConsumerState<TimedMockScreen> {
   }
 }
 
+/// Formats a duration like a stopwatch: `m:ss`, or `h:mm:ss` past an hour.
 String _clock(Duration d) {
   final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
   final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
@@ -195,6 +214,8 @@ String _clock(Duration d) {
   return h > 0 ? '$h:$m:$s' : '$m:$s';
 }
 
+/// The live exam view: one question at a time, a strip of numbered dots to
+/// jump around, the running clock in the app bar, and forward/back controls.
 class _SittingView extends StatelessWidget {
   const _SittingView({
     required this.paper,
@@ -393,6 +414,8 @@ class _SittingView extends StatelessWidget {
   }
 }
 
+/// One selectable answer during the sitting. Deliberately shows no right/wrong
+/// colouring — that is withheld until the whole paper is submitted.
 class _MockOption extends StatelessWidget {
   const _MockOption({
     required this.letter,
@@ -586,6 +609,8 @@ class _ResultsView extends StatelessWidget {
   }
 }
 
+/// One question in the post-submit review: the prompt, every option marked up
+/// as correct/chosen/other, and the explanation when the paper carries one.
 class _ReviewCard extends StatelessWidget {
   const _ReviewCard({
     required this.number,
@@ -685,6 +710,8 @@ class _ReviewCard extends StatelessWidget {
   }
 }
 
+/// One answer line in the review: green for the correct option, red for a
+/// wrong choice the student made, plain for the rest.
 class _ReviewOption extends StatelessWidget {
   const _ReviewOption({
     required this.text,

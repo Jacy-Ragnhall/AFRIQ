@@ -56,6 +56,9 @@ class RewardClaim {
   /// Still awaiting fulfilment — the student should not open a second claim.
   bool get isOpen => status == ClaimStatus.pending;
 
+  /// Builds a claim from a Supabase row, or null when the row is missing its
+  /// identifying fields — a malformed row is dropped rather than crashing the
+  /// list it belongs to.
   static RewardClaim? fromRow(Map<String, dynamic> row) {
     final id = row['id'];
     final phone = row['phone'];

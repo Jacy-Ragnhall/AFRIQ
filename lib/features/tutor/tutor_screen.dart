@@ -72,6 +72,8 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
 
     try {
       final answer = await ref.read(aiServiceProvider).answerFromSources(
+            // Non-null is safe: the composer only exists once `enoughText`
+            // held, which requires source text to have loaded.
             sourceText: _sourceText!,
             question: question,
             // Keep the last few turns so follow-ups have context without
@@ -103,6 +105,8 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
   }
 
   void _scrollToEnd() {
+    // Wait a frame: the new bubble must be laid out before its height counts
+    // toward maxScrollExtent, otherwise the scroll stops short of the bottom.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
@@ -143,6 +147,9 @@ class _TutorScreenState extends ConsumerState<TutorScreen> {
         ),
       ),
       body: StudyPatternBackground(
+        // Gate in order of what the student can do about it: wait for sources
+        // to load, then the build-level "no AI key" wall, then the fixable
+        // "add a source" prompt, and only then the chat itself.
         child: _loadingSources
             ? const Center(child: CircularProgressIndicator())
             : !ai.isReal

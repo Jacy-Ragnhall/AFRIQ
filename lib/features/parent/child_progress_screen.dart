@@ -39,6 +39,8 @@ class ChildProgressScreen extends ConsumerWidget {
   }
 }
 
+/// The populated view: streak card, the headline stats grid, and a plain-spoken
+/// note about what a parent can and cannot see.
 class _Summary extends StatelessWidget {
   const _Summary({required this.progress});
 
@@ -131,6 +133,8 @@ class _Summary extends StatelessWidget {
   }
 }
 
+/// The hero card: current streak and a one-line read on whether the child is
+/// keeping up or has gone quiet for a few days.
 class _StreakCard extends StatelessWidget {
   const _StreakCard({required this.progress});
 
@@ -195,6 +199,8 @@ class _StreakCard extends StatelessWidget {
   }
 }
 
+/// A single stat: icon, big number, and a label. Callers singularise the
+/// label for a count of one ("1 quiz taken" vs "3 quizzes taken").
 class _StatTile extends StatelessWidget {
   const _StatTile({
     required this.icon,
@@ -243,11 +249,14 @@ class _StatTile extends StatelessWidget {
   }
 }
 
+/// Shown when the child is linked but has no synced study activity yet.
 class _NoActivity extends StatelessWidget {
   const _NoActivity();
 
   @override
   Widget build(BuildContext context) {
+    // A scrollable ListView (not a Column) so the parent's pull-to-refresh
+    // still has something to grab even when there is nothing to show.
     return ListView(
       children: [
         SizedBox(height: 100),
@@ -283,11 +292,14 @@ class _NoActivity extends StatelessWidget {
   }
 }
 
+/// Shown when the progress fetch fails. Recoverable, so it invites a retry
+/// (the surrounding RefreshIndicator re-runs the fetch on pull-down).
 class _LoadError extends StatelessWidget {
   const _LoadError();
 
   @override
   Widget build(BuildContext context) {
+    // ListView again, so pull-to-refresh works from the error state too.
     return ListView(
       children: [
         SizedBox(height: 100),

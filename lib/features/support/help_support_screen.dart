@@ -83,9 +83,16 @@ class HelpSupportScreen extends ConsumerStatefulWidget {
 class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   final _input = TextEditingController();
   final _scroll = ScrollController();
+
+  // Two lists on purpose. [_messages] is everything painted on screen,
+  // including error bubbles; [_history] is only the clean question/answer
+  // pairs fed back to the model as context, so a failed turn never poisons
+  // the next prompt.
   final List<_Msg> _messages = [];
   final List<TutorExchange> _history = [];
   bool _sending = false;
+
+  // --- Lifecycle ---
 
   @override
   void dispose() {
@@ -94,6 +101,10 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     super.dispose();
   }
 
+  // --- Actions ---
+
+  /// Sends [preset] (a tapped FAQ) or the composer text to the support bot and
+  /// appends the reply. Ignores empty input and re-entrant taps while sending.
   Future<void> _send([String? preset]) async {
     final question = (preset ?? _input.text).trim();
     if (question.isEmpty || _sending) return;
@@ -104,6 +115,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     });
     _scrollToEnd();
     try {
+      // Only the last six turns go back as context: enough for a follow-up to
+      // make sense, while keeping the prompt (and its cost) bounded.
       final answer = await ref.read(aiServiceProvider).answerSupport(
             appInfo: kAfriqHelpGuide,
             question: question,
@@ -179,8 +192,12 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
     }
   }
 
+  // --- Build ---
+
   @override
   Widget build(BuildContext context) {
+    // No configured model means no bot: the composer and FAQ chips are hidden
+    // and the screen becomes a plain "reach a person" page.
     final botAvailable = ref.watch(aiServiceProvider).isReal;
 
     return Scaffold(
@@ -232,6 +249,8 @@ class _HelpSupportScreenState extends ConsumerState<HelpSupportScreen> {
   }
 }
 
+/// One line in the transcript: the text plus who (or what) it came from, which
+/// decides how the bubble is styled.
 class _Msg {
   const _Msg(this.text, this.kind);
   _Msg.user(String t) : this(t, _K.user);
@@ -243,6 +262,8 @@ class _Msg {
 
 enum _K { user, bot, error }
 
+/// A single chat bubble. Right-aligned and purple for the student; left-aligned
+/// and surface-coloured for the bot; red-tinted for an error notice.
 class _Bubble extends StatelessWidget {
   const _Bubble({required this.msg});
   final _Msg msg;

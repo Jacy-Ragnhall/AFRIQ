@@ -47,6 +47,10 @@ class ProgressRepository {
             ..where((t) => t.userId.equals(userId) & t.day.equals(day)))
           .getSingleOrNull();
 
+      // Keep the higher of the stored best and this attempt. The switch is
+      // just the null-handling: either side may be absent (no row yet, or a
+      // card-only bump with no quiz), and only when both are null is there no
+      // best to record.
       final bestQuiz = switch ((existing?.quizBestPercent, quizPercent)) {
         (final int a, final int b) => a > b ? a : b,
         (final int a, null) => a,

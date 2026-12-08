@@ -59,6 +59,9 @@ class _PastPapersScreenState extends ConsumerState<PastPapersScreen> {
     );
   }
 
+  /// Turns a loaded result into the body slivers: an optional offline banner,
+  /// the exam-type filter bar, then either the filtered papers or an empty
+  /// state. Kept out of [build] so the loading/error/data switch stays legible.
   List<Widget> _buildContent(PaperResult<PastPaper> result) {
     final all = result.items;
     final papers = _filterWire == null
@@ -193,6 +196,8 @@ class _PastPapersHeader extends StatelessWidget {
   }
 }
 
+/// Horizontal strip of exam-type chips, led by an "All" chip that clears the
+/// filter. Only the wires actually present in the bank get a chip.
 class _FilterBar extends StatelessWidget {
   const _FilterBar({
     required this.wires,
@@ -232,6 +237,8 @@ class _FilterBar extends StatelessWidget {
   }
 }
 
+/// A pill-shaped filter toggle: filled purple when selected, outlined
+/// otherwise.
 class _Chip extends StatelessWidget {
   const _Chip({
     required this.label,
@@ -274,6 +281,8 @@ class _Chip extends StatelessWidget {
   }
 }
 
+/// One row in the bank: a gold year badge, the subject and its subtitle, and
+/// a footer saying what the paper offers (in-app questions, a PDF, or both).
 class _PaperCard extends StatelessWidget {
   const _PaperCard({required this.paper});
 

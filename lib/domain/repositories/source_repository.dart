@@ -5,10 +5,14 @@ abstract interface class SourceRepository {
   /// Live list of the sources in a notebook, oldest first.
   Stream<List<Source>> watchSources(String notebookId);
 
+  /// One-shot read of a notebook's sources, oldest first.
   Future<List<Source>> listSources(String notebookId);
 
+  /// Looks up a single source by id, or null if it no longer exists.
   Future<Source?> findById(String id);
 
+  /// Inserts or updates a source's metadata row (not its body text — see
+  /// [writeText]).
   Future<void> save(Source source);
 
   /// Deletes the source, its extracted text and its file on disk.

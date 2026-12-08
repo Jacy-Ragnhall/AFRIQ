@@ -69,6 +69,8 @@ class AudioCard extends StatelessWidget {
     );
   }
 
+  /// The "duration · parts" summary line, tagged as offline when the audio was
+  /// generated on-device rather than from the cloud voice.
   String _subtitle(AppLocalizations l10n) {
     final parts = <String>[
       overview.durationLabel,
@@ -78,6 +80,7 @@ class AudioCard extends StatelessWidget {
     return parts.join(' Â· ');
   }
 
+  /// The overflow menu; today it only offers deleting the overview.
   void _showOptions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(

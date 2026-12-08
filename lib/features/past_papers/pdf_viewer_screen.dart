@@ -26,9 +26,14 @@ class PdfViewerScreen extends ConsumerStatefulWidget {
 }
 
 class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
+  // Download state: the cached file, and whether we are still fetching it or
+  // gave up. All three are set together at the end of _load.
   File? _file;
   bool _loading = true;
   bool _failed = false;
+
+  // Render state: page count and current page, filled in by the PDF view's
+  // callbacks and shown as the "3 / 12" counter in the app bar.
   int _pages = 0;
   int _current = 0;
 

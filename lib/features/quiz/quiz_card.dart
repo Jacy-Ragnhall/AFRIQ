@@ -68,6 +68,8 @@ class QuizCard extends StatelessWidget {
     );
   }
 
+  /// The dotted one-liner under the title: question count, then whether it has
+  /// been attempted, then an "offline" tag for quizzes generated without AI.
   String _subtitle(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final parts = <String>[
@@ -85,6 +87,7 @@ class QuizCard extends StatelessWidget {
     return parts.join(' Â· ');
   }
 
+  /// The overflow (three-dot) menu. Just delete, for now.
   void _showOptions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(

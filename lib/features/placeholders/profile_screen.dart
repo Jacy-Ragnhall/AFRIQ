@@ -331,6 +331,8 @@ class _ProfileBody extends ConsumerWidget {
     }
   }
 
+  /// Confirms behind a dialog, then permanently deletes the account. Kept
+  /// separate and dangerous-looking because it cannot be undone.
   Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -376,6 +378,10 @@ class _ProfileBody extends ConsumerWidget {
     }
   }
 
+  /// Renames the account from a small dialog, then refreshes the profile.
+  ///
+  /// Skips the write when the name is blank or unchanged, so a stray tap on the
+  /// name never files a no-op update.
   Future<void> _editName(
     BuildContext context,
     WidgetRef ref,
@@ -425,6 +431,7 @@ class _ProfileBody extends ConsumerWidget {
     }
   }
 
+  /// Confirms behind a dialog, then clears the session.
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
@@ -484,6 +491,7 @@ class _Avatar extends StatelessWidget {
   }
 }
 
+/// The coloured role chip shown under the name (STUDENT, ADMIN, and so on).
 class _RoleBadge extends StatelessWidget {
   const _RoleBadge({required this.role});
 

@@ -19,6 +19,7 @@ class QuizResultView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final l10n = AppLocalizations.of(context);
+    // 50% is the pass mark most GCE papers use; it drives the green/red split.
     final passed = state.scorePercent >= 50;
 
     return ListView(

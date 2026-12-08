@@ -15,6 +15,8 @@ enum SourceKind {
   const SourceKind(this.wireName);
   final String wireName;
 
+  /// Parses a persisted [wireName]; an unrecognised value falls back to
+  /// [file] rather than throwing on unexpected stored data.
   static SourceKind fromWire(String value) => SourceKind.values.firstWhere(
         (k) => k.wireName == value,
         orElse: () => SourceKind.file,
@@ -38,11 +40,15 @@ enum SourceStatus {
   const SourceStatus(this.wireName);
   final String wireName;
 
+  /// Parses a persisted [wireName]; an unrecognised value falls back to
+  /// [pending] rather than throwing on unexpected stored data.
   static SourceStatus fromWire(String value) => SourceStatus.values.firstWhere(
         (s) => s.wireName == value,
         orElse: () => SourceStatus.pending,
       );
 
+  /// True once ingestion has finished, whether it succeeded or failed. Lets
+  /// the UI stop polling or spinning without caring which end state it hit.
   bool get isTerminal => this == ready || this == failed;
 }
 
@@ -112,6 +118,8 @@ class Source {
     int? sizeBytes,
     int? charCount,
     String? errorMessage,
+    // A nullable arg can't tell "leave as-is" (null) from "set to null", so
+    // clearing an old error on a retry needs its own explicit flag.
     bool clearError = false,
     String? languageCode,
     DateTime? updatedAt,
@@ -134,6 +142,11 @@ class Source {
     );
   }
 
+  // Equality is deliberately partial: it ignores the file-metadata fields
+  // (storagePath, url, mimeType, sizeBytes, errorMessage) and compares only
+  // identity plus the fields a source list actually renders. updatedAt already
+  // moves on any real change, so this stays cheap while still letting widgets
+  // that hold a Source detect one that matters to them.
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||

@@ -15,6 +15,8 @@ import 'data/local/storage_paths.dart';
 import 'data/repositories/exam_type_repository.dart';
 import 'l10n/app_localizations.dart';
 
+/// Boots the app: resolve the handful of dependencies the widget tree needs
+/// synchronously, then hand them to a [ProviderScope] and start rendering.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -47,6 +49,8 @@ Future<void> main() async {
   );
 }
 
+/// Brings up the Supabase client when a backend is configured; best-effort,
+/// so it never throws.
 Future<void> _initialiseSupabase() async {
   if (!AfriqConfig.hasSupabase) return;
   try {
@@ -67,6 +71,8 @@ Future<void> _initialiseSupabase() async {
   }
 }
 
+/// Root widget: builds the routed, localized [MaterialApp] and owns the
+/// app-wide startup that has to run once the widget tree exists.
 class AfriqApp extends ConsumerStatefulWidget {
   const AfriqApp({super.key});
 

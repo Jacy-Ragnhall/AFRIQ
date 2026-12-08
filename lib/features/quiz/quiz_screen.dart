@@ -69,6 +69,8 @@ class QuizScreen extends ConsumerWidget {
   }
 }
 
+/// The live question: type label, prompt, the answer options, and the single
+/// advance button pinned to the bottom.
 class _QuestionView extends StatelessWidget {
   const _QuestionView({
     required this.question,
@@ -149,6 +151,8 @@ class _QuestionView extends StatelessWidget {
   }
 }
 
+/// One selectable answer, marked only as chosen or not — see the build note
+/// on why right/wrong colouring is withheld until the results screen.
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     required this.label,
@@ -223,6 +227,7 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
+/// Empty state for a quiz that loaded but has no usable questions.
 class _NoQuestions extends StatelessWidget {
   const _NoQuestions();
 

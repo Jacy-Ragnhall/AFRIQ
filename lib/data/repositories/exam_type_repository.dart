@@ -50,6 +50,8 @@ class ExamTypeRepository {
     });
   }
 
+  /// Toggles a type's visibility (its `active` flag) without touching its
+  /// label or ordering — the light-touch alternative to a full [upsert].
   Future<void> setActive(String wire, {required bool active}) async {
     await _client.from('exam_types').update({
       'active': active,
@@ -57,6 +59,7 @@ class ExamTypeRepository {
     }).eq('wire', wire);
   }
 
+  /// Persists the list as JSON under [_cacheKey] for the offline fallback.
   Future<void> _writeCache(List<ExamType> types) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(

@@ -216,6 +216,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
     if (wasPlaying) await play();
   }
 
+  // --- Playback ---
+
   Future<void> play() async {
     if (state.playing || state.segments.isEmpty || state.error != null) return;
 
@@ -262,6 +264,8 @@ class AudioPlayerController extends Notifier<AudioPlayerState> {
   }
 
   Future<void> togglePlay() => state.playing ? pause() : play();
+
+  // --- Seeking & navigation ---
 
   /// Jumps to a segment. Resumes speaking from there if already playing.
   Future<void> seekTo(int index) async {

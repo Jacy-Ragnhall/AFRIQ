@@ -46,6 +46,9 @@ class AdminExamsScreen extends ConsumerWidget {
     );
   }
 
+  /// Opens the add/edit sheet and upserts the result. A null [existing] means
+  /// a new exam; [all] is passed through so the sheet can enforce a unique id
+  /// and pick the next sort position.
   Future<void> _edit(
     BuildContext context,
     WidgetRef ref,
@@ -69,6 +72,8 @@ class AdminExamsScreen extends ConsumerWidget {
     }
   }
 
+  /// Flips an exam's visibility to students. Hiding is preferred over deleting
+  /// so past papers already tagged to the exam keep their reference.
   Future<void> _toggle(
     BuildContext context,
     WidgetRef ref,
@@ -128,6 +133,11 @@ class _ExamRow extends StatelessWidget {
   }
 }
 
+/// Bottom sheet for creating or editing one exam type.
+///
+/// The wire id is derived from the name only when creating: an existing exam
+/// keeps its id so past papers already keyed to it are not orphaned. The
+/// full list is needed to reject a duplicate id and to place a new exam last.
 class _ExamEditSheet extends StatefulWidget {
   const _ExamEditSheet({required this.existing, required this.all});
 

@@ -56,23 +56,28 @@ abstract final class AfriqColors {
   static const Color hairline = Color(0xFFE8E6EE);
 
   // --- Dark mode neutrals ---------------------------------------------
+  // Stand in for the light neutrals under dark mode; the theme wires them
+  // into the ColorScheme, and the context accessors above hide the switch.
   static const Color darkCanvas = Color(0xFF141019);
   static const Color darkSurface = Color(0xFF1E1826);
   static const Color darkHairline = Color(0xFF322A3D);
 
   // --- Semantic --------------------------------------------------------
+  // The success set follows the gold pattern: a base for icons/text, a soft
+  // tint to sit behind it, and a darker "ink" that stays legible as type.
   static const Color success = Color(0xFF1E7A4C);
   static const Color successSoft = Color(0xFFDCF2E5);
   static const Color successInk = Color(0xFF14532D);
   static const Color warning = Color(0xFFB45309);
   static const Color danger = Color(0xFFB3261E);
 
-  // --- Semantic, theme-aware colours ------------------------------------
+  // --- A note on theme-aware colours ------------------------------------
   //
   // [ink], [inkMuted] and [canvas] above are the LIGHT values and are still
   // correct wherever the surface behind them is fixed — white text on the
   // purple gradient, for instance. Anywhere the surface follows the theme,
-  // use the context accessors below instead, or the text turns dark-on-dark.
+  // use the context accessors at the top of this file instead, or the text
+  // turns dark-on-dark.
 
   // --- Brand fills -----------------------------------------------------
   // Deliberately FLAT: the app uses plain, solid colour with no gradients, for

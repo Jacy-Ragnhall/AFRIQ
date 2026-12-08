@@ -55,6 +55,8 @@ class EmptyState extends StatelessWidget {
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
+            // The button appears only when a caller supplies both a label and
+            // a handler, so a half-configured action never renders.
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: 24),
               FilledButton.icon(

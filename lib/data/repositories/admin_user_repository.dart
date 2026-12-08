@@ -15,6 +15,8 @@ class AdminUserRepository {
   /// Every account, newest first.
   Future<List<ManagedUser>> listUsers() async {
     final rows = await _client.rpc<List<dynamic>>('admin_list_users');
+    // Parse defensively: a malformed or unexpected row is skipped rather than
+    // failing the whole listing, so one bad record can't hide every account.
     final users = <ManagedUser>[];
     for (final row in rows) {
       if (row is Map<String, dynamic>) {
@@ -25,6 +27,8 @@ class AdminUserRepository {
     return users;
   }
 
+  /// Promotes or demotes an account. The RPC re-checks super-admin rights and
+  /// records the new role server-side.
   Future<void> setRole(String userId, UserRole role) async {
     await _client.rpc<void>(
       'admin_set_user_role',
@@ -32,6 +36,7 @@ class AdminUserRepository {
     );
   }
 
+  /// Renames an account on its owner's behalf (support / moderation).
   Future<void> setDisplayName(String userId, String name) async {
     await _client.rpc<void>(
       'admin_set_display_name',

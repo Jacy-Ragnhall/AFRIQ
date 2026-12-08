@@ -6,6 +6,8 @@ abstract interface class QuizRepository {
   /// Live list of a notebook's quizzes, with question counts and scores.
   Stream<List<Quiz>> watchQuizzes(String notebookId);
 
+  /// Live view of a single quiz — its counts and best score as attempts land.
+  /// Emits null if the quiz is deleted while a screen is watching it.
   Stream<Quiz?> watchQuiz(String quizId);
 
   /// Inserts a quiz and its questions in one transaction.

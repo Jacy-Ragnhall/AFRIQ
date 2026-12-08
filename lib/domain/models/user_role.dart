@@ -27,6 +27,11 @@ enum UserRole {
   /// Human-readable name for UI.
   final String label;
 
+  /// Parses a persisted [wireName] back to a role.
+  ///
+  /// An unknown value (corrupt data, or a role added by a newer build) falls
+  /// back to the least-privileged [student] rather than throwing — safer to
+  /// under-grant than to crash or accidentally hand out admin rights.
   static UserRole fromWire(String value) => UserRole.values.firstWhere(
         (r) => r.wireName == value,
         orElse: () => UserRole.student,

@@ -1,3 +1,12 @@
+// The app's Riverpod provider graph — the single wiring point where services,
+// repositories and derived state are assembled and handed their dependencies.
+//
+// Two conventions run through the whole file and are worth knowing up front:
+//  - Repositories are exposed as their domain *interfaces*, so the concrete
+//    Drift/Supabase class stays an implementation detail that lives only here.
+//  - Anything that needs Supabase returns a *nullable* provider and degrades to
+//    null when the backend never started, rather than throwing. Callers treat
+//    that null the same as being offline. See [pastPaperRepositoryProvider].
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 

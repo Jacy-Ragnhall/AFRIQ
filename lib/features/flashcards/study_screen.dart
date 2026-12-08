@@ -236,6 +236,7 @@ class _CardStageState extends State<_CardStage>
   }
 }
 
+/// The front of the card: the prompt, an optional hint, and a leech chip.
 class _QuestionFace extends StatelessWidget {
   const _QuestionFace({required this.card});
 
@@ -304,6 +305,7 @@ class _QuestionFace extends StatelessWidget {
   }
 }
 
+/// The back of the card: the answer, plus the source it was drawn from.
 class _AnswerFace extends StatelessWidget {
   const _AnswerFace({required this.card});
 
@@ -382,6 +384,7 @@ class _FaceLabel extends StatelessWidget {
   }
 }
 
+/// Flags a "leech" — a card the student keeps forgetting, in SM-2 terms.
 class _LeechChip extends StatelessWidget {
   const _LeechChip();
 
@@ -530,6 +533,7 @@ class _GradeButtons extends StatelessWidget {
   }
 }
 
+/// One grade button, coloured by how the recall went (red to green).
 class _GradeButton extends StatelessWidget {
   const _GradeButton({required this.grade, required this.onPressed});
 
@@ -573,6 +577,7 @@ class _GradeButton extends StatelessWidget {
   }
 }
 
+/// Empty state: nothing to study because every card is scheduled for later.
 class _NothingDue extends StatelessWidget {
   const _NothingDue();
 
@@ -617,6 +622,7 @@ class _NothingDue extends StatelessWidget {
   }
 }
 
+/// Shown once the last due card is graded: the session summary and next steps.
 class _SessionComplete extends StatelessWidget {
   const _SessionComplete({required this.state, required this.onRestart});
 

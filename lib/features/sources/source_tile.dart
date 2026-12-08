@@ -5,6 +5,10 @@ import '../../domain/models/source.dart';
 import '../../l10n/app_localizations.dart';
 
 /// One source row inside a notebook.
+///
+/// Doubles as a status line. While a source is still being read it shows a
+/// spinner and is not tappable; a failed one shows the error inline with a
+/// retry; a ready one opens on tap.
 class SourceTile extends StatelessWidget {
   const SourceTile({
     super.key,
@@ -99,6 +103,7 @@ class SourceTile extends StatelessWidget {
     );
   }
 
+  /// The overflow menu; today it only offers removing the source.
   void _showOptions(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     showModalBottomSheet<void>(
@@ -124,6 +129,8 @@ class SourceTile extends StatelessWidget {
   }
 }
 
+/// The leading glyph, which encodes the source's state: a spinner while it is
+/// being read, an error mark if it failed, otherwise an icon for its kind.
 class _StatusIcon extends StatelessWidget {
   const _StatusIcon({required this.source});
 
@@ -185,6 +192,8 @@ class _StatusIcon extends StatelessWidget {
   }
 }
 
+/// The one-line status/summary under the title: a progress word while the
+/// source is being read, or its size details once it is ready.
 class _Subtitle extends StatelessWidget {
   const _Subtitle({required this.source});
 
@@ -208,6 +217,8 @@ class _Subtitle extends StatelessWidget {
     return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: style);
   }
 
+  /// Builds the "host · N words · size" summary shown once a source is ready.
+  /// Each piece is optional, so only what applies to this source is joined in.
   String _readySubtitle(AppLocalizations l10n) {
     final parts = <String>[];
 
@@ -230,6 +241,7 @@ class _Subtitle extends StatelessWidget {
     return parts.join(' · ');
   }
 
+  /// Human-readable file size (B / KB / MB).
   String _formatBytes(int bytes) {
     if (bytes < 1024) return '$bytes B';
     if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
